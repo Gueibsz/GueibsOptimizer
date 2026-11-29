@@ -35,6 +35,10 @@ public sealed class ProfileService
 
     private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
 
+    /// <summary>Únicos campos de um .gopro (os que o Export grava).</summary>
+    private static readonly HashSet<string> AllowedFields = new(StringComparer.Ordinal)
+        { "format", "version", "name", "description", "tweaks", "createdUtc" };
+
     private readonly TweakRegistry _registry;
     private readonly string _directory;
     private readonly Logger _logger;
@@ -189,6 +193,11 @@ public sealed class ProfileService
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object) return Invalid("Formato inesperado.");
 
+            // Schema fechado: campo fora do formato (ex.: "run": "powershell ...") recusa o arquivo inteiro (BUG-038).
+            foreach (var prop in root.EnumerateObject())
+                if (!AllowedFields.Contains(prop.Name))
+                    errors.Add($"Campo desconhecido no perfil: {(prop.Name.Length > 40 ? prop.Name[..40] + "…" : prop.Name)}.");
+
             if (!root.TryGetProperty("format", out var format) || format.ValueKind != JsonValueKind.String ||
                 format.GetString() is not (Profile.FormatId or Profile.LegacyFormatId))
                 errors.Add("Não é um perfil do Gueibs Optimizer (campo \"format\").");
@@ -224,6 +233,9 @@ public sealed class ProfileService
                     else if (!tweaks.Contains(known.Id)) tweaks.Add(known.Id);
                 }
                 if (list.GetArrayLength() > 500) errors.Add("Lista de ajustes grande demais.");
+                // Lista com ids, mas nenhum conhecido: viraria um perfil vazio que desfaz tudo ao aplicar (BUG-038).
+                if (list.GetArrayLength() > 0 && tweaks.Count == 0 && errors.Count == 0)
+                    errors.Add("Nenhum ajuste do perfil existe nesta versão do app.");
             }
 
             if (errors.Count > 0) return new ProfileValidation(null, errors, ignored);

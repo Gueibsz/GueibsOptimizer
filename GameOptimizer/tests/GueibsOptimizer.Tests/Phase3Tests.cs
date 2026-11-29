@@ -41,11 +41,12 @@ public class ProfileTests : IDisposable
     public void InvalidProfilesAreRejected(string json) => Assert.False(_service.ValidateJson(json).IsValid);
 
     [Fact]
-    public void ExtraFieldsLikeCommandsAreNeverUsed()
+    public void ExtraFieldsLikeCommandsAreRejected()
     {
+        // Até a bateria de 2026-11-29 o campo extra era aceito e ignorado; agora o schema é fechado (BUG-038).
         var v = _service.ValidateJson("""{"format":"GueibsOptimizer.Profile","version":1,"name":"x","tweaks":["a"],"run":"powershell -c evil"}""");
-        Assert.True(v.IsValid);
-        Assert.Equal(["a"], v.Profile!.Tweaks);
+        Assert.False(v.IsValid);
+        Assert.Null(v.Profile);
     }
 
     [Fact]
