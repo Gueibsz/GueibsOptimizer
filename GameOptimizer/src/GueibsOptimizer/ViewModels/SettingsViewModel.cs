@@ -77,6 +77,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         MarkSelected();
         _theme.Applied += UpdateContrast;
         UpdateContrast();
+        LocalizationService.Instance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LocalizationService.Language)) FollowActiveLanguage();
+        };
     }
 
     public IReadOnlyList<ThemeOption> ThemeOptions { get; } =
@@ -150,9 +154,24 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private string _selectedLanguage = LocalizationService.Instance.Language;
 
+    private bool _followingLanguage;
+
+    /// <summary>
+    /// A caixa acompanha o idioma ativo quando ele muda por outro caminho (ex.: capturas de tela), sem salvar nada (BUG-040).
+    /// </summary>
+    private void FollowActiveLanguage()
+    {
+        var active = LocalizationService.Instance.Language;
+        if (SelectedLanguage == active) return;
+        _followingLanguage = true;
+        try { SelectedLanguage = active; }
+        finally { _followingLanguage = false; }
+    }
+
     /// <summary>Troca ao vivo e salva em settings.json.</summary>
     partial void OnSelectedLanguageChanged(string value)
     {
+        if (_followingLanguage) return;
         var lang = LocalizationService.Normalize(value);
         LocalizationService.Instance.SetLanguage(lang);
         _settings.Current.Language = lang;
