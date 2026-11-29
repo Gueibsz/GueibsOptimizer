@@ -13,7 +13,7 @@ public enum CleanupKind
     RecycleBin
 }
 
-public sealed record CleanupCategory(CleanupKind Kind, string Name, string Description, IReadOnlyList<string> Paths, bool DefaultSelected);
+public sealed record CleanupCategory(CleanupKind Kind, string Name, string Description, IReadOnlyList<string> Paths, bool DefaultSelected, TimeSpan? MinAge = null);
 
 public sealed record CleanupEstimate(CleanupCategory Category, long Bytes, int Files);
 
@@ -25,14 +25,20 @@ public sealed record CleanupResult(long FreedBytes, int DeletedFiles, int Skippe
 /// </summary>
 public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
 {
+    /// <summary>
+    /// Idade mínima de um temporário para ser apagado (BUG-039): arquivo ou pasta criado/alterado há menos que isso pode
+    /// ser de um programa aberto (instalador extraindo, pasta de trabalho de outro app) e fica.
+    /// </summary>
+    public static readonly TimeSpan TempMinAge = TimeSpan.FromHours(24);
+
     public static IReadOnlyList<CleanupCategory> Categories()
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         return
         [
-            new(CleanupKind.UserTemp, "Temporários do usuário", "Arquivos em %TEMP% deixados por programas.", [Path.GetTempPath()], true),
-            new(CleanupKind.WindowsTemp, "Temporários do Windows", @"Arquivos em C:\Windows\Temp.", [Path.Combine(windows, "Temp")], true),
+            new(CleanupKind.UserTemp, "Temporários do usuário", "Arquivos em %TEMP% deixados por programas.", [Path.GetTempPath()], true, TempMinAge),
+            new(CleanupKind.WindowsTemp, "Temporários do Windows", @"Arquivos em C:\Windows\Temp.", [Path.Combine(windows, "Temp")], true, TempMinAge),
             new(CleanupKind.ShaderCache, "Cache de shaders", "DirectX (D3DSCache), NVIDIA e AMD. É recriado pelos jogos; a primeira partida pode ter travadinhas.",
                 [
                     Path.Combine(local, "D3DSCache"),
@@ -63,7 +69,13 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
         foreach (var path in category.Paths)
             foreach (var file in EnumerateFilesSafe(path))
             {
-                try { total += new FileInfo(file).Length; files++; }
+                try
+                {
+                    var info = new FileInfo(file);
+                    if (IsRecent(info, category.MinAge)) continue;
+                    total += info.Length;
+                    files++;
+                }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
@@ -92,7 +104,7 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
             {
                 foreach (var path in category.Paths)
                 {
-                    var r = await Task.Run(() => CleanDirectory(path, dryRun, logger), ct).ConfigureAwait(false);
+                    var r = await Task.Run(() => CleanDirectory(path, dryRun, logger, category.MinAge), ct).ConfigureAwait(false);
                     freed += r.FreedBytes; deleted += r.DeletedFiles; skipped += r.SkippedFiles;
                 }
             }
@@ -108,8 +120,11 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
         return new CleanupResult(freed, deleted, skipped, dryRun);
     }
 
-    /// <summary>Apaga o conteúdo da pasta (não a pasta). Em uso/sem permissão = ignorado.</summary>
-    public static CleanupResult CleanDirectory(string root, bool dryRun, Logger logger)
+    /// <summary>
+    /// Apaga o conteúdo da pasta (não a pasta). Em uso/sem permissão = ignorado. Com <paramref name="minAge"/>, arquivo e
+    /// pasta mais novos que isso ficam (podem ser de um programa aberto) e nem entram na conta.
+    /// </summary>
+    public static CleanupResult CleanDirectory(string root, bool dryRun, Logger logger, TimeSpan? minAge = null)
     {
         long freed = 0;
         int deleted = 0, skipped = 0;
@@ -118,7 +133,12 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
         foreach (var file in EnumerateFilesSafe(root).ToList())
         {
             long size;
-            try { size = new FileInfo(file).Length; }
+            try
+            {
+                var info = new FileInfo(file);
+                if (IsRecent(info, minAge)) continue;
+                size = info.Length;
+            }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped++; continue; }
 
             if (dryRun) { freed += size; deleted++; continue; }
@@ -144,11 +164,19 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
             // Remove subpastas que ficaram vazias (da mais profunda para a mais rasa).
             foreach (var dir in EnumerateDirectoriesSafe(root).OrderByDescending(d => d.Length))
             {
-                try { if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
+                try { if (!IsRecent(new DirectoryInfo(dir), minAge) && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }
         return new CleanupResult(freed, deleted, skipped, dryRun);
+    }
+
+    /// <summary>Criado ou alterado há menos de <paramref name="minAge"/> (a maior das duas datas: extrações mantêm a data antiga de alteração).</summary>
+    private static bool IsRecent(FileSystemInfo info, TimeSpan? minAge)
+    {
+        if (minAge is not { } age || age <= TimeSpan.Zero) return false;
+        var newest = info.LastWriteTimeUtc > info.CreationTimeUtc ? info.LastWriteTimeUtc : info.CreationTimeUtc;
+        return DateTime.UtcNow - newest < age;
     }
 
     private static readonly EnumerationOptions Options = new()

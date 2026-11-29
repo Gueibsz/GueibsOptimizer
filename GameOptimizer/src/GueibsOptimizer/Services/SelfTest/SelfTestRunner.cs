@@ -1078,7 +1078,7 @@ public sealed class SelfTestRunner
             var category = CleanupService.Categories().First(c => c.Kind == CleanupKind.UserTemp);
             var before = MeasureDirectory(temp);
             var estimate = CleanupService.Estimate(category);
-            var result = CleanupService.CleanDirectory(temp, dryRun: false, _logger);
+            var result = CleanupService.CleanDirectory(temp, dryRun: false, _logger, category.MinAge);
             var after = MeasureDirectory(temp);
             long measured = before - after;
             r.Evidence["pasta"] = temp;
