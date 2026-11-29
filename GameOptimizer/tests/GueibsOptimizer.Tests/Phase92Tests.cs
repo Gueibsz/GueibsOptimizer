@@ -16,7 +16,7 @@ public class Phase92Tests
     [InlineData("privacy.location-off", false, PerformanceLevel.Alto)]
     [InlineData("privacy.background-apps-off", false, PerformanceLevel.Alto)]
     [InlineData("power.hibernate-off", false, PerformanceLevel.Alto)]
-    [InlineData("windows.storage-sense-off", false, PerformanceLevel.Maximo)]
+    [InlineData("windows.storage-sense-off", true, PerformanceLevel.Maximo)]
     [InlineData("edge.sidebar-off", false, PerformanceLevel.Medio)]
     public void NewTweaksHaveDocumentedBoostAndLevel(string id, bool inBoost, PerformanceLevel level)
     {
@@ -41,17 +41,29 @@ public class Phase92Tests
         });
     }
 
-    /// <summary>Lê o estado real da hibernação (powercfg): VMs como o runner do CI não têm hibernação.</summary>
+    /// <summary>Foco só em desempenho (2.6): "Manter a hibernação ativada" saiu; desligar a hibernação continua, com desfazer.</summary>
     [Fact]
-    [Trait("Category", "RequiresHardware")]
-    public void HibernationTweaksAreOpposites()
+    public void OnlyTheHibernationOffTweakRemains()
     {
         using var key = new TestRegistryKey();
         var reg = Registry(key);
-        var off = (DeclarativeTweak)reg.Find("power.hibernate-off")!;
-        var on = (DeclarativeTweak)reg.Find("power.hibernate-on")!;
-        Assert.NotEqual(off.IsApplied(), on.IsApplied());
+        Assert.NotNull(reg.Find("power.hibernate-off"));
+        Assert.Null(reg.Find("power.hibernate-on"));
+        Assert.False(CommandAllowlist.All.ContainsKey("hibernate-on"));
         Assert.Equal(["/hibernate", "on"], CommandAllowlist.All["hibernate-off"].RevertArgs);
+    }
+
+    [Theory]
+    [InlineData("windows.visual-effects-performance")]
+    [InlineData("windows.storage-sense-off")]
+    [InlineData("edge.startup-boost-off")]
+    [InlineData("edge.background-mode-off")]
+    public void LowRiskPerformanceTweaksAreInTheBoost(string id)
+    {
+        using var key = new TestRegistryKey();
+        var t = Registry(key).Find(id)!;
+        Assert.Equal(TweakRisk.Low, t.Risk);
+        Assert.True(TweakText.IsRecommended(t));
     }
 
     [Fact]

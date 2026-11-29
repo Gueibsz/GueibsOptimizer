@@ -22,6 +22,9 @@
         <DataTemplate DataType="{x:Type vm:OverlayTestsViewModel}">
             <v:OverlayTestsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestsPageViewModel}">
+            <v:TestsView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ShortcutsViewModel}">
             <v:ShortcutsView />
         </DataTemplate>

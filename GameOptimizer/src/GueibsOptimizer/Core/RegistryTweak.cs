@@ -12,13 +12,18 @@ public sealed class RegistryTweak
 {
     private readonly BackupStore _store;
     private readonly Logger _logger;
+    private readonly IRegistryBackend _backend;
 
-    public RegistryTweak(BackupStore store, Logger logger, bool dryRun)
+    public RegistryTweak(BackupStore store, Logger logger, bool dryRun, IRegistryBackend? backend = null)
     {
         _store = store;
         _logger = logger;
         DryRun = dryRun;
+        _backend = backend ?? WindowsRegistryBackend.Instance;
     }
+
+    /// <summary>Registro em uso (real ou, nos testes, em memória).</summary>
+    public IRegistryBackend Backend => _backend;
 
     public bool DryRun { get; }
 
@@ -32,9 +37,7 @@ public sealed class RegistryTweak
     {
         try
         {
-            using var baseKey = OpenBase(hive);
-            using var key = baseKey.OpenSubKey(keyPath, writable: false);
-            return key is not null;
+            return _backend.KeyExists(hive, keyPath);
         }
         catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException)
         {
@@ -47,12 +50,7 @@ public sealed class RegistryTweak
     {
         try
         {
-            using var baseKey = OpenBase(hive);
-            using var key = baseKey.OpenSubKey(keyPath, writable: false);
-            if (key is null) return null;
-            var raw = key.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-            if (raw is null) return null;
-            return RegistryValueData.FromObject(raw, key.GetValueKind(valueName));
+            return _backend.GetValue(hive, keyPath, valueName);
         }
         catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException or IOException or NotSupportedException)
         {
@@ -93,10 +91,7 @@ public sealed class RegistryTweak
             Description = $"{location} = {value.Display()}"
         });
 
-        using var baseKey = OpenBase(hive);
-        using var key = baseKey.CreateSubKey(keyPath, writable: true)
-                        ?? throw new IOException($"Não foi possível abrir {HiveName(hive)}\\{keyPath}.");
-        key.SetValue(valueName, value.ToRegistryObject(), value.Kind);
+        _backend.SetValue(hive, keyPath, valueName, value);
         _logger.Info($"Registro {location} definido como {value.Display()}");
     }
 
@@ -125,9 +120,7 @@ public sealed class RegistryTweak
             Description = $"{location} removido"
         });
 
-        using var baseKey = OpenBase(hive);
-        using var key = baseKey.OpenSubKey(keyPath, writable: true);
-        key?.DeleteValue(valueName, throwOnMissingValue: false);
+        _backend.DeleteValue(hive, keyPath, valueName);
         _logger.Info($"Registro {location} removido");
     }
 
@@ -181,35 +174,28 @@ public sealed class RegistryTweak
             return;
         }
 
-        using var baseKey = OpenBase(entry.Hive);
         if (entry.ValueExisted && entry.PreviousValue is not null)
         {
-            using var key = baseKey.CreateSubKey(entry.KeyPath, writable: true);
-            key?.SetValue(entry.ValueName, entry.PreviousValue.ToRegistryObject(), entry.PreviousValue.Kind);
+            _backend.SetValue(entry.Hive, entry.KeyPath, entry.ValueName, entry.PreviousValue);
         }
         else
         {
-            using (var key = baseKey.OpenSubKey(entry.KeyPath, writable: true))
-                key?.DeleteValue(entry.ValueName, throwOnMissingValue: false);
-
+            _backend.DeleteValue(entry.Hive, entry.KeyPath, entry.ValueName);
             if (entry.CreatedKeyPath is not null)
-                DeleteEmptyKeysUpTo(baseKey, entry.KeyPath, entry.CreatedKeyPath);
+                DeleteEmptyKeysUpTo(entry.Hive, entry.KeyPath, entry.CreatedKeyPath);
         }
         _logger.Info($"Restaurado {location} → {entry.PreviousValueDisplay}");
     }
 
     /// <summary>Apaga chaves criadas pelo app, da folha até a raiz criada, apenas se estiverem vazias.</summary>
-    private static void DeleteEmptyKeysUpTo(RegistryKey baseKey, string keyPath, string createdRoot)
+    private void DeleteEmptyKeysUpTo(RegHive hive, string keyPath, string createdRoot)
     {
         var path = keyPath.TrimEnd('\\');
         var root = createdRoot.TrimEnd('\\');
         while (path.Length >= root.Length && path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
         {
-            using (var key = baseKey.OpenSubKey(path, writable: false))
-            {
-                if (key is null || key.ValueCount > 0 || key.SubKeyCount > 0) return;
-            }
-            baseKey.DeleteSubKey(path, throwOnMissingSubKey: false);
+            if (!_backend.IsKeyEmpty(hive, path)) return;
+            _backend.DeleteEmptyKey(hive, path);
             int idx = path.LastIndexOf('\\');
             if (idx < 0) return;
             path = path[..idx];

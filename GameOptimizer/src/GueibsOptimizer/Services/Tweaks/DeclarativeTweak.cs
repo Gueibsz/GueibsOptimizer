@@ -92,10 +92,7 @@ public static class CommandAllowlist
         // Hibernação: o estado real é lido de HKLM\SYSTEM\CurrentControlSet\Control\Power\HibernateEnabled.
         ["hibernate-off"] = new("hibernate-off", "powercfg.exe", ["/hibernate", "off"], ["/hibernate", "on"],
             reg => reg.Read(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled") is { } v ? v.Number == 0 : null,
-            "powercfg /hibernate off"),
-        ["hibernate-on"] = new("hibernate-on", "powercfg.exe", ["/hibernate", "on"], ["/hibernate", "off"],
-            reg => reg.Read(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled") is { } v ? v.Number == 1 : null,
-            "powercfg /hibernate on")
+            "powercfg /hibernate off")
     };
 }
 
@@ -295,7 +292,7 @@ public sealed class DeclarativeTweak : ITweak, ILeveledTweak
     private bool TaskExists(DeclarativeTask t)
     {
         var (folder, name) = SplitTask(t.Path);
-        return TaskSchedulerCom.IsEnabled(folder, name) is not null;
+        return _ctx.Tasks.IsEnabled(folder, name) is not null;
     }
 
     /// <summary>PC ligado a um domínio (Win32_ComputerSystem.PartOfDomain), lido uma vez.</summary>
@@ -336,7 +333,7 @@ public sealed class DeclarativeTweak : ITweak, ILeveledTweak
         foreach (var t in _d.ScheduledTasks)
         {
             var (folder, name) = SplitTask(t.Path);
-            if (TaskSchedulerCom.IsEnabled(folder, name) is { } enabled && enabled != t.Enabled) return false;
+            if (_ctx.Tasks.IsEnabled(folder, name) is { } enabled && enabled != t.Enabled) return false;
         }
         foreach (var c in _d.Commands)
             if (CommandAllowlist.All[c].IsApplied(_ctx.Registry) == false) return false;
@@ -388,10 +385,10 @@ public sealed class DeclarativeTweak : ITweak, ILeveledTweak
         foreach (var t in _d.ScheduledTasks)
         {
             var (folder, name) = SplitTask(t.Path);
-            if (TaskSchedulerCom.IsEnabled(folder, name) is not { } enabled || enabled == t.Enabled) continue;
+            if (_ctx.Tasks.IsEnabled(folder, name) is not { } enabled || enabled == t.Enabled) continue;
             if (_ctx.DryRun) { _ctx.Logger.Simulated($"{(t.Enabled ? "Habilitar" : "Desabilitar")} tarefa agendada {t.Path}"); continue; }
             _ctx.SaveCustomBackup(Id, "task:" + t.Path, enabled ? "habilitada" : "desabilitada", $"Tarefa {t.Path}");
-            if (!TaskSchedulerCom.SetEnabled(folder, name, t.Enabled))
+            if (!_ctx.Tasks.SetEnabled(folder, name, t.Enabled))
                 throw new InvalidOperationException($"Não foi possível alterar a tarefa {t.Path}.");
         }
 
@@ -418,7 +415,7 @@ public sealed class DeclarativeTweak : ITweak, ILeveledTweak
             {
                 var (folder, name) = SplitTask(b.CustomKey["task:".Length..]);
                 if (_ctx.DryRun) _ctx.Logger.Simulated($"Voltar tarefa {b.CustomKey[5..]} para {b.CustomValue}");
-                else TaskSchedulerCom.SetEnabled(folder, name, b.CustomValue == "habilitada");
+                else _ctx.Tasks.SetEnabled(folder, name, b.CustomValue == "habilitada");
             }
             else if (b.CustomKey.StartsWith("cmd:", StringComparison.Ordinal) && CommandAllowlist.All.TryGetValue(b.CustomKey[4..], out var c))
             {
@@ -450,9 +447,9 @@ public sealed class DeclarativeTweak : ITweak, ILeveledTweak
         foreach (var t in _d.ScheduledTasks)
         {
             var (folder, name) = SplitTask(t.Path);
-            if (TaskSchedulerCom.IsEnabled(folder, name) is null) continue;
+            if (_ctx.Tasks.IsEnabled(folder, name) is null) continue;
             if (_ctx.DryRun) _ctx.Logger.Simulated($"Voltar tarefa {t.Path} ao padrão");
-            else TaskSchedulerCom.SetEnabled(folder, name, !t.Enabled);
+            else _ctx.Tasks.SetEnabled(folder, name, !t.Enabled);
         }
         foreach (var id in _d.Commands)
         {

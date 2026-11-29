@@ -10,9 +10,9 @@ public static class NavLayout
 
     public static readonly (string Group, string[] Titles)[] Groups =
     [
-        (Principal, ["Painel", "Manutenção", "Desempenho", "Meu PC", "Hardware Monitor", "Otimização Completa"]),
-        (Otimizar, ["Formatação", "Debloat", "Windows", "Preferências", "Mouse", "Teclado", "GPU", "Perfis", "Jogos"]),
-        (Ferramentas, ["Overlay", "Teste do mouse", "Teste do monitor", "Teste de velocidade", "Perda de pacotes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA", "Check-up"]),
+        (Principal, ["Painel", "Manutenção", "Desempenho", "Hardware", "Otimização Completa"]),
+        (Otimizar, ["Formatação", "Debloat", "Windows", "Preferências", "Mouse, teclado e GPU", "Perfis", "Jogos"]),
+        (Ferramentas, ["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA"]),
         (Sistema, ["Restauração", "Instalar Apps", "Configurações"])
     ];
 

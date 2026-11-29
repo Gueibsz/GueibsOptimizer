@@ -78,5 +78,10 @@
   "Disco não identificado": "Disk not identified",
   "Aguarde a leitura das informações do PC.": "Wait for the PC information to load.",
   "Relatório salvo em {0}": "Report saved to {0}",
-  "Não foi possível salvar o arquivo: {0}": "Could not save the file: {0}"
+  "Não foi possível salvar o arquivo: {0}": "Could not save the file: {0}",
+  "{0} · {1} núcleos / {2} threads · {3} · {4} GB de RAM a {5} MT/s · {6}": "{0} · {1} cores / {2} threads · {3} · {4} GB of RAM at {5} MT/s · {6}",
+  "{0} · {1} núcleos / {2} threads · {3} · {4} GB de RAM · {5}": "{0} · {1} cores / {2} threads · {3} · {4} GB of RAM · {5}",
+  "{0} ({1}ª geração)": "{0} (gen {1})",
+  "Desktop": "Desktop",
+  "Notebook": "Laptop"
 }

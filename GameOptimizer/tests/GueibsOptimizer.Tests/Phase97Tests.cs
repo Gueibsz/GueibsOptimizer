@@ -21,9 +21,11 @@ public class Phase97Tests
     [Theory]
     [InlineData(7, "2026-11-26T03:00:00Z")]
     [InlineData(35, "2026-12-24T03:00:00Z")]
-    [InlineData(90, "2026-12-24T03:00:00Z")] // limite de 35 dias
+    [InlineData(90, "2027-02-17T03:00:00Z")] // 2.6: a pessoa escolhe os dias
+    [InlineData(365, "2027-11-19T03:00:00Z")]
+    [InlineData(1000, "2027-11-19T03:00:00Z")] // limite de 365 dias: sempre uma pausa com data para acabar
     [InlineData(0, "2026-11-20T03:00:00Z")]
-    public void PauseIsLimitedTo35Days(int days, string expectedEnd)
+    public void PauseIsLimitedTo365Days(int days, string expectedEnd)
     {
         var v = WindowsUpdateModeService.ValuesFor(UpdateMode.Paused, Now, days);
         Assert.Equal(expectedEnd, v.Single(x => x.Name == "PauseUpdatesExpiryTime").Value.Text);

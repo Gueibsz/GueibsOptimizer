@@ -64,8 +64,8 @@ Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"; Tasks: start
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-; Quem atualiza de versões antigas: apaga a tarefa de início com o Windows (o app só abre manualmente, sempre como
-; administrador), leva a revisão semanal e o plano de energia para os nomes novos.
+; Quem atualiza de versões antigas: apaga a tarefa de início do nome antigo (GameOptimizer), mantém a opção
+; "Iniciar com o Windows" das Configurações como o usuário deixou, leva a revisão semanal e o plano de energia para os nomes novos.
 Filename: "{app}\{#AppExe}"; Parameters: "--migrate-legacy"; Flags: runhidden waituntilterminated; StatusMsg: "Atualizando itens da versão anterior..."
 ; A opção marcada é executada pelo próprio app (mesmo código usado na tela do Windows).
 Filename: "{app}\{#AppExe}"; Parameters: "--defender-add"; Tasks: defender; Flags: runhidden waituntilterminated; StatusMsg: "Adicionando a exclusão do Defender..."

@@ -1,4 +1,4 @@
-namespace GueibsOptimizer.Models;
+﻿namespace GueibsOptimizer.Models;
 
 public enum HardwareVendor
 {
@@ -65,8 +65,10 @@ public sealed record HardwareProfile(
         _ => "Topo"
     };
 
+    // Partes separadas por " · ": o nome da CPU pode ter parênteses ("(7ª geração)"), e o modelo de tradução precisa
+    // de separadores sem ambiguidade (BUG-032; modelos em i18n/mypc.*.json).
     public string Summary =>
-        $"{Cpu.FriendlyName} ({Cores} núcleos / {Threads} threads) · {Gpu.FriendlyName}" +
+        $"{Cpu.FriendlyName} · {Cores} núcleos / {Threads} threads · {Gpu.FriendlyName}" +
         (VramGb is { } vram && !Gpu.IsIntegrated ? $" {vram:0} GB" : string.Empty) +
         $" · {RamGb:0} GB de RAM" + (RamSpeedMts > 0 ? $" a {RamSpeedMts} MT/s" : string.Empty) +
         (IsLaptop ? " · Notebook" : " · Desktop");

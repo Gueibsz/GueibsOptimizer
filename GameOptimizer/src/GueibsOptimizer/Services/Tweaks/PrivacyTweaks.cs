@@ -95,7 +95,7 @@ public sealed class CompatibilityTasksTweak(TweakContext ctx) : ITweak
     public string? Notice => null;
 
     private IEnumerable<(string Folder, string Name, bool Enabled)> Existing() =>
-        Tasks.Select(t => (t.Folder, t.Name, State: TaskSchedulerCom.IsEnabled(t.Folder, t.Name)))
+        Tasks.Select(t => (t.Folder, t.Name, State: ctx.Tasks.IsEnabled(t.Folder, t.Name)))
              .Where(t => t.State is not null)
              .Select(t => (t.Folder, t.Name, t.State!.Value));
 
@@ -114,7 +114,7 @@ public sealed class CompatibilityTasksTweak(TweakContext ctx) : ITweak
                 continue;
             }
             ctx.SaveCustomBackup(Id, "task:" + full, "habilitada", $"Tarefa {full} desativada");
-            if (!TaskSchedulerCom.SetEnabled(t.Folder, t.Name, false))
+            if (!ctx.Tasks.SetEnabled(t.Folder, t.Name, false))
                 throw new InvalidOperationException($"Não foi possível desativar a tarefa {full}.");
         }
         return Task.CompletedTask;
@@ -133,7 +133,7 @@ public sealed class CompatibilityTasksTweak(TweakContext ctx) : ITweak
             int idx = full.LastIndexOf('\\');
             string folder = full[..idx], name = full[(idx + 1)..];
             if (ctx.DryRun) { ctx.Logger.Simulated($"Reativar tarefa agendada {full}"); continue; }
-            if (!TaskSchedulerCom.SetEnabled(folder, name, true))
+            if (!ctx.Tasks.SetEnabled(folder, name, true))
                 ctx.Logger.Warn($"Não foi possível reativar a tarefa {full}.");
         }
         if (!ctx.DryRun) ctx.Backup.RemoveTweak(Id);

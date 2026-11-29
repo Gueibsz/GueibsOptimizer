@@ -33,7 +33,17 @@ public class Phase83Tests
 
     public static IEnumerable<string> CodeKeys() =>
         NavLayout.Groups.Select(g => g.Group).Concat(NavLayout.Groups.SelectMany(g => g.Titles))
-            .Concat(["Idioma"]);
+            .Concat(["Idioma"]).Concat(ViewModelDefaultTexts());
+
+    /// <summary>Textos iniciais de [ObservableProperty] string nos ViewModels (aparecem na tela antes de qualquer ação).</summary>
+    public static IEnumerable<string> ViewModelDefaultTexts()
+    {
+        var re = new Regex(@"\[ObservableProperty\][^\n]*?string\??\s+_\w+\s*=\s*""([^""]+)""");
+        foreach (var file in Directory.EnumerateFiles(Src("ViewModels"), "*.cs"))
+            foreach (Match m in re.Matches(File.ReadAllText(file)))
+                if (Regex.IsMatch(m.Groups[1].Value, "[A-Za-zÀ-ú]{3}") && !m.Groups[1].Value.EndsWith(" —", StringComparison.Ordinal))
+                    yield return m.Groups[1].Value;
+    }
 
     [Theory]
     [InlineData(LocalizationService.English)]

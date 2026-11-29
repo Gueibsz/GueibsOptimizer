@@ -31,7 +31,8 @@ public sealed record UpdateModeState(UpdateMode Mode, DateTime? PausedUntilUtc, 
 public sealed class WindowsUpdateModeService(TweakContext ctx)
 {
     public const string BackupId = "windowsupdate.mode";
-    public const int MaxPauseDays = 35;
+    // Versão 2.6: a pessoa escolhe os dias (1 a 365). Continua sendo uma pausa com data para acabar, nunca desativação permanente.
+    public const int MaxPauseDays = 365;
     public const int SecurityDeferDays = 365;
 
     public const string PolicyKey = @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate";

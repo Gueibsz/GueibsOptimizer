@@ -74,14 +74,14 @@ public sealed class SelfTestRunner
 {
     public static readonly string[] Suites =
     [
-        "snapshot", "restorepoint", "tweaks", "power", "startup", "defender", "task", "windowsupdate", "maintenance",
+        "snapshot", "restorepoint", "tweaks", "power", "startup", "defender", "task", "profiles", "windowsupdate", "maintenance",
         "cleanup", "hardware", "network", "winget", "boost", "ui", "logs", "rollback"
     ];
 
     /// <summary>Suítes que alteram o sistema: com perda de conexão no fim, o autoteste desfaz tudo na hora.</summary>
     private static readonly HashSet<string> Mutating = ["tweaks", "power", "startup", "defender", "task", "windowsupdate", "boost", "winget"];
 
-    /// <summary>Serviços do acesso remoto e da rede: nunca tocados (regra 2 do PROMPT-TESTES).</summary>
+    /// <summary>Serviços do acesso remoto e da rede: nunca tocados (o PC pode estar sendo usado por acesso remoto).</summary>
     public static readonly HashSet<string> ForbiddenServices = new(StringComparer.OrdinalIgnoreCase)
     {
         "TermService", "UmRdpService", "SessionEnv", "Dnscache", "Dhcp", "NlaSvc", "LanmanWorkstation", "Netman", "wlansvc", "Tcpip", "RemoteAccess"
@@ -90,7 +90,7 @@ public sealed class SelfTestRunner
     /// <summary>Só dry-run: DNS/IPv6/rede, hibernação, serviços em massa e OneDrive (arquivos do usuário).</summary>
     public static readonly HashSet<string> DryRunOnly = new(StringComparer.OrdinalIgnoreCase)
     {
-        "net.prefer-ipv4", "net.disable-ipv6", "power.hibernate-off", "power.hibernate-on", ServicesManual.TweakId, "debloat.onedrive-sync-off"
+        "net.prefer-ipv4", "net.disable-ipv6", "power.hibernate-off", ServicesManual.TweakId, "debloat.onedrive-sync-off"
     };
 
     /// <summary>Exigem reinício para valer (regra 3): o ciclo aplicar/reverter sem reiniciar não prova nada.</summary>
@@ -167,6 +167,7 @@ public sealed class SelfTestRunner
                 "startup" => StartupSuiteAsync(),
                 "defender" => DefenderSuiteAsync(),
                 "task" => TaskSuiteAsync(),
+                "profiles" => ProfilesSuiteAsync(),
                 "windowsupdate" => WindowsUpdateSuiteAsync(),
                 "maintenance" => MaintenanceSuiteAsync(),
                 "cleanup" => CleanupSuiteAsync(),
@@ -880,7 +881,9 @@ public sealed class SelfTestRunner
             if (!exited) { try { p.Kill(); } catch { } r.Fail("--weekly não terminou em 90 s."); return; }
             r.Evidence["codigo_saida"] = p.ExitCode;
             if (p.ExitCode != 0) r.Fail($"--weekly saiu com código {p.ExitCode}.");
-            var line = ReadLogSince(started).LastOrDefault(l => l.Contains("Revisão semanal:", StringComparison.Ordinal));
+            // Em simulação a linha é "Revisão semanal (simulação): ..." (desde a 2.0); real: "Revisão semanal: ...".
+            var line = ReadLogSince(started).LastOrDefault(l =>
+                l.Contains("Revisão semanal:", StringComparison.Ordinal) || l.Contains("Revisão semanal (simulação):", StringComparison.Ordinal));
             r.Evidence["linha_do_log"] = line;
             if (line is null) r.Fail("O log não registrou o relatório da revisão semanal.");
             r.Note("Executado com --dry-run (decisão: o --weekly real limpa mais do que %TEMP%).");
@@ -948,6 +951,81 @@ public sealed class SelfTestRunner
         }
     }
 
+    // ================= Suíte profiles =================
+
+    /// <summary>
+    /// Perfis com arquivos de verdade numa pasta própria do autoteste (os perfis do usuário não são tocados): salvar,
+    /// exportar .gopro, importar válido e recusar inválidos. Nenhum perfil é aplicado: a foto do sistema no fim prova
+    /// que nada foi executado.
+    /// </summary>
+    private async Task ProfilesSuiteAsync()
+    {
+        var dir = Path.Combine(_workDir, "perfis-autoteste");
+        Directory.CreateDirectory(dir);
+        var service = new ProfileService(_registry, _logger, Path.Combine(dir, "salvos"));
+        var states = new ScoreService(_logger).Evaluate(_registry.All).States;
+
+        Profile? saved = null;
+        await Test("profiles.salvar-exportar-importar", r =>
+        {
+            saved = service.SaveCurrent($"Autoteste {DateTime.Now:HHmmss}", "Perfil do autoteste", states);
+            r.Evidence["salvo"] = saved.FilePath ?? "";
+            r.Evidence["ajustes_no_perfil"] = saved.Tweaks.Count;
+            if (saved.FilePath is null || !File.Exists(saved.FilePath)) r.Fail("O perfil salvo não existe no disco.");
+
+            var export = Path.Combine(dir, "exportado" + ProfileService.Extension);
+            service.Export(saved, export);
+            r.Evidence["exportado"] = export;
+            r.Evidence["exportado_bytes"] = new FileInfo(export).Length;
+
+            var validation = service.Validate(export);
+            r.Evidence["exportado_valido"] = validation.IsValid;
+            if (!validation.IsValid) { r.Fail("O próprio arquivo exportado foi recusado: " + string.Join(" ", validation.Errors)); return Task.CompletedTask; }
+            var imported = service.Import(validation);
+            r.Evidence["importado"] = imported.Name;
+            if (!imported.Tweaks.SequenceEqual(saved.Tweaks)) r.Fail("Os ajustes importados não são os exportados.");
+            if (service.List().Count(p => !p.IsBuiltIn) < 2) r.Fail("Salvo e importado não aparecem na lista de perfis.");
+            return Task.CompletedTask;
+        }).ConfigureAwait(false);
+
+        var invalid = new (string Name, string Content)[]
+        {
+            ("json-corrompido", "{\"format\":\"GueibsOptimizer.Profile\",\"version\":1,\"name\":\"x\",\"tweaks\":[\"power.plan\""),
+            ("id-desconhecido", "{\"format\":\"GueibsOptimizer.Profile\",\"version\":1,\"name\":\"x\",\"tweaks\":[\"id.inventado\"]}"),
+            ("campo-extra-com-comando", "{\"format\":\"GueibsOptimizer.Profile\",\"version\":1,\"name\":\"x\",\"tweaks\":[\"power.plan\"],\"run\":\"powershell -NoProfile -Command New-Item C:\\\\gueibs-autoteste-nao-deveria-existir.txt\"}"),
+            ("comando-dentro-da-lista", "{\"format\":\"GueibsOptimizer.Profile\",\"version\":1,\"name\":\"x\",\"tweaks\":[{\"cmd\":\"format c:\"}]}"),
+        };
+        foreach (var (name, content) in invalid)
+        {
+            await Test($"profiles.recusa-{name}", r =>
+            {
+                int before = service.List().Count;
+                var path = Path.Combine(dir, name + ProfileService.Extension);
+                File.WriteAllText(path, content);
+                var v = service.Validate(path);
+                r.Evidence["valido"] = v.IsValid;
+                r.Evidence["erros"] = v.Errors.ToList();
+                if (v.IgnoredIds.Count > 0) r.Evidence["ids_ignorados"] = v.IgnoredIds.ToList();
+                if (v.IsValid) r.Fail("Arquivo inválido foi aceito.");
+                r.Evidence["perfis_antes_depois"] = $"{before} → {service.List().Count}";
+                if (service.List().Count != before) r.Fail("Um perfil foi criado a partir do arquivo inválido.");
+                return Task.CompletedTask;
+            }).ConfigureAwait(false);
+        }
+
+        await Test("profiles.nada-executado", r =>
+        {
+            var marker = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\", "gueibs-autoteste-nao-deveria-existir.txt");
+            r.Evidence["arquivo_do_comando_embutido_existe"] = File.Exists(marker);
+            if (File.Exists(marker)) r.Fail("O comando embutido no perfil foi executado.");
+            var states2 = new ScoreService(_logger).Evaluate(_registry.All).States;
+            int changed = states.Zip(states2).Count(p => p.First.Applied != p.Second.Applied);
+            r.Evidence["ajustes_com_estado_diferente"] = changed;
+            if (changed > 0) r.Fail("Algum ajuste mudou de estado durante a suíte de perfis.");
+            return Task.CompletedTask;
+        }).ConfigureAwait(false);
+    }
+
     // ================= Suíte maintenance =================
 
     private async Task MaintenanceSuiteAsync()
@@ -956,8 +1034,8 @@ public sealed class SelfTestRunner
         var commands = new[]
         {
             new IntegrityCommand(IntegrityTool.Dism, "DISM (só verificar)", "DISM.exe", ["/Online", "/Cleanup-Image", "/CheckHealth"], false),
-            // Autoteste só verifica: CHKDSK sem /scan (leitura), diferente da revisão, que repara.
-            new IntegrityCommand(IntegrityTool.ChkdskScan, "CHKDSK (só verificar)", "chkdsk.exe", [IntegrityCommands.SystemDrive], false),
+            // CHKDSK com /scan: o mesmo comando da revisão semanal (verificação online, nunca /f nem reinício).
+            IntegrityCommands.For(IntegrityTool.ChkdskScan),
             new IntegrityCommand(IntegrityTool.Sfc, "SFC (só verificar)", "sfc.exe", ["/verifyonly"], true)
         };
         foreach (var cmd in commands)

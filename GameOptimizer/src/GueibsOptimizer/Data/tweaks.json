@@ -107,31 +107,18 @@
       "category": "Power", "risk": "Medium", "points": 0, "level": "Alto", "inBoost": false,
       "name": "Desativar a hibernação",
       "description": "Desliga a hibernação (powercfg /hibernate off) e apaga o arquivo hiberfil.sys, liberando alguns GB no disco do sistema.",
-      "notice": "Desativa também a Inicialização Rápida. Em notebooks a hibernação protege o trabalho quando a bateria acaba; prefira mantê-la.",
+      "notice": "Desativa também a Inicialização Rápida: cada ligação começa com o Windows limpo. Em notebook, se a bateria acabar o trabalho aberto não é salvo.",
       "info": {
         "long": "Executa powercfg /hibernate off. O estado real é lido do valor HibernateEnabled. Desfazer executa powercfg /hibernate on.",
         "benefit": "Libera o espaço do hiberfil.sys (em geral 40% da RAM) e evita problemas de dual boot.",
         "risk": "Médio: some a hibernação e a Inicialização Rápida. Fora do Boost.",
-        "notes": "Oposto de \"Manter a hibernação ativada\"; aplique só um dos dois."
+        "notes": "Desfazer religa a hibernação e a Inicialização Rápida."
       },
       "commands": [ "hibernate-off" ]
     },
     {
-      "id": "power.hibernate-on",
-      "category": "Power", "risk": "Low", "points": 0, "level": "Maximo", "inBoost": false,
-      "name": "Manter a hibernação ativada",
-      "description": "Garante que a hibernação e a Inicialização Rápida estejam ligadas (powercfg /hibernate on). Recomendado para notebooks.",
-      "info": {
-        "long": "Executa powercfg /hibernate on. O estado real é lido do valor HibernateEnabled. Desfazer executa powercfg /hibernate off.",
-        "benefit": "O notebook salva o trabalho quando a bateria acaba, e o Windows liga mais rápido.",
-        "risk": "Baixo. Usa alguns GB do disco do sistema (hiberfil.sys).",
-        "notes": "Oposto de \"Desativar a hibernação\"; aplique só um dos dois."
-      },
-      "commands": [ "hibernate-on" ]
-    },
-    {
       "id": "windows.storage-sense-off",
-      "category": "Windows", "risk": "Low", "points": 0, "level": "Maximo", "inBoost": false,
+      "category": "Windows", "risk": "Low", "points": 1, "level": "Maximo", "inBoost": true,
       "name": "Desativar o Sensor de Armazenamento",
       "description": "Política que impede a limpeza automática do Sensor de Armazenamento (lixeira, temporários e Downloads apagados sozinhos).",
       "info": {
@@ -146,7 +133,7 @@
     },
     {
       "id": "edge.startup-boost-off",
-      "category": "Privacy", "risk": "Low", "points": 0, "level": "Medio", "inBoost": false,
+      "category": "Privacy", "risk": "Low", "points": 2, "level": "Medio", "inBoost": true,
       "name": "Edge: desativar o impulso de inicialização",
       "description": "Política do Microsoft Edge que impede o navegador de ficar carregado em segundo plano desde o logon (Startup boost). Não desinstala o Edge.",
       "info": { "long": "Grava a política StartupBoostEnabled = 0.", "benefit": "Menos RAM e processos do Edge com o navegador fechado.", "risk": "Baixo. O Edge pode demorar um pouco mais para abrir.", "notes": "Política documentada pela Microsoft (Edge)." },
@@ -154,7 +141,7 @@
     },
     {
       "id": "edge.background-mode-off",
-      "category": "Privacy", "risk": "Low", "points": 0, "level": "Medio", "inBoost": false,
+      "category": "Privacy", "risk": "Low", "points": 2, "level": "Medio", "inBoost": true,
       "name": "Edge: não continuar rodando ao fechar",
       "description": "Política do Microsoft Edge que fecha de verdade o navegador e suas extensões quando a última janela é fechada. Não desinstala o Edge.",
       "info": { "long": "Grava a política BackgroundModeEnabled = 0.", "benefit": "O Edge não fica consumindo recursos depois de fechado.", "risk": "Baixo. Extensões que precisam rodar em segundo plano param ao fechar o navegador.", "notes": "Política documentada pela Microsoft (Edge)." },
@@ -311,7 +298,7 @@
     },
     {
       "id": "windows.visual-effects-performance",
-      "category": "Windows", "risk": "Low", "points": 0, "level": "Alto", "inBoost": false,
+      "category": "Windows", "risk": "Low", "points": 3, "level": "Alto", "inBoost": true,
       "name": "Efeitos visuais para desempenho",
       "description": "Desliga animações de janelas e da barra de tarefas, sombras e transparência da seleção, mantendo a suavização das fontes.",
       "notice": "Algumas mudanças só aparecem depois de sair e entrar de novo no Windows.",

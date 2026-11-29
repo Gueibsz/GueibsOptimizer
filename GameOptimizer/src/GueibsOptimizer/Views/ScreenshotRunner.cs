@@ -1,5 +1,7 @@
+﻿using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -12,6 +14,8 @@ namespace GueibsOptimizer.Views;
 /// --screenshots: percorre todas as páginas do menu em tema escuro e claro e nos três idiomas e grava um PNG
 /// de cada uma com RenderTargetBitmap (funciona com a sessão remota bloqueada). Roda sempre em simulação e
 /// nunca salva tema/idioma em settings.json. Não chama OnOpen (não abre as janelas de teste do mouse/monitor).
+/// Também grava "erros-de-binding.txt" (erros de binding do WPF) e "textos-sem-traducao.txt" (texto com letras só
+/// do português visível nas telas em inglês e espanhol), para a revisão da bateria de testes.
 /// </summary>
 public static class ScreenshotRunner
 {
@@ -36,6 +40,11 @@ public static class ScreenshotRunner
         string folder, Logger logger, Action done)
     {
         int saved = 0, failed = 0;
+        var bindingErrors = new BindingErrorListener();
+        var untranslated = new SortedSet<string>(StringComparer.Ordinal);
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(bindingErrors);
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
         try
         {
             Directory.CreateDirectory(folder);
@@ -47,6 +56,10 @@ public static class ScreenshotRunner
             foreach (var language in Languages)
             {
                 LocalizationService.Instance.SetLanguage(language);
+                // Texto visível que é uma chave em português com tradução diferente: escapou do tradutor, mesmo sem acento (BUG-034).
+                var table = language == LocalizationService.Portuguese ? null : LocalizationService.LoadEmbedded(language);
+                bool Untranslated(string text) =>
+                    LooksPortuguese(text) || (table is not null && table.TryGetValue(text.Trim(), out var tr) && tr != text.Trim());
                 foreach (var mode in Themes)
                 {
                     theme.Apply(mode, settings.AccentColor);
@@ -55,11 +68,20 @@ public static class ScreenshotRunner
                         var item = vm.NavItems[i];
                         try
                         {
-                            if (item.Tab is { } tab && item.Page is ITabbedPage tabbed) tabbed.SelectedTab = tab;
-                            vm.SelectedNav = item;
-                            await Settle(window, 1200);
-                            Save(window, Path.Combine(folder, FileName(language, mode, i, item.Title)));
-                            saved++;
+                            // Página com abas aberta pelo menu (ex.: Hardware): fotografa cada aba.
+                            int tabs = item.Tab is not null && item.Page is ITabbedPage t0 ? Math.Max(1, t0.TabCount) : 1;
+                            for (int t = 0; t < tabs; t++)
+                            {
+                                if (item.Page is ITabbedPage tabbed && item.Tab is { } first) tabbed.SelectedTab = tabs > 1 ? t : first;
+                                vm.SelectedNav = item;
+                                await Settle(window, 1200);
+                                string title = tabs > 1 ? $"{item.Title} aba {t + 1}" : item.Title;
+                                Save(window, Path.Combine(folder, FileName(language, mode, i, title)));
+                                saved++;
+                                if (language != LocalizationService.Portuguese && mode == AppTheme.Dark)
+                                    foreach (var text in VisibleTexts((DependencyObject)window.Content).Where(Untranslated))
+                                        untranslated.Add($"{language} | {title} | {text}");
+                            }
                         }
                         catch (Exception ex)
                         {
@@ -79,7 +101,15 @@ public static class ScreenshotRunner
             // Volta ao que estava em settings.json (nada foi salvo).
             LocalizationService.Instance.SetLanguage(settings.Language);
             theme.Apply(settings.Theme, settings.AccentColor);
-            logger.Info($"Capturas de tela: {saved} salvas, {failed} com erro, em {folder}.");
+            PresentationTraceSources.DataBindingSource.Listeners.Remove(bindingErrors);
+            var errors = bindingErrors.Messages.Distinct().ToList();
+            try
+            {
+                File.WriteAllLines(Path.Combine(folder, "erros-de-binding.txt"), errors);
+                File.WriteAllLines(Path.Combine(folder, "textos-sem-traducao.txt"), untranslated);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { logger.Warn($"Não foi possível gravar a revisão das telas: {ex.Message}"); }
+            logger.Info($"Capturas de tela: {saved} salvas, {failed} com erro, em {folder}. Erros de binding: {errors.Count}. Textos suspeitos sem tradução: {untranslated.Count}.");
             done();
         }
     }
@@ -111,5 +141,37 @@ public static class ScreenshotRunner
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var file = File.Create(path);
         encoder.Save(file);
+    }
+
+    /// <summary>Letras que só aparecem em português (o espanhol não usa ã, õ, ç, ê, â, ô, à).</summary>
+    public static bool LooksPortuguese(string text) => text.IndexOfAny(['ã', 'õ', 'ç', 'ê', 'â', 'ô', 'à', 'Ã', 'Õ', 'Ç', 'Ê', 'Â', 'Ô', 'À']) >= 0;
+
+    /// <summary>Textos desenhados na tela (TextBlock, inclusive os gerados para conteúdo de texto). Caixas de texto ficam de fora (dados do usuário).</summary>
+    public static IEnumerable<string> VisibleTexts(DependencyObject root)
+    {
+        var stack = new Stack<DependencyObject>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var node = stack.Pop();
+            if (node is UIElement { IsVisible: false } || node is TextBox) continue;
+            // Só o que é desenhado: o Content de um ContentControl pode ser a chave em português que o template traduz.
+            if (node is TextBlock tb && !string.IsNullOrWhiteSpace(tb.Text)) yield return tb.Text.ReplaceLineEndings(" ").Trim();
+            int n = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetChildrenCount(node) : 0;
+            for (int i = 0; i < n; i++) stack.Push(VisualTreeHelper.GetChild(node, i));
+        }
+    }
+
+    private sealed class BindingErrorListener : TraceListener
+    {
+        private readonly System.Text.StringBuilder _current = new();
+        public List<string> Messages { get; } = [];
+        public override void Write(string? message) => _current.Append(message);
+        public override void WriteLine(string? message)
+        {
+            _current.Append(message);
+            lock (Messages) Messages.Add(_current.ToString());
+            _current.Clear();
+        }
     }
 }

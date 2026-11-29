@@ -38,18 +38,13 @@
   "Limpeza: {0} liberados, {1} arquivos apagados, {2} em uso ignorados.": "Limpieza: {0} liberados, {1} archivos borrados, {2} en uso omitidos.",
   "Simulação de limpeza: {0} seriam liberados.": "Simulación de limpieza: se liberarían {0}.",
   "tamanho indisponível": "tamaño no disponible",
-
   "1. Escolher perfil e programas": "1. Elegir perfil y programas",
   "2. Criar ponto de restauração": "2. Crear punto de restauración",
   "3. Instalar programas": "3. Instalar programas",
-  "4. Aplicar otimizações e privacidade": "4. Aplicar optimizaciones y privacidad",
-  "5. Resumo e reinício": "5. Resumen y reinicio",
   "Pronto para começar. Escolha o perfil e marque os programas na aba Catálogo.": "Listo para comenzar. Elige el perfil y marca los programas en la pestaña Catálogo.",
   "Etapa atual: {0}": "Paso actual: {0}",
   "Etapa 2: criando ponto de restauração...": "Paso 2: creando punto de restauración...",
   "Etapa 3: instalando {0} programa(s)...": "Paso 3: instalando {0} programa(s)...",
-  "Etapa 4: aplicando perfil e privacidade...": "Paso 4: aplicando perfil y privacidad...",
-  "Etapa 5: concluído. Reinicie o PC para que todos os ajustes tenham efeito.": "Paso 5: completado. Reinicia el PC para que todos los ajustes surtan efecto.",
   "  {0} ajuste(s) aplicados, {1} falha(s).": "  {0} ajuste(s) aplicados, {1} fallo(s).",
   "Iniciado com o perfil \"{0}\" e {1} programa(s).": "Iniciado con el perfil \"{0}\" y {1} programa(s).",
   "Retomando em: {0}": "Retomando en: {0}",
@@ -58,13 +53,11 @@
   "Formatação guiada concluída.": "Configuración guiada completada.",
   "Perfil: {0}": "Perfil: {0}",
   "Programas: {0}": "Programas: {0}",
-  "O assistente vai criar um ponto de restauração, instalar os programas, aplicar o perfil e os ajustes de privacidade. Se o app for fechado, você pode retomar depois. Começar?": "El asistente creará un punto de restauración, instalará los programas y aplicará el perfil y los ajustes de privacidad. Si la app se cierra, puedes retomarlo después. ¿Comenzar?",
   "Reiniciar o computador": "Reiniciar el equipo",
   "Reiniciar o computador em 15 segundos? Salve seus arquivos abertos.": "¿Reiniciar el equipo en 15 segundos? Guarda tus archivos abiertos.",
   "Reinício agendado em 15 s.": "Reinicio programado en 15 s.",
   "Reinício simulado.": "Reinicio simulado.",
   "Não foi possível agendar o reinício.": "No se pudo programar el reinicio.",
-
   "Consultando o winget...": "Consultando winget...",
   "Na fila": "En cola",
   "Instalando {0} ({1} de {2})...": "Instalando {0} ({1} de {2})...",
@@ -109,7 +102,6 @@
   "O programa está aberto. Feche-o e tente de novo.": "El programa está abierto. Ciérralo y vuelve a intentarlo.",
   "Outra instalação está em andamento. Tente de novo em instantes.": "Hay otra instalación en curso. Vuelve a intentarlo en un momento.",
   "Instalar {0}": "Instalar {0}",
-
   "Aplicar perfil \"{0}\"": "Aplicar perfil \"{0}\"",
   "Perfil \"{0}\"": "Perfil \"{0}\"",
   "Ajustes ({0}):": "Ajustes ({0}):",
@@ -145,7 +137,6 @@
   "Id de ajuste duplicado: {0}": "Id de ajuste duplicado: {0}",
   "Descrição inválida.": "Descripción no válida.",
   "Formato inesperado.": "Formato inesperado.",
-
   "Lendo apps instalados (pode levar alguns segundos)...": "Leyendo las apps instaladas (puede tardar unos segundos)...",
   "{0} seguros, {1} opcionais, {2} protegidos e {3} não classificados.": "{0} seguras, {1} opcionales, {2} protegidas y {3} sin clasificar.",
   "Predefinição {0}: {1} app(s) marcados. Nada foi removido ainda.": "Ajuste {0}: {1} app(s) marcadas. Aún no se quitó nada.",
@@ -180,7 +171,6 @@
   "Reinstalar {0}": "Reinstalar {0}",
   "Remover app {0}": "Quitar app {0}",
   "Remover {0} para novos usuários": "Quitar {0} para usuarios nuevos",
-
   "Microsoft Defender": "Microsoft Defender",
   "Exclusão do Defender (opcional)": "Exclusión de Defender (opcional)",
   "Exclusão do Defender (pasta do app)": "Exclusión de Defender (carpeta de la app)",
@@ -197,7 +187,6 @@
   "Não foi possível remover a exclusão: {0}": "No se pudo quitar la exclusión: {0}",
   "O Defender está em modo passivo, desativado por outro antivírus ou gerenciado por política. A exclusão pode não ter efeito; configure no antivírus em uso.": "Defender está en modo pasivo, desactivado por otro antivirus o gestionado por directiva. La exclusión puede no tener efecto; configúrala en el antivirus que uses.",
   "O Microsoft Defender não está disponível (outro antivírus pode estar ativo). Configure a exclusão no seu antivírus, se quiser.": "Microsoft Defender no está disponible (puede haber otro antivirus activo). Configura la exclusión en tu antivirus, si quieres.",
-
   "Criar ponto de restauração": "Crear punto de restauración",
   "Criando ponto de restauração...": "Creando punto de restauración...",
   "Ponto de restauração criado.": "Punto de restauración creado.",
@@ -223,7 +212,6 @@
   " e {0} de RAM liberados.": " y {0} de RAM liberados.",
   "Iniciar Windows Update": "Iniciar Windows Update",
   "Parar Windows Update": "Detener Windows Update",
-
   "Permissão de administrador necessária": "Se requiere permiso de administrador",
   "O Gueibs Optimizer precisa ser executado como administrador para alterar configurações do Windows.": "Gueibs Optimizer debe ejecutarse como administrador para cambiar la configuración de Windows.",
   "Clique com o botão direito no executável e escolha \"Executar como administrador\".": "Haz clic derecho en el ejecutable y elige \"Ejecutar como administrador\".",
@@ -233,10 +221,11 @@
   "Executável não encontrado: {0}": "Ejecutable no encontrado: {0}",
   "O Gueibs Optimizer já está aberto.": "Gueibs Optimizer ya está abierto.",
   "Ocorreu um erro inesperado, mas o app continua aberto.": "Ocurrió un error inesperado, pero la app sigue abierta.",
-  "Abre o Gueibs Optimizer como administrador ao entrar no Windows (criado pelo próprio app; pode ser desligado nas Configurações dele).": "Abre Gueibs Optimizer como administrador al iniciar sesión en Windows (creado por la propia app; se puede desactivar en su Configuración).",
   "Gueibs Optimizer — MODO SIMULAÇÃO": "Gueibs Optimizer — MODO SIMULACIÓN",
   "⚡ Boost": "⚡ Boost",
   "⚡ Boost (simulação)": "⚡ Boost (simulación)",
   "Abrir": "Abrir",
-  "Sair": "Salir"
+  "Sair": "Salir",
+  "Campo desconhecido no perfil: {0}.": "Campo desconocido en el perfil: {0}.",
+  "Nenhum ajuste do perfil existe nesta versão do app.": "Ninguno de los ajustes del perfil existe en esta versión de la app."
 }

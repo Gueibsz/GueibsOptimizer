@@ -13,11 +13,14 @@ public partial class Phase82Tests
     public void NavGroupsMatchTheSpec()
     {
         var groups = NavLayout.Groups.ToDictionary(g => g.Group, g => g.Titles);
-        Assert.Equal(["Painel", "Manutenção", "Desempenho", "Meu PC", "Hardware Monitor", "Otimização Completa"], groups[NavLayout.Principal]);
+        // 2.6: Monitor ao vivo, Meu PC e Check-up viraram a página única "Hardware" (abas).
+        Assert.Equal(["Painel", "Manutenção", "Desempenho", "Hardware", "Otimização Completa"], groups[NavLayout.Principal]);
         // 9.3 acrescentou "Preferências" depois de Windows.
-        Assert.Equal(["Formatação", "Debloat", "Windows", "Preferências", "Mouse", "Teclado", "GPU", "Perfis", "Jogos"], groups[NavLayout.Otimizar]);
-        Assert.Equal(["Overlay", "Teste do mouse", "Teste do monitor", "Teste de velocidade", "Perda de pacotes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA", "Check-up"], groups[NavLayout.Ferramentas]);
-        // Restauração continua acessível.
+        // 2.6: Mouse, Teclado e GPU numa página só.
+        Assert.Equal(["Formatação", "Debloat", "Windows", "Preferências", "Mouse, teclado e GPU", "Perfis", "Jogos"], groups[NavLayout.Otimizar]);
+        // 2.6: os quatro testes viraram a página "Testes".
+        Assert.Equal(["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA"], groups[NavLayout.Ferramentas]);
+        // Restauração continua acessível (precisa estar sempre à mão).
         Assert.Contains("Restauração", groups[NavLayout.Sistema]);
         var all = NavLayout.Groups.SelectMany(g => g.Titles).ToList();
         Assert.Equal(all.Count, all.Distinct().Count());
@@ -30,7 +33,7 @@ public partial class Phase82Tests
         var nav = NavLayout.Build(pages);
         Assert.Equal(NavLayout.Principal, nav[0].Group);
         Assert.Equal("Painel", nav[0].Title);
-        pages.Remove("GPU");
+        pages.Remove("Testes");
         Assert.Throws<KeyNotFoundException>(() => NavLayout.Build(pages));
     }
 

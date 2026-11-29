@@ -37,6 +37,9 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
 {
     [ObservableProperty] private int _selectedTab;
 
+    /// <summary>Monitor ao vivo, Meu PC e Check-up: as três abas da página única "Hardware".</summary>
+    public int TabCount => 3;
+
     private readonly HardwareMonitorService _monitor;
     private readonly SystemInfoService _info;
     private readonly CheckupService _checkup;

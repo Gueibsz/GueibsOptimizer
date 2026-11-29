@@ -1,4 +1,4 @@
-using GueibsOptimizer.Core;
+﻿using GueibsOptimizer.Core;
 using GueibsOptimizer.Models;
 
 namespace GueibsOptimizer.Services;
@@ -26,7 +26,8 @@ public static class ScoreCalculator
     /// </summary>
     public static int Calculate(IEnumerable<(int Points, bool Applicable, bool Applied)> items)
     {
-        int total = 0, applied = 0;
+        // long: a soma de pesos em int estourava com valores extremos (BUG-028).
+        long total = 0, applied = 0;
         foreach (var (points, applicable, isApplied) in items)
         {
             if (!applicable || points <= 0) continue;
@@ -34,7 +35,7 @@ public static class ScoreCalculator
             if (isApplied) applied += points;
         }
         if (total == 0) return 0;
-        return (int)Math.Round(applied * 100.0 / total, MidpointRounding.AwayFromZero);
+        return (int)Math.Clamp(Math.Round(applied * 100.0 / total, MidpointRounding.AwayFromZero), 0, 100);
     }
 
     public static ScoreBand BandFor(int score) => score switch

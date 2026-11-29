@@ -9,7 +9,8 @@ namespace GueibsOptimizer.ViewModels;
 /// <summary>9.7: modo atual (estado real), três modos reversíveis e a data da última atualização instalada.</summary>
 public sealed partial class WindowsUpdateViewModel(WindowsUpdateModeService service, IDialogService dialogs, Logger logger) : ObservableObject
 {
-    public IReadOnlyList<int> PauseOptions { get; } = [7, 14, 21, 28, 35];
+    /// <summary>Atalhos de duração; o campo aceita qualquer número de 1 a 365 dias.</summary>
+    public IReadOnlyList<int> PauseOptions { get; } = [7, 14, 30, 60, 90, 180, 365];
 
     [ObservableProperty] private string _currentText = "Lendo...";
     [ObservableProperty] private string _lastUpdateText = "Lendo...";
@@ -20,6 +21,9 @@ public sealed partial class WindowsUpdateViewModel(WindowsUpdateModeService serv
     public string PauseEndText => $"Até {DateTime.Now.AddDays(WindowsUpdateModeService.ClampPauseDays(PauseDays)):dd/MM/yyyy}";
 
     partial void OnPauseDaysChanged(int value) => OnPropertyChanged(nameof(PauseEndText));
+
+    [RelayCommand]
+    private void PickPauseDays(int days) => PauseDays = WindowsUpdateModeService.ClampPauseDays(days);
 
     [RelayCommand]
     public async Task RefreshAsync()

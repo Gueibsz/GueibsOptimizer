@@ -78,5 +78,10 @@
   "Disco não identificado": "Disco no identificado",
   "Aguarde a leitura das informações do PC.": "Espera a que se lean los datos del PC.",
   "Relatório salvo em {0}": "Informe guardado en {0}",
-  "Não foi possível salvar o arquivo: {0}": "No se pudo guardar el archivo: {0}"
+  "Não foi possível salvar o arquivo: {0}": "No se pudo guardar el archivo: {0}",
+  "{0} · {1} núcleos / {2} threads · {3} · {4} GB de RAM a {5} MT/s · {6}": "{0} · {1} núcleos / {2} hilos · {3} · {4} GB de RAM a {5} MT/s · {6}",
+  "{0} · {1} núcleos / {2} threads · {3} · {4} GB de RAM · {5}": "{0} · {1} núcleos / {2} hilos · {3} · {4} GB de RAM · {5}",
+  "{0} ({1}ª geração)": "{0} ({1}.ª generación)",
+  "Desktop": "Sobremesa",
+  "Notebook": "Portátil"
 }

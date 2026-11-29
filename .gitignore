@@ -33,3 +33,6 @@ PROMPT-*.md
 PresentMon*.exe
 *-Setup-*.exe
 *.msi
+
+## Regras locais do agente (não vão para o repositório)
+CLAUDE.md

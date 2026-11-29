@@ -25,6 +25,20 @@ public sealed partial class HardwareViewModel
     private PcDetails? _details;
 
     public ObservableCollection<PcSectionViewModel> PcSections { get; } = [];
+
+    // Abas do Meu PC: propriedades (nulas até carregar) em vez de PcSections[i], que gerava erro de binding com a lista vazia (BUG-030).
+    public PcSectionViewModel? PcTab0 => PcSections.ElementAtOrDefault(0);
+    public PcSectionViewModel? PcTab1 => PcSections.ElementAtOrDefault(1);
+    public PcSectionViewModel? PcTab2 => PcSections.ElementAtOrDefault(2);
+    public PcSectionViewModel? PcTab3 => PcSections.ElementAtOrDefault(3);
+    public PcSectionViewModel? PcTab4 => PcSections.ElementAtOrDefault(4);
+    public PcSectionViewModel? PcTab5 => PcSections.ElementAtOrDefault(5);
+    public PcSectionViewModel? PcTab6 => PcSections.ElementAtOrDefault(6);
+
+    private void RaisePcTabs()
+    {
+        for (int i = 0; i < 7; i++) OnPropertyChanged($"PcTab{i}");
+    }
     public ObservableCollection<SlotDetail> DiagramSlots { get; } = [];
     public ObservableCollection<string> DiagramGpus { get; } = [];
     public ObservableCollection<string> DiagramDisks { get; } = [];
@@ -53,6 +67,7 @@ public sealed partial class HardwareViewModel
                 vm.Refresh(IncludeSerials);
                 PcSections.Add(vm);
             }
+            RaisePcTabs();
             DiagramCpu = d.Summary.Cpu is { } c ? $"{c.Name}\n{c.Cores} núcleos / {c.Threads} threads" : "CPU não identificada";
             DiagramChipset = d.Chipset;
             DiagramMemory = d.Summary.Memory.Count > 0

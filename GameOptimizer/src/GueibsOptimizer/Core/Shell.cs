@@ -29,17 +29,27 @@ public sealed class Shell
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
 
-    public Shell(Logger logger, bool dryRun)
+    private readonly IProcessRunner? _runner;
+
+    /// <param name="runner">Substitui a execução real de processos (usado pelos testes); null = processos reais.</param>
+    public Shell(Logger logger, bool dryRun, IProcessRunner? runner = null)
     {
         _logger = logger;
         DryRun = dryRun;
+        _runner = runner;
     }
 
     public bool DryRun { get; }
 
     /// <summary>Executa sempre (use apenas para comandos de leitura).</summary>
-    public async Task<ShellResult> RunAsync(string fileName, IEnumerable<string> arguments,
-        TimeSpan? timeout = null, Encoding? outputEncoding = null, CancellationToken ct = default)
+    public Task<ShellResult> RunAsync(string fileName, IEnumerable<string> arguments,
+        TimeSpan? timeout = null, Encoding? outputEncoding = null, CancellationToken ct = default) =>
+        _runner is not null
+            ? _runner.RunAsync(fileName, arguments.ToList(), timeout ?? DefaultTimeout, outputEncoding, ct)
+            : RunProcessAsync(fileName, arguments, timeout, outputEncoding, ct);
+
+    private async Task<ShellResult> RunProcessAsync(string fileName, IEnumerable<string> arguments,
+        TimeSpan? timeout, Encoding? outputEncoding, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(fileName)
         {

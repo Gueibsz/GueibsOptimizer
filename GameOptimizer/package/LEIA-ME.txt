@@ -43,7 +43,7 @@ Recursos opcionais (o app pergunta antes)
   (temperatura da CPU Intel ou AMD Ryzen): o
   instalador .exe SEMPRE baixa os dois, das fontes oficiais (Intel, com a
   assinatura conferida, e winget). No .zip, ou se o download falhar, use
-  "Baixar PresentMon oficial" em Overlay & Testes e "Instalar driver PawnIO"
+  "Baixar PresentMon oficial" em Overlay e "Instalar driver PawnIO"
   em Hardware. Sem o PawnIO, GPU, RAM e discos funcionam normalmente.
   Ao desinstalar o app, os dois saem junto (o PawnIO só se foi o app que o
   instalou; se outro programa já o usava, ele fica).

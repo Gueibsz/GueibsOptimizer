@@ -168,39 +168,30 @@ public partial class App : Application
 
         logger.EntryLogged += entry => Dispatcher.BeginInvoke(() => home.AddActivity(entry));
 
-        var settingsVm = new SettingsViewModel(settingsService, theme, icons);
+        var settingsVm = new SettingsViewModel(settingsService, theme, icons) { AutoStart = new AutoStartService(logger, options.DryRun) };
         var debloatVm = new DebloatViewModel(debloat, restorePoints, registry, score, dialogs, logger) { ExtraActions = extraActions };
         CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter) =>
             new(title, subtitle, info, registry, score, dialogs, logger, filter);
-        void OpenPolling() => new PollingTestWindow { Owner = MainWindow }.Show();
-        void OpenMonitor() => new MonitorTestWindow { Owner = MainWindow }.Show();
         var pages = new Dictionary<string, NavItem>
         {
             ["Painel"] = new("Painel", "", home),
             ["Manutenção"] = new("Manutenção", "", windows),
             ["Desempenho"] = new("Desempenho", "", Category("Desempenho", "Plano de energia e Modo de Jogo: os ajustes que mais pesam na pontuação.",
                 "Lista só os ajustes das categorias Energia e Jogos, os mesmos usados pelo Boost e pela pontuação. O resultado depende do hardware.", CategoryTweaksViewModel.IsPerformance)),
-            ["Meu PC"] = new("Meu PC", "", hardware, Tab: 1),
-            ["Hardware Monitor"] = new("Hardware Monitor", "", hardware, Tab: 0),
+            ["Hardware"] = new("Hardware", "", hardware, Tab: 0),
             ["Otimização Completa"] = new("Otimização Completa", "", tweaks),
             ["Formatação"] = new("Formatação", "", installApps, Tab: 2),
             ["Debloat"] = new("Debloat", "", debloatVm),
             ["Windows"] = new("Windows", "", Category("Windows", "Ajustes do próprio Windows (Widgets, pesquisa Bing, menu de contexto, OneDrive).",
                 "Lista só os ajustes da categoria Windows. Cada um tem descrição, risco e Desfazer.", CategoryTweaksViewModel.IsWindows)),
             ["Preferências"] = new("Preferências", "", new PreferencesViewModel(Category("Preferências", "Explorador, barra de tarefas, encaixe de janelas e tema.", "Preferências pessoais do Windows; não mudam o desempenho.", PreferencesViewModel.IsPreference), ctx.Shell, dialogs, logger)),
-            ["Mouse"] = new("Mouse", "", Category("Mouse", "Precisão do ponteiro: aceleração do mouse desligada para mira consistente.",
-                "Lista só os ajustes de mouse. Para medir a taxa de polling, use Ferramentas > Teste do mouse.", CategoryTweaksViewModel.IsMouse)),
-            ["Teclado"] = new("Teclado", "", Category("Teclado", "Repetição de teclas e atalhos de acessibilidade que atrapalham no jogo.",
-                "Lista só os ajustes de teclado. Algumas mudanças só valem depois de sair e entrar de novo no Windows.", CategoryTweaksViewModel.IsKeyboard)),
-            ["GPU"] = new("GPU", "", Category("GPU", "Agendamento de GPU acelerado por hardware (HAGS) e gravação em segundo plano (Game DVR).",
-                "Lista só os ajustes de placa de vídeo. O HAGS exige reiniciar o PC.", CategoryTweaksViewModel.IsGpu)),
+            ["Mouse, teclado e GPU"] = new("Mouse, teclado e GPU", "", Category("Mouse, teclado e GPU", "Mouse sem aceleração, teclado sem atalhos que atrapalham e placa de vídeo com HAGS e sem gravação em segundo plano.",
+                "Reúne os ajustes de mouse, teclado e placa de vídeo. Mudanças de mouse e teclado valem por completo depois de sair e entrar no Windows; o HAGS exige reiniciar o PC. Para medir o polling do mouse, use Ferramentas > Testes.",
+                t => CategoryTweaksViewModel.IsMouse(t) || CategoryTweaksViewModel.IsKeyboard(t) || CategoryTweaksViewModel.IsGpu(t))),
             ["Perfis"] = new("Perfis", "", profiles),
             ["Jogos"] = new("Jogos", "", games),
             ["Overlay"] = new("Overlay", "", overlayTests),
-            ["Teste do mouse"] = new("Teste do mouse", "", overlayTests, OnOpen: OpenPolling),
-            ["Teste do monitor"] = new("Teste do monitor", "", overlayTests, OnOpen: OpenMonitor),
-            ["Teste de velocidade"] = new("Teste de velocidade", "", overlayTests),
-            ["Perda de pacotes"] = new("Perda de pacotes", "", overlayTests),
+            ["Testes"] = new("Testes", "", new TestsPageViewModel(overlayTests)),
             ["DNS"] = new("DNS", "\uE968", new DnsViewModel(dnsService, Category("DNS e rede", "IPv6.", "Ajustes de IPv6.", DnsViewModel.IsNetwork), dialogs, logger)),
             ["Recursos do Windows"] = new("Recursos do Windows", "\uE74C", new FeaturesViewModel(featureService, dialogs, logger)),
             ["Correções"] = new("Correções", "\uE90F", fixesVm),
@@ -208,16 +199,20 @@ public partial class App : Application
             ["Atalhos"] = new("Atalhos", "\uE71D", new ShortcutsViewModel(logger)),
             ["Defender e IA"] = new("Defender e IA", "", new DefenderAiViewModel(defender, Category("Defender e IA", "Privacidade e IA: telemetria, Copilot, Recall e sugestões.",
                 "Lista os ajustes de privacidade e IA (os mesmos do Boost). O Microsoft Defender nunca é desligado pelo app.", CategoryTweaksViewModel.IsPrivacy), dialogs, logger)),
-            ["Check-up"] = new("Check-up", "", hardware, Tab: 2),
             ["Restauração"] = new("Restauração", "", restore),
             ["Instalar Apps"] = new("Instalar Apps", "", installApps, Tab: 0),
             ["Configurações"] = new("Configurações", "", settingsVm)
         };
         var nav = NavLayout.Build(pages);
         var mainVm = new MainViewModel(nav, options.DryRun, settings.NavCollapsed, v => { settings.NavCollapsed = v; settings.Save(); });
-        void GoTitle(string title) { if (nav.FirstOrDefault(n => n.Title == title) is { } item) mainVm.SelectNavCommand.Execute(item); }
+        void GoTitle(string title, int? tab = null)
+        {
+            if (nav.FirstOrDefault(n => n.Title == title) is not { } item) return;
+            mainVm.SelectNavCommand.Execute(item);
+            if (tab is { } t && item.Page is ITabbedPage tabbed) tabbed.SelectedTab = t;
+        }
         home.ConfigureDashboard(new DashboardDeps(settings, restorePointsRaw, RestorePointReader.ReadAsync, cleanup, memory,
-            OpenCleanup: () => GoTitle("Manutenção"), OpenCheckup: () => GoTitle("Check-up"), OpenWizard: () => GoTitle("Formatação")));
+            OpenCleanup: () => GoTitle("Manutenção"), OpenCheckup: () => GoTitle("Hardware", 2), OpenWizard: () => GoTitle("Formatação")));
         home.ConfigurePerformance(new SystemSnapshotService(logger, () => startup.List().Count(i => i.Enabled)));
         fixesVm.OpenMaintenanceAction = () => GoTitle("Manutenção");
         settingsVm.DisplayNameChanged += home.UpdateGreeting;

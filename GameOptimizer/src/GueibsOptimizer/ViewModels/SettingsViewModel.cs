@@ -117,6 +117,34 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public void RefreshRestoreOption() => OnPropertyChanged(nameof(CreateRestorePoints));
 
+    /// <summary>Serviço de início com o Windows (null nos testes que não precisam dele).</summary>
+    public AutoStartService? AutoStart { get; init; }
+
+    /// <summary>Caminho do exe usado na tarefa de logon.</summary>
+    public string ExePath { get; init; } = Environment.ProcessPath ?? string.Empty;
+
+    [ObservableProperty] private string _autoStartStatus = string.Empty;
+
+    /// <summary>Iniciar com o Windows (desligado por padrão). Lê o estado real da tarefa agendada.</summary>
+    public bool StartWithWindows
+    {
+        get
+        {
+            try { return AutoStart?.IsEnabled() ?? false; }
+            catch (Exception) { return false; }
+        }
+        set
+        {
+            if (AutoStart is null || value == StartWithWindows) return;
+            var error = value ? AutoStart.Enable(ExePath) : AutoStart.Disable();
+            AutoStartStatus = error is not null
+                ? $"Não foi possível mudar: {error}"
+                : value ? "Ligado: o app abre minimizado, como administrador, ao entrar no Windows."
+                        : "Desligado: o app só abre quando você abrir.";
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Avisa o Painel para atualizar a caixa do Boost.</summary>
     public event Action? RestorePointOptionChanged;
 

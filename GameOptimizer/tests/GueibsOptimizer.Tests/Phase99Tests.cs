@@ -14,7 +14,7 @@ public class Phase99Tests
     {
         using var key = new TestRegistryKey();
         var reg = Reg(key);
-        foreach (var id in new[] { "debloat.onedrive-sync-off", "windows.visual-effects-performance", "windows.rtc-utc", "services.intel-lms-off" })
+        foreach (var id in new[] { "debloat.onedrive-sync-off", "windows.rtc-utc", "services.intel-lms-off" })
         {
             var t = Assert.IsType<DeclarativeTweak>(reg.Find(id));
             Assert.False(t.InBoost);

@@ -81,8 +81,11 @@ public static class LegacyMigration
     {
         try
         {
-            // Início com o Windows não existe mais (2.2): a tarefa antiga é apagada, não recriada.
-            new AutoStartService(logger, dryRun: false).Disable();
+            // 2.6: "Iniciar com o Windows" voltou como opção. Na atualização só sai a tarefa do nome antigo (GameOptimizer);
+            // a do usuário continua e, se o app mudou de pasta, passa a apontar para o exe novo.
+            var autoStart = new AutoStartService(logger, dryRun: false);
+            autoStart.RemoveLegacy();
+            autoStart.RepointIfMoved(exePath);
 
             if (TaskSchedulerCom.IsEnabled(LegacyWeeklyFolder, LegacyWeeklyTask) is not null)
             {

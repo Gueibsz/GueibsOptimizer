@@ -46,10 +46,10 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Inicialização e privilégios'}" />
                         <c:InfoButton Title="{l:T 'Como o Gueibs Optimizer usa o administrador'}" Margin="0,-6,0,0"
-                                      Text="{l:T 'O app sempre roda como administrador, porque altera registro do sistema, serviços, plano de energia e tarefas agendadas. Ao abrir, o Windows mostra o aviso do UAC; se você recusar, o app explica e fecha. Ele não inicia sozinho com o Windows: só abre quando você abrir.'}" />
+                                      Text="{l:T 'O app sempre roda como administrador, porque altera registro do sistema, serviços, plano de energia e tarefas agendadas. Ao abrir, o Windows mostra o aviso do UAC; se você recusar, o app explica e fecha. Ele só inicia junto com o Windows se você ligar a opção Iniciar com o Windows, que cria uma tarefa visível no Agendador de Tarefas.'}" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource SubtitleText}" Margin="0,4,0,0"
-                               Text="{l:T 'Sempre abre como administrador. O app não inicia com o Windows: abra pelo atalho quando quiser usar.'}" />
+                               Text="{l:T 'Sempre abre como administrador. Por padrão só abre quando você abrir; para abrir junto com o Windows, ligue a opção Iniciar com o Windows abaixo.'}" />
                 </StackPanel>
             </Border>
 
@@ -82,6 +82,24 @@
                         <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="DisplayNameStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     </StackPanel>
                 </StackPanel>
+            </Border>
+
+            <!-- Iniciar com o Windows (opcional, desligado por padrão) -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <DockPanel>
+                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center"
+                              AutomationProperties.Name="Iniciar com o Windows" />
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Iniciar com o Windows'}" />
+                            <c:InfoButton Title="{l:T 'Iniciar com o Windows'}" Margin="0,-6,0,0"
+                                          Text="{l:T 'Ligado: ao entrar no Windows, o app abre sozinho como administrador e minimizado, sem o aviso do UAC. Isso é feito por uma tarefa visível no Agendador de Tarefas (GueibsOptimizerAutoStart), com 15 segundos de espera para não atrasar a área de trabalho. Desligado (padrão): o app só abre quando você abrir. A tarefa é apagada ao desligar esta opção ou ao desinstalar o app.'}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource SubtitleText}" FontSize="12"
+                                   Text="{l:T 'Abre o app minimizado e como administrador ao entrar no Windows.'}" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="AutoStartStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <!-- Ponto de restauração (opcional) -->

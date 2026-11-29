@@ -21,7 +21,7 @@
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <StackPanel>
                     <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{l:T 'Modo atual'}" />
-                    <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" AutomationProperties.Name="Modo atual do Windows Update" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CurrentText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" AutomationProperties.Name="Modo atual do Windows Update" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CurrentText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     <TextBlock FontSize="12.5" Margin="0,6,0,0">
                         <Run Text="{l:T 'Última atualização instalada:'}" Foreground="{DynamicResource TextMutedBrush}" /><Run Text=" " /><Run><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="LastUpdateText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
                     </TextBlock>
@@ -50,12 +50,23 @@
                 <Border Style="{StaticResource Card}" Margin="8,0">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-                            <ComboBox ItemsSource="{Binding PauseOptions}" SelectedItem="{Binding PauseDays}" Width="70" Margin="0,0,8,0" AutomationProperties.Name="Dias de pausa" />
+                            <TextBox Text="{Binding PauseDays, UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,6,0" VerticalContentAlignment="Center"
+                                     AutomationProperties.Name="Dias de pausa" ToolTip="{l:T 'Digite de 1 a 365 dias'}" />
+                            <TextBlock Text="{l:T 'dias'}" VerticalAlignment="Center" Margin="0,0,10,0" />
                             <Button Content="{l:T 'Pausar'}" Command="{Binding ApplyCommand}" CommandParameter="pause" />
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock FontWeight="SemiBold" Text="{l:T 'Pausar por até 35 dias'}" />
-                            <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Pausa todas as atualizações pelo número de dias escolhido. Depois o Windows volta a atualizar sozinho.'}" />
+                            <TextBlock FontWeight="SemiBold" Text="{l:T 'Pausar pelo tempo que você escolher'}" />
+                            <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Pausa todas as atualizações pelo número de dias que você digitar (1 a 365). Depois o Windows volta a atualizar sozinho.'}" />
+                            <ItemsControl ItemsSource="{Binding PauseOptions}" Margin="0,6,0,0">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding}" Padding="8,2" Margin="0,0,4,4" MinWidth="0" FontSize="11"
+                                                Command="{Binding DataContext.PickPauseDaysCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock FontSize="12" Foreground="{DynamicResource WarningBrush}" Margin="0,4,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="PauseEndText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                         </StackPanel>
                     </DockPanel>

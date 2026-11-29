@@ -9,8 +9,26 @@ public static class OsInfo
 {
     private const string CurrentVersionKey = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 
+    private static readonly AsyncLocal<int?> SimulatedBuild = new();
+
     /// <summary>Build do Windows (ex.: 19045 = Win10 22H2, 22631 = Win11 23H2, 26100 = Win11 24H2).</summary>
-    public static int Build => Environment.OSVersion.Version.Build;
+    public static int Build => SimulatedBuild.Value ?? Environment.OSVersion.Version.Build;
+
+    /// <summary>
+    /// Só para testes: simula outra versão do Windows no fluxo atual (async-local, não afeta outros testes em paralelo).
+    /// Use com <c>using (OsInfo.Simulate(19045)) { ... }</c>.
+    /// </summary>
+    public static IDisposable Simulate(int build)
+    {
+        var previous = SimulatedBuild.Value;
+        SimulatedBuild.Value = build;
+        return new Restore(() => SimulatedBuild.Value = previous);
+    }
+
+    private sealed class Restore(Action undo) : IDisposable
+    {
+        public void Dispose() => undo();
+    }
 
     public static bool IsWindows11 => Build >= 22000;
 

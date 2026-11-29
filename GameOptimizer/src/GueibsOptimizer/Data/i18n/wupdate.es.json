@@ -12,8 +12,6 @@
   "Somente segurança (recomendado)": "Solo seguridad (recomendado)",
   "Adia as atualizações de recursos por 365 dias. As de segurança e qualidade continuam chegando.": "Aplaza las actualizaciones de características 365 días. Las de seguridad y calidad siguen llegando.",
   "Pausar": "Pausar",
-  "Pausar por até 35 dias": "Pausar hasta 35 días",
-  "Pausa todas as atualizações pelo número de dias escolhido. Depois o Windows volta a atualizar sozinho.": "Pausa todas las actualizaciones durante los días elegidos. Después Windows vuelve a actualizarse solo.",
   "Desfazer as mudanças do app": "Deshacer los cambios de la app",
   "Pausado até {0}": "En pausa hasta {0}",
   "Somente segurança (atualizações de recursos adiadas {0} dias)": "Solo seguridad (actualizaciones de características aplazadas {0} días)",
@@ -28,5 +26,10 @@
   "Não foi possível alterar o modo: {0}": "No se pudo cambiar el modo: {0}",
   "Valores anteriores restaurados.": "Valores anteriores restaurados.",
   "Nada a desfazer: o app não alterou o Windows Update.": "Nada que deshacer: la app no cambió Windows Update.",
-  "Pausado até {0} (pausa longa feita fora do app; recomendado: Padrão ou Somente segurança)": "En pausa hasta {0} (pausa larga hecha fuera de la app; recomendado: Predeterminado o Solo seguridad)"
+  "Pausado até {0} (pausa longa feita fora do app; recomendado: Padrão ou Somente segurança)": "En pausa hasta {0} (pausa larga hecha fuera de la app; recomendado: Predeterminado o Solo seguridad)",
+  "Pausar pelo tempo que você escolher": "Pausar el tiempo que elijas",
+  "Pausa todas as atualizações pelo número de dias que você digitar (1 a 365). Depois o Windows volta a atualizar sozinho.": "Pausa todas las actualizaciones durante los días que escribas (1 a 365). Después Windows vuelve a actualizarse solo.",
+  "Digite de 1 a 365 dias": "Escribe de 1 a 365 días",
+  "dias": "días",
+  "Até {0}": "Hasta {0}"
 }

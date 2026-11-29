@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace GueibsOptimizer.Services;
@@ -52,7 +52,7 @@ public sealed class PresentMonCsv
             (!int.TryParse(cells[_pidIndex], NumberStyles.Integer, CultureInfo.InvariantCulture, out var rowPid) || rowPid != pid))
             return null;
 
-        if (!double.TryParse(cells[_frameIndex], NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) || ms <= 0)
+        if (!double.TryParse(cells[_frameIndex], NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) || !double.IsFinite(ms) || ms <= 0)
             return null;
 
         if (_swapChainIndex >= 0)

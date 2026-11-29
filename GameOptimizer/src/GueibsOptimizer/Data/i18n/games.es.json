@@ -241,5 +241,6 @@
   "Nenhum jogo encontrado. Use \"Adicionar pasta\" ou \"Adicionar .exe\".": "No se encontraron juegos. Usa \"Agregar carpeta\" o \"Agregar .exe\".",
   "{0} opção(ões) aplicada(s). Abra o jogo para ver.": "{0} opción(es) aplicada(s). Abre el juego para verlo.",
   "{0}: apenas recomendação (o app não altera arquivos deste jogo).": "{0}: solo recomendación (la app no cambia archivos de este juego).",
-  "Épica": "Épica"
+  "Épica": "Épica",
+  "o app não altera as configurações deste jogo.": "la app no cambia la configuración de este juego."
 }

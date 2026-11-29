@@ -270,7 +270,8 @@
                 <ControlTemplate TargetType="TabControl">
                     <DockPanel>
                         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-                            <TabPanel IsItemsHost="True" />
+                            <!-- WrapPanel e não TabPanel: o TabPanel joga a linha da aba selecionada para baixo e embaralha a ordem (BUG-037). -->
+                            <WrapPanel IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" />
                     </DockPanel>

@@ -43,7 +43,9 @@ public class ElevationTests
     }
 }
 
-/// <summary>2.2: não existe mais "Iniciar com o Windows"; o app só abre manualmente e sempre como administrador.</summary>
+/// <summary>
+/// 2.2 tirou o "Iniciar com o Windows"; a 2.6 o trouxe de volta só nas Configurações (desligado por padrão, nunca pelo instalador).
+/// </summary>
 public class NoAutoStartTests
 {
     private static string RepoFile(params string[] parts)
@@ -55,12 +57,38 @@ public class NoAutoStartTests
     }
 
     [Fact]
-    public void ServiceCanOnlyRemoveTasksNeverCreate()
+    public void ServiceKnowsBothTaskNames()
     {
-        var methods = typeof(AutoStartService).GetMethods().Select(m => m.Name).ToList();
-        Assert.DoesNotContain("Enable", methods);
-        Assert.Contains("Disable", methods);
         Assert.Equal(["GueibsOptimizerAutoStart", "GameOptimizerAutoStart"], AutoStartService.TaskNames);
+        Assert.Equal("--autostart", AutoStartService.StartArgument);
+    }
+
+    [Fact]
+    public void EnableInDryRunCreatesNothing()
+    {
+        var before = TaskSchedulerCom.IsEnabled("\\", AutoStartService.TaskName);
+        var exe = typeof(AutoStartService).Assembly.Location;
+        Assert.Null(new AutoStartService(new Logger(null), dryRun: true).Enable(exe));
+        Assert.Equal(before, TaskSchedulerCom.IsEnabled("\\", AutoStartService.TaskName));
+        Assert.NotNull(new AutoStartService(new Logger(null), dryRun: true).Enable(@"C:\nao\existe.exe"));
+    }
+
+    [Fact]
+    public void PointsElsewhereDetectsAMovedApp()
+    {
+        Assert.False(AutoStartService.PointsElsewhere(null, @"C:\App\GueibsOptimizer.exe"));
+        Assert.False(AutoStartService.PointsElsewhere(@"""C:\app\GUEIBSOPTIMIZER.exe""", @"C:\App\GueibsOptimizer.exe"));
+        Assert.True(AutoStartService.PointsElsewhere(@"C:\Old\GueibsOptimizer.exe", @"C:\App\GueibsOptimizer.exe"));
+    }
+
+    [Fact]
+    public void SettingsToggleIsOffByDefaultAndMigrationKeepsTheUsersChoice()
+    {
+        string settings = File.ReadAllText(RepoFile("src", "GueibsOptimizer", "Views", "SettingsView.xaml"));
+        Assert.Contains("IsChecked=\"{Binding StartWithWindows}\"", settings);
+        string migration = File.ReadAllText(RepoFile("src", "GueibsOptimizer", "Services", "LegacyMigration.cs"));
+        Assert.Contains("RemoveLegacy()", migration);
+        Assert.DoesNotContain("new AutoStartService(logger, dryRun: false).Disable()", migration);
     }
 
     [Fact]
@@ -76,13 +104,11 @@ public class NoAutoStartTests
         Assert.Equal(SetupCommand.None, CommandLineOptions.Parse(["--autostart-on"]).Setup);
 
     [Fact]
-    public void InstallerAndSettingsHaveNoAutoStartOption()
+    public void InstallerHasNoAutoStartOption()
     {
         string iss = File.ReadAllText(RepoFile("installer", "GueibsOptimizer.iss"));
         Assert.DoesNotContain("Name: \"autostart\"", iss);
         Assert.DoesNotContain("--autostart-on", iss);
-        string settings = File.ReadAllText(RepoFile("src", "GueibsOptimizer", "Views", "SettingsView.xaml"));
-        Assert.DoesNotContain("IsAutoStartEnabled", settings);
     }
 
     [Fact]

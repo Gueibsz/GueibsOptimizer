@@ -38,15 +38,29 @@ public sealed class DefenderService(TweakContext ctx) : IUndoProvider
         if (string.IsNullOrEmpty(root) || full.Equals(root, StringComparison.OrdinalIgnoreCase)) return false;
         if (full.Contains('*') || full.Contains('?')) return false;
 
+        // Nada dentro da pasta do Windows (System32, Temp, drivers...), em qualquer profundidade.
+        string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
+        if (windows.Length > 0 && (full.Equals(windows, StringComparison.OrdinalIgnoreCase)
+                                   || full.StartsWith(windows + "\\", StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        // Pastas amplas: elas mesmas nunca (as subpastas próprias, como "Program Files\Gueibs Optimizer", podem).
+        string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string[] forbidden =
         [
-            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            profile,
+            Path.GetDirectoryName(profile.TrimEnd('\\')) ?? string.Empty, // C:\Users
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp"),
             Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+            Path.Combine(profile, "Downloads"),
             Path.GetTempPath()
         ];
         return !forbidden.Any(f => !string.IsNullOrEmpty(f) && full.Equals(f.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));

@@ -38,18 +38,13 @@
   "Limpeza: {0} liberados, {1} arquivos apagados, {2} em uso ignorados.": "Cleanup: {0} freed, {1} files deleted, {2} in use skipped.",
   "Simulação de limpeza: {0} seriam liberados.": "Cleanup simulation: {0} would be freed.",
   "tamanho indisponível": "size unavailable",
-
   "1. Escolher perfil e programas": "1. Choose profile and programs",
   "2. Criar ponto de restauração": "2. Create restore point",
   "3. Instalar programas": "3. Install programs",
-  "4. Aplicar otimizações e privacidade": "4. Apply optimizations and privacy",
-  "5. Resumo e reinício": "5. Summary and restart",
   "Pronto para começar. Escolha o perfil e marque os programas na aba Catálogo.": "Ready to start. Choose the profile and check the programs in the Catalog tab.",
   "Etapa atual: {0}": "Current step: {0}",
   "Etapa 2: criando ponto de restauração...": "Step 2: creating restore point...",
   "Etapa 3: instalando {0} programa(s)...": "Step 3: installing {0} program(s)...",
-  "Etapa 4: aplicando perfil e privacidade...": "Step 4: applying profile and privacy...",
-  "Etapa 5: concluído. Reinicie o PC para que todos os ajustes tenham efeito.": "Step 5: done. Restart the PC so all tweaks take effect.",
   "  {0} ajuste(s) aplicados, {1} falha(s).": "  {0} tweak(s) applied, {1} failure(s).",
   "Iniciado com o perfil \"{0}\" e {1} programa(s).": "Started with the profile \"{0}\" and {1} program(s).",
   "Retomando em: {0}": "Resuming at: {0}",
@@ -58,13 +53,11 @@
   "Formatação guiada concluída.": "Guided setup completed.",
   "Perfil: {0}": "Profile: {0}",
   "Programas: {0}": "Programs: {0}",
-  "O assistente vai criar um ponto de restauração, instalar os programas, aplicar o perfil e os ajustes de privacidade. Se o app for fechado, você pode retomar depois. Começar?": "The wizard will create a restore point, install the programs, apply the profile and the privacy tweaks. If the app is closed, you can resume later. Start?",
   "Reiniciar o computador": "Restart the computer",
   "Reiniciar o computador em 15 segundos? Salve seus arquivos abertos.": "Restart the computer in 15 seconds? Save your open files.",
   "Reinício agendado em 15 s.": "Restart scheduled in 15 s.",
   "Reinício simulado.": "Restart simulated.",
   "Não foi possível agendar o reinício.": "Could not schedule the restart.",
-
   "Consultando o winget...": "Querying winget...",
   "Na fila": "Queued",
   "Instalando {0} ({1} de {2})...": "Installing {0} ({1} of {2})...",
@@ -109,7 +102,6 @@
   "O programa está aberto. Feche-o e tente de novo.": "The program is open. Close it and try again.",
   "Outra instalação está em andamento. Tente de novo em instantes.": "Another installation is in progress. Try again in a moment.",
   "Instalar {0}": "Install {0}",
-
   "Aplicar perfil \"{0}\"": "Apply profile \"{0}\"",
   "Perfil \"{0}\"": "Profile \"{0}\"",
   "Ajustes ({0}):": "Tweaks ({0}):",
@@ -145,7 +137,6 @@
   "Id de ajuste duplicado: {0}": "Duplicate tweak id: {0}",
   "Descrição inválida.": "Invalid description.",
   "Formato inesperado.": "Unexpected format.",
-
   "Lendo apps instalados (pode levar alguns segundos)...": "Reading installed apps (may take a few seconds)...",
   "{0} seguros, {1} opcionais, {2} protegidos e {3} não classificados.": "{0} safe, {1} optional, {2} protected and {3} unclassified.",
   "Predefinição {0}: {1} app(s) marcados. Nada foi removido ainda.": "{0} preset: {1} app(s) checked. Nothing was removed yet.",
@@ -180,7 +171,6 @@
   "Reinstalar {0}": "Reinstall {0}",
   "Remover app {0}": "Remove app {0}",
   "Remover {0} para novos usuários": "Remove {0} for new users",
-
   "Microsoft Defender": "Microsoft Defender",
   "Exclusão do Defender (opcional)": "Defender exclusion (optional)",
   "Exclusão do Defender (pasta do app)": "Defender exclusion (app folder)",
@@ -197,7 +187,6 @@
   "Não foi possível remover a exclusão: {0}": "Could not remove the exclusion: {0}",
   "O Defender está em modo passivo, desativado por outro antivírus ou gerenciado por política. A exclusão pode não ter efeito; configure no antivírus em uso.": "Defender is in passive mode, disabled by another antivirus or managed by policy. The exclusion may have no effect; configure it in the antivirus in use.",
   "O Microsoft Defender não está disponível (outro antivírus pode estar ativo). Configure a exclusão no seu antivírus, se quiser.": "Microsoft Defender is not available (another antivirus may be active). Configure the exclusion in your antivirus if you want.",
-
   "Criar ponto de restauração": "Create restore point",
   "Criando ponto de restauração...": "Creating restore point...",
   "Ponto de restauração criado.": "Restore point created.",
@@ -223,7 +212,6 @@
   " e {0} de RAM liberados.": " and {0} of RAM freed.",
   "Iniciar Windows Update": "Start Windows Update",
   "Parar Windows Update": "Stop Windows Update",
-
   "Permissão de administrador necessária": "Administrator permission required",
   "O Gueibs Optimizer precisa ser executado como administrador para alterar configurações do Windows.": "Gueibs Optimizer must run as administrator to change Windows settings.",
   "Clique com o botão direito no executável e escolha \"Executar como administrador\".": "Right-click the executable and choose \"Run as administrator\".",
@@ -233,10 +221,11 @@
   "Executável não encontrado: {0}": "Executable not found: {0}",
   "O Gueibs Optimizer já está aberto.": "Gueibs Optimizer is already open.",
   "Ocorreu um erro inesperado, mas o app continua aberto.": "An unexpected error occurred, but the app is still open.",
-  "Abre o Gueibs Optimizer como administrador ao entrar no Windows (criado pelo próprio app; pode ser desligado nas Configurações dele).": "Opens Gueibs Optimizer as administrator when you sign in to Windows (created by the app itself; can be turned off in its Settings).",
   "Gueibs Optimizer — MODO SIMULAÇÃO": "Gueibs Optimizer — SIMULATION MODE",
   "⚡ Boost": "⚡ Boost",
   "⚡ Boost (simulação)": "⚡ Boost (simulation)",
   "Abrir": "Open",
-  "Sair": "Exit"
+  "Sair": "Exit",
+  "Campo desconhecido no perfil: {0}.": "Unknown field in the profile: {0}.",
+  "Nenhum ajuste do perfil existe nesta versão do app.": "None of the profile tweaks exist in this version of the app."
 }

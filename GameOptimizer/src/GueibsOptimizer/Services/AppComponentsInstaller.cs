@@ -102,7 +102,7 @@ public sealed class AppComponentsInstaller(
         {
             if (!await winget.IsAvailableAsync().ConfigureAwait(false))
             {
-                logger.Warn("PawnIO não instalado: winget não encontrado. Dá para instalar depois em Hardware Monitor.");
+                logger.Warn("PawnIO não instalado: winget não encontrado. Dá para instalar depois em Hardware > Monitor ao vivo.");
                 return false;
             }
             var r = await winget.InstallAsync(PawnIOWingetId, ct).ConfigureAwait(false);
@@ -134,7 +134,7 @@ public sealed class AppComponentsInstaller(
         }
         catch (Exception ex)
         {
-            logger.Error("Falha ao baixar o PresentMon (dá para baixar depois em Overlay & Testes)", ex);
+            logger.Error("Falha ao baixar o PresentMon (dá para baixar depois em Overlay)", ex);
             return false;
         }
     }

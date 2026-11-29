@@ -1,7 +1,7 @@
 {
   "Windows Update": "Windows Update",
   "Abrir o Windows Update": "Open Windows Update",
-  "Ficar sem atualizações deixa o PC exposto a falhas de segurança já corrigidas pela Microsoft. Por isso o app não oferece desativar o Windows Update de vez. Somente segurança adia só as atualizações de recursos (versões novas do Windows) por 365 dias usando a política oficial DeferFeatureUpdatesPeriodInDays. Pausar usa os mesmos valores do app Configurações, com limite de 35 dias. Tudo pode ser desfeito.": "Going without updates leaves the PC exposed to security flaws Microsoft has already fixed. That\u0027s why the app doesn\u0027t offer to turn Windows Update off for good. Security only postpones only feature updates (new Windows versions) for 365 days using the official DeferFeatureUpdatesPeriodInDays policy. Pause uses the same values as the Settings app, limited to 35 days. Everything can be undone.",
+  "Ficar sem atualizações deixa o PC exposto a falhas de segurança já corrigidas pela Microsoft. Por isso o app não oferece desativar o Windows Update de vez. Somente segurança adia só as atualizações de recursos (versões novas do Windows) por 365 dias usando a política oficial DeferFeatureUpdatesPeriodInDays. Pausar usa os mesmos valores do app Configurações, com limite de 35 dias. Tudo pode ser desfeito.": "Going without updates leaves the PC exposed to security flaws Microsoft has already fixed. That's why the app doesn't offer to turn Windows Update off for good. Security only postpones only feature updates (new Windows versions) for 365 days using the official DeferFeatureUpdatesPeriodInDays policy. Pause uses the same values as the Settings app, limited to 35 days. Everything can be undone.",
   "Escolha um modo seguro. As atualizações de segurança nunca são desligadas de vez.": "Choose a safe mode. Security updates are never turned off for good.",
   "Modo atual": "Current mode",
   "Última atualização instalada:": "Last installed update:",
@@ -12,9 +12,7 @@
   "Somente segurança (recomendado)": "Security only (recommended)",
   "Adia as atualizações de recursos por 365 dias. As de segurança e qualidade continuam chegando.": "Postpones feature updates for 365 days. Security and quality updates keep coming.",
   "Pausar": "Pause",
-  "Pausar por até 35 dias": "Pause for up to 35 days",
-  "Pausa todas as atualizações pelo número de dias escolhido. Depois o Windows volta a atualizar sozinho.": "Pauses all updates for the chosen number of days. Afterwards Windows updates again on its own.",
-  "Desfazer as mudanças do app": "Undo the app\u0027s changes",
+  "Desfazer as mudanças do app": "Undo the app's changes",
   "Pausado até {0}": "Paused until {0}",
   "Somente segurança (atualizações de recursos adiadas {0} dias)": "Security only (feature updates postponed {0} days)",
   "Padrão do Windows": "Windows default",
@@ -28,5 +26,10 @@
   "Não foi possível alterar o modo: {0}": "Could not change the mode: {0}",
   "Valores anteriores restaurados.": "Previous values restored.",
   "Nada a desfazer: o app não alterou o Windows Update.": "Nothing to undo: the app did not change Windows Update.",
-  "Pausado até {0} (pausa longa feita fora do app; recomendado: Padrão ou Somente segurança)": "Paused until {0} (long pause set outside the app; recommended: Default or Security only)"
+  "Pausado até {0} (pausa longa feita fora do app; recomendado: Padrão ou Somente segurança)": "Paused until {0} (long pause set outside the app; recommended: Default or Security only)",
+  "Pausar pelo tempo que você escolher": "Pause for as long as you choose",
+  "Pausa todas as atualizações pelo número de dias que você digitar (1 a 365). Depois o Windows volta a atualizar sozinho.": "Pauses all updates for the number of days you type (1 to 365). Afterwards Windows updates again on its own.",
+  "Digite de 1 a 365 dias": "Type 1 to 365 days",
+  "dias": "days",
+  "Até {0}": "Until {0}"
 }
