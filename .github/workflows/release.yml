@@ -78,5 +78,8 @@ jobs:
 
           O app altera o Windows (com backup e desfazer para cada ajuste); use por sua conta e risco. Teste primeiro com --dry-run.
           "@
+          # Notas completas da versão (novidades, correções e o aviso acima), se existirem em release-notes/<tag>.md.
+          $custom = "../release-notes/$env:TAG.md"
+          if (Test-Path $custom) { $notes = Get-Content $custom -Raw -Encoding utf8 }
           $files = Get-ChildItem out -File | ForEach-Object { $_.FullName }
           gh release create $env:TAG @files --repo $env:GITHUB_REPOSITORY --title "Gueibs Optimizer $env:TAG" --notes $notes --verify-tag
