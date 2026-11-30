@@ -75,7 +75,7 @@ public sealed partial class SelfTestRunner
     public static readonly string[] Suites =
     [
         "snapshot", "restorepoint", "tweaks", "power", "startup", "defender", "task", "profiles", "windowsupdate", "maintenance",
-        "cleanup", "fixes", "catalogo", "hardware", "network", "winget", "boost", "ui", "logs", "rollback"
+        "cleanup", "fixes", "catalogo", "atualizacao", "hardware", "network", "winget", "boost", "ui", "logs", "rollback"
     ];
 
     /// <summary>Suítes que alteram o sistema: com perda de conexão no fim, o autoteste desfaz tudo na hora.</summary>
@@ -173,6 +173,7 @@ public sealed partial class SelfTestRunner
                 "cleanup" => CleanupSuiteAsync(),
                 "fixes" => FixesSuiteAsync(),
                 "catalogo" => CatalogoSuiteAsync(),
+                "atualizacao" => AtualizacaoSuiteAsync(),
                 "hardware" => HardwareSuiteAsync(),
                 "network" => NetworkSuiteAsync(),
                 "winget" => WingetSuiteAsync(),

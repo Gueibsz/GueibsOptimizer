@@ -48,6 +48,21 @@ public class SelfTestTests
     }
 
     [Fact]
+    public void UpdateSuiteUsesTheButtonPathAndOnlyTouchesAnInstalledApp()
+    {
+        Assert.Contains("atualizacao", SelfTestRunner.Suites);
+        string code = Regressao.Repo.Read("Services", "SelfTest", "SelfTestRunner.Atualizacao.cs");
+        // Sem o app instalado, o autoteste não instala nada.
+        int skip = code.IndexOf("if (installedBefore is null)", StringComparison.Ordinal);
+        Assert.True(skip > 0 && skip < code.IndexOf("updates.DownloadAsync(release", StringComparison.Ordinal));
+        // Mesmo caminho do botão: CheckAsync, DownloadAsync com o SHA-256 e StartInstaller com os argumentos silenciosos.
+        Assert.Contains("updates.CheckAsync()", code);
+        Assert.Contains("updates.StartInstaller(setup)", code);
+        Assert.Contains("p.WaitForExit(TimeSpan.FromMinutes(15))", code);
+        Assert.Contains(@"{7C1E2B54-3F8A-4D6B-9E21-5A0C8D4F6B13}_is1", SelfTestRunner.InstalledAppKey);
+    }
+
+    [Fact]
     public void PlainReportStillMeansDryRunReport()
     {
         var o = CommandLineOptions.Parse(["--dry-run", "--report"]);
