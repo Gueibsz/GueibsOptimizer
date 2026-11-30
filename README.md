@@ -54,6 +54,8 @@ Durante a instalação, o instalador **sempre baixa e instala, de forma nativa, 
 
 ### 🔄 Atualizar de uma versão antiga
 
+**Pelo próprio app:** em **Configurações > Atualização do app**, o botão "Procurar e instalar atualização" consulta a última release deste repositório no GitHub. Se houver versão nova, ele pergunta antes de baixar e só roda o instalador se o SHA-256 bater com o `.sha256` do release (e com o digest informado pelo GitHub, quando existe). Depois o app fecha, o instalador atualiza sem perguntas e o app abre de novo. Com `--dry-run`, ele só diz o que faria. Esse botão chegou na 2.8, então funciona a partir da atualização 2.8 → 2.9; antes disso, use o instalador:
+
 **Basta baixar e rodar o instalador da versão mais recente.** Não precisa desinstalar antes. O instalador reconhece a versão instalada, inclusive as antigas chamadas GameOptimizer. A tela "Pronto para instalar" mostra *"Atualização: a versão X instalada será atualizada para a Y"*. Ele então:
 
 - fecha o app, se estiver aberto, e atualiza os arquivos na mesma pasta;

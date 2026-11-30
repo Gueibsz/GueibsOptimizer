@@ -74,6 +74,8 @@ Filename: "{app}\{#AppExe}"; Parameters: "--defender-add"; Tasks: defender; Flag
 Filename: "{app}\{#AppExe}"; Parameters: "--install-components pawnio"; Flags: runhidden waituntilterminated; StatusMsg: "Instalando o driver PawnIO (sensores da CPU)..."
 Filename: "{app}\{#AppExe}"; Parameters: "--install-components presentmon"; Flags: runhidden waituntilterminated; StatusMsg: "Baixando o Intel PresentMon (contador de FPS)..."
 Filename: "{app}\{#AppExe}"; Description: "Abrir o {#AppName}"; Flags: postinstall nowait skipifsilent shellexec
+; Atualização pelo botão das Configurações (/SILENT /RELAUNCH=1): abre o app de novo no fim, sem perguntar.
+Filename: "{app}\{#AppExe}"; Flags: nowait shellexec; Check: RelaunchAfterUpdate
 
 [UninstallRun]
 ; Remove a tarefa de início automático, a revisão semanal e a exclusão do Defender (se existirem), e os componentes
@@ -96,6 +98,12 @@ const
     '      Intel PresentMon (site oficial da Intel, assinatura verificada): contador de FPS';
   // Mesmo AppId de todas as versões (inclusive as antigas, chamadas GameOptimizer): é por ele que o instalador acha a versão instalada.
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1E2B54-3F8A-4D6B-9E21-5A0C8D4F6B13}_is1';
+
+// Só na atualização silenciosa iniciada pelo app (/RELAUNCH=1); na instalação normal quem abre é a caixa "Abrir o Gueibs Optimizer".
+function RelaunchAfterUpdate(): Boolean;
+begin
+  Result := WizardSilent() and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
 
 // Versão já instalada ('' se não há nenhuma). Instalar a versão nova por cima atualiza no mesmo lugar e mantém os dados.
 function InstalledVersion(): String;

@@ -84,6 +84,26 @@
                 </StackPanel>
             </Border>
 
+            <!-- Atualização: procura a última versão no GitHub e instala sozinho -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Atualização do app'}" />
+                        <c:InfoButton Title="{l:T 'Atualização do app'}" Margin="0,-6,0,0"
+                                      Text="{l:T 'Procura a versão mais recente na página de releases oficial do Gueibs Optimizer no GitHub. Se houver uma versão nova, pergunta antes de baixar. O instalador só roda se o SHA-256 bater com o publicado no release; se não bater, o arquivo é apagado. O app fecha, o instalador atualiza sem perguntas na mesma pasta e o app abre de novo. Seus ajustes, perfis e configurações continuam.'}" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" TextWrapping="Wrap" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="InstalledVersionText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Content="{l:T 'Procurar e instalar atualização'}" Command="{Binding CheckForUpdatesCommand}"
+                                AutomationProperties.Name="Procurar e instalar atualização" Margin="0,0,10,0" />
+                        <ProgressBar Width="200" Height="8" Maximum="100" Value="{Binding UpdateProgress}" VerticalAlignment="Center"
+                                     Visibility="{Binding ShowUpdateProgress, Converter={StaticResource BoolToVisibility}}" />
+                    </WrapPanel>
+                    <TextBlock FontSize="12" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Visibility="{Binding UpdateStatus, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="UpdateStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                </StackPanel>
+            </Border>
+
             <!-- Iniciar com o Windows (opcional, desligado por padrão) -->
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <DockPanel>

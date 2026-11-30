@@ -1,0 +1,22 @@
+{
+  "Atualização do app": "Actualización de la app",
+  "Procura a versão mais recente na página de releases oficial do Gueibs Optimizer no GitHub. Se houver uma versão nova, pergunta antes de baixar. O instalador só roda se o SHA-256 bater com o publicado no release; se não bater, o arquivo é apagado. O app fecha, o instalador atualiza sem perguntas na mesma pasta e o app abre de novo. Seus ajustes, perfis e configurações continuam.": "Busca la versión más reciente en la página oficial de releases de Gueibs Optimizer en GitHub. Si hay una versión nueva, pregunta antes de descargar. El instalador solo se ejecuta si su SHA-256 coincide con el publicado en el release; si no coincide, el archivo se borra. La app se cierra, el instalador la actualiza en la misma carpeta sin preguntas y la app se abre de nuevo. Tus ajustes, perfiles y configuraciones se conservan.",
+  "Versão instalada: {0}": "Versión instalada: {0}",
+  "Procurar e instalar atualização": "Buscar e instalar actualización",
+  "Procurando a versão mais recente no GitHub...": "Buscando la versión más reciente en GitHub...",
+  "Não consegui falar com o GitHub. Confira a internet e tente de novo.": "No pude conectar con GitHub. Revisa tu conexión a internet e inténtalo de nuevo.",
+  "A última versão no GitHub não tem o instalador e o arquivo .sha256 esperados.": "La última versión en GitHub no tiene el instalador y el archivo .sha256 esperados.",
+  "Versão {0} disponível (você tem a {1}).": "Versión {0} disponible (tienes la {1}).",
+  "Você já tem a versão mais recente ({0}).": "Ya tienes la versión más reciente ({0}).",
+  "Atualizar o Gueibs Optimizer": "Actualizar Gueibs Optimizer",
+  "Baixar e instalar a versão {0}?\n\nO app fecha, o instalador roda sem perguntas e o app abre de novo sozinho no fim. Seus ajustes, perfis e configurações continuam.": "¿Descargar e instalar la versión {0}?\n\nLa app se cierra, el instalador se ejecuta sin preguntas y la app se abre de nuevo sola al final. Tus ajustes, perfiles y configuraciones se conservan.",
+  "Versão {0} disponível. Atualização cancelada.": "Versión {0} disponible. Actualización cancelada.",
+  "Simulação: baixaria a versão {0}, conferiria o SHA-256 e rodaria o instalador. Nada foi baixado.": "Simulación: descargaría la versión {0}, comprobaría el SHA-256 y ejecutaría el instalador. No se descargó nada.",
+  "Baixando a versão {0}...": "Descargando la versión {0}...",
+  "O download da atualização falhou. Confira a internet e tente de novo.": "La descarga de la actualización falló. Revisa tu conexión a internet e inténtalo de nuevo.",
+  "Instalando a versão {0}: o app vai fechar e abrir de novo sozinho.": "Instalando la versión {0}: la app se cerrará y se abrirá de nuevo sola.",
+  "O instalador não abriu. Baixe a versão nova pela página de releases do GitHub.": "El instalador no se abrió. Descarga la versión nueva desde la página de releases de GitHub.",
+  "O arquivo .sha256 do release não está no formato esperado. Nada foi instalado.": "El archivo .sha256 del release no tiene el formato esperado. No se instaló nada.",
+  "O SHA-256 do arquivo .sha256 não bate com o informado pelo GitHub. Nada foi instalado.": "El SHA-256 del archivo .sha256 no coincide con el que informa GitHub. No se instaló nada.",
+  "O SHA-256 do instalador baixado não confere (esperado {0}, veio {1}). O arquivo foi apagado e nada foi instalado.": "El SHA-256 del instalador descargado no coincide (esperado {0}, llegó {1}). El archivo se borró y no se instaló nada."
+}

@@ -168,7 +168,17 @@ public partial class App : Application
 
         logger.EntryLogged += entry => Dispatcher.BeginInvoke(() => home.AddActivity(entry));
 
-        var settingsVm = new SettingsViewModel(settingsService, theme, icons) { AutoStart = new AutoStartService(logger, options.DryRun) };
+        var settingsVm = new SettingsViewModel(settingsService, theme, icons)
+        {
+            AutoStart = new AutoStartService(logger, options.DryRun),
+            Updates = new UpdateService(logger, options.DryRun),
+            Dialogs = dialogs,
+            DryRun = options.DryRun,
+            // O instalador procura o mesmo mutex (AppMutex): solta antes de abrir e fecha o app logo depois.
+            BeforeInstallerStarts = ReleaseSingleInstance,
+            InstallerFailed = () => _singleInstance = new Mutex(initiallyOwned: true, MutexName, out _),
+            ExitForUpdate = () => Shutdown(0)
+        };
         var debloatVm = new DebloatViewModel(debloat, restorePoints, registry, score, dialogs, logger) { ExtraActions = extraActions };
         CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter) =>
             new(title, subtitle, info, registry, score, dialogs, logger, filter);
@@ -450,9 +460,15 @@ public partial class App : Application
         _fps?.Dispose();
         _booster?.Dispose();
         _hardware?.Dispose();
+        ReleaseSingleInstance();
+        base.OnExit(e);
+    }
+
+    private void ReleaseSingleInstance()
+    {
         try { _singleInstance?.ReleaseMutex(); } catch (ApplicationException) { }
         _singleInstance?.Dispose();
-        base.OnExit(e);
+        _singleInstance = null;
     }
 
     private const int AttachParentProcess = -1;
