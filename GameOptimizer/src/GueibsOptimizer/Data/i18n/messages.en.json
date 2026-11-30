@@ -110,5 +110,7 @@
   "Calculando...": "Calculating...",
   "Medindo...": "Measuring...",
   "Verificando...": "Checking...",
-  "Reconhecendo o hardware...": "Recognizing the hardware..."
+  "Reconhecendo o hardware...": "Recognizing the hardware...",
+  "Simulação: a memória RAM não foi liberada.": "Simulation: RAM was not freed.",
+  "RAM liberada (medida): {0}. O Windows volta a usar a memória livre conforme precisa.": "RAM freed (measured): {0}. Windows uses the free memory again as it needs."
 }

@@ -122,7 +122,12 @@ public sealed partial class HomeViewModel : ObservableObject
 
             ShowSummary(summary);
             if (!(summary.Cancelled && summary.Steps.Count == 0))
+            {
                 await ShowComparisonAsync(snapshotBefore);
+                // Só no botão Boost, e depois da comparação: a RAM liberada não pode entrar como ganho dos ajustes.
+                if (selector is null && _dash is not null)
+                    SummaryLines.Add(new SummaryLine("", BoostRamText(await _dash.Memory.CleanAsync()), false));
+            }
         }
         catch (Exception ex)
         {
@@ -138,6 +143,11 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     private bool CanBoost() => !IsBusy;
+
+    /// <summary>Linha do resumo do Boost com a RAM liberada, medida antes e depois (nada é estimado).</summary>
+    public static string BoostRamText(MemoryCleanResult r) => r.Simulated
+        ? "Simulação: a memória RAM não foi liberada."
+        : $"RAM liberada (medida): {MemoryCleanResult.FormatBytes(r.Freed)}. O Windows volta a usar a memória livre conforme precisa.";
 
     private void ShowSummary(BoostSummary summary)
     {
