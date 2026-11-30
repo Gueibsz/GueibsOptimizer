@@ -227,5 +227,7 @@
   "Abrir": "Abrir",
   "Sair": "Salir",
   "Campo desconhecido no perfil: {0}.": "Campo desconocido en el perfil: {0}.",
-  "Nenhum ajuste do perfil existe nesta versão do app.": "Ninguno de los ajustes del perfil existe en esta versión de la app."
+  "Nenhum ajuste do perfil existe nesta versão do app.": "Ninguno de los ajustes del perfil existe en esta versión de la app.",
+  "Instalado": "Instalado",
+  "Instalando...": "Instalando..."
 }

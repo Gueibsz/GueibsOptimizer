@@ -227,5 +227,7 @@
   "Abrir": "Open",
   "Sair": "Exit",
   "Campo desconhecido no perfil: {0}.": "Unknown field in the profile: {0}.",
-  "Nenhum ajuste do perfil existe nesta versão do app.": "None of the profile tweaks exist in this version of the app."
+  "Nenhum ajuste do perfil existe nesta versão do app.": "None of the profile tweaks exist in this version of the app.",
+  "Instalado": "Installed",
+  "Instalando...": "Installing..."
 }
