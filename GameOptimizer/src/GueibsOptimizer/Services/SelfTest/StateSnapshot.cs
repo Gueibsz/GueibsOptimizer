@@ -218,5 +218,7 @@ public static class StateSnapshot
     public static bool IsVolatile(string key) =>
         key.StartsWith("svcstatus:", StringComparison.Ordinal) ||
         key.StartsWith("restorepoints:", StringComparison.Ordinal) ||
-        key.Contains(@"\contentdeliverymanager\", StringComparison.Ordinal) && key.Contains("timestamp", StringComparison.Ordinal);
+        key.Contains(@"\contentdeliverymanager\", StringComparison.Ordinal) && key.Contains("timestamp", StringComparison.Ordinal) ||
+        // A Busca do Windows troca esse GUID sozinha quando relê a lista de programas (por exemplo, depois de reabrir o Explorer).
+        key.EndsWith(@"\currentversion\search\installedwin32appsrevision", StringComparison.Ordinal);
 }

@@ -30,6 +30,31 @@ public class SelfTestTests
     }
 
     [Fact]
+    public void FixesSuiteRunsForRealOnlyWhatDoesNotDropTheConnection()
+    {
+        Assert.Contains("fixes", SelfTestRunner.Suites);
+        // Renovar o IP, resetar a rede e o Windows Update nunca rodam de verdade no autoteste.
+        foreach (var key in new[] { "ip-renew", "network", "windows-update" })
+        {
+            Assert.Contains(key, SelfTestRunner.FixesDryRunOnly);
+            Assert.False(SelfTestRunner.FixServices.ContainsKey(key));
+        }
+        foreach (var (key, services) in SelfTestRunner.FixServices)
+        {
+            Assert.Contains(FixesService.Actions, a => a.Key == key);
+            Assert.DoesNotContain(services, s => SelfTestRunner.ForbiddenServices.Contains(s));
+        }
+    }
+
+    [Fact]
+    public void SearchAppListRevisionIsVolatile()
+    {
+        // Muda sozinha quando o Explorer reabre; não é alteração do app.
+        Assert.True(StateSnapshot.IsVolatile(@"reg:hkcu\software\microsoft\windows\currentversion\search\installedwin32appsrevision"));
+        Assert.False(StateSnapshot.IsVolatile(@"reg:hkcu\software\microsoft\windows\currentversion\search\searchboxtaskbarmode"));
+    }
+
+    [Fact]
     public void NetworkRebootAndMassServiceTweaksAreNeverCycled()
     {
         var ctx = new TweakContext(new Logger(null), new BackupStore(Path.Combine(Path.GetTempPath(), $"st-{Guid.NewGuid():N}.json")), dryRun: true);
