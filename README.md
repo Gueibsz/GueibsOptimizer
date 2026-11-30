@@ -206,6 +206,7 @@ A chave exata de cada ajuste aparece no botão **i** de cada cartão e em [`Data
 | `--report` | Sem janela: grava em `%AppData%\GueibsOptimizer\logs\` o estado de cada ajuste e o que o Boost alteraria. |
 | `--weekly` | Limpeza semanal silenciosa, usada pela tarefa agendada se você a ativar. |
 | `--screenshots <pasta>` | Em simulação, salva um PNG de cada página e fecha. |
+| `--screenshots <pasta> --fullscreen` | Igual, mas no tamanho da tela inteira (mais informação em cada captura). |
 | `--selftest --suite <nome> --report <arquivo.json>` | **Altera o sistema de verdade**: bateria de testes de desenvolvimento que aplica e reverte cada ajuste. Não use no seu PC principal. |
 
 ## 🛠️ Compilar a partir do código

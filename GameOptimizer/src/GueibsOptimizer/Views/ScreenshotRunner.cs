@@ -37,7 +37,7 @@ public static class ScreenshotRunner
     }
 
     public static async Task RunAsync(Window window, MainViewModel vm, ThemeService theme, AppSettings settings,
-        string folder, Logger logger, Action done)
+        string folder, Logger logger, Action done, bool fullScreen = false)
     {
         int saved = 0, failed = 0;
         var bindingErrors = new BindingErrorListener();
@@ -49,8 +49,10 @@ public static class ScreenshotRunner
         {
             Directory.CreateDirectory(folder);
             window.WindowState = WindowState.Normal;
-            window.Width = 1100;
-            window.Height = 700;
+            // Tela cheia: o tamanho da tela inteira, para ver mais informação em cada captura.
+            window.Width = fullScreen ? SystemParameters.PrimaryScreenWidth : 1100;
+            window.Height = fullScreen ? SystemParameters.PrimaryScreenHeight : 700;
+            if (fullScreen) { window.Left = 0; window.Top = 0; }
             await Settle(window, 3000);
 
             foreach (var language in Languages)

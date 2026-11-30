@@ -30,6 +30,9 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
     /// <summary>--screenshots &lt;pasta&gt;: abre em simulação, salva um PNG de cada página (temas e idiomas) e fecha.</summary>
     public string? ScreenshotsDir { get; init; }
 
+    /// <summary>--fullscreen (com --screenshots): captura no tamanho da tela inteira em vez da janela de 1100×700.</summary>
+    public bool FullScreen { get; init; }
+
     /// <summary>
     /// --selftest --suite &lt;nome&gt; --report &lt;arquivo.json&gt; [--baseline &lt;arquivo.json&gt;]: bateria de testes sem janela.
     /// Aplica e reverte ajustes REAIS (só quando chamado explicitamente) e grava o resultado em JSON.
@@ -44,7 +47,7 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
 
     public static CommandLineOptions Parse(IEnumerable<string> args)
     {
-        bool dryRun = false, report = false, weekly = false, autoStart = false, elevated = false, selfTest = false;
+        bool dryRun = false, report = false, weekly = false, autoStart = false, elevated = false, selfTest = false, fullScreen = false;
         string? screenshots = null, suite = null, reportPath = null, baseline = null, components = null;
         var setup = SetupCommand.None;
         var unknown = new List<string>();
@@ -69,6 +72,7 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
                     if (i + 1 < list.Count && !list[i + 1].StartsWith("--", StringComparison.Ordinal)) screenshots = list[++i].Trim();
                     else unknown.Add(raw);
                     break;
+                case "--fullscreen": fullScreen = true; break;
                 case "--dry-run" or "/dry-run" or "--simular": dryRun = true; break;
                 case "--report" or "/report":
                     report = true;
@@ -97,7 +101,7 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
         if (screenshots is not null) dryRun = true;
         return new CommandLineOptions(dryRun, report, weekly, unknown)
         {
-            AutoStart = autoStart, Setup = setup, Elevated = elevated, ScreenshotsDir = screenshots,
+            AutoStart = autoStart, Setup = setup, Elevated = elevated, ScreenshotsDir = screenshots, FullScreen = fullScreen,
             SelfTest = selfTest, Suite = suite, ReportPath = reportPath, BaselinePath = baseline,
             Components = Services.AppComponentsInstaller.ParseList(components)
         };

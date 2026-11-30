@@ -240,7 +240,7 @@ public partial class App : Application
 
         if (options.ScreenshotsDir is { } shotsDir)
         {
-            _ = ScreenshotRunner.RunAsync(window, mainVm, theme, settings, shotsDir, logger, () => Shutdown(0));
+            _ = ScreenshotRunner.RunAsync(window, mainVm, theme, settings, shotsDir, logger, () => Shutdown(0), options.FullScreen);
             return;
         }
 

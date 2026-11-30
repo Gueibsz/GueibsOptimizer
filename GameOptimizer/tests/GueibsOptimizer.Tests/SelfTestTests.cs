@@ -21,6 +21,16 @@ public class SelfTestTests
     }
 
     [Fact]
+    public void FullScreenScreenshotsStayInDryRun()
+    {
+        var o = CommandLineOptions.Parse(["--screenshots", @"C:\shots", "--fullscreen"]);
+        Assert.True(o.FullScreen);
+        Assert.True(o.DryRun);
+        Assert.Empty(o.Unknown);
+        Assert.False(CommandLineOptions.Parse(["--screenshots", @"C:\shots"]).FullScreen);
+    }
+
+    [Fact]
     public void PlainReportStillMeansDryRunReport()
     {
         var o = CommandLineOptions.Parse(["--dry-run", "--report"]);
