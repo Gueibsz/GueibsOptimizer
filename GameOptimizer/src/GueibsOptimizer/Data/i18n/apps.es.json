@@ -234,5 +234,8 @@
   "Clique em Verificar instalados para marcar o que já está no PC.": "Haz clic en Ver instalados para marcar lo que ya está en el PC.",
   "Verificando os programas instalados...": "Revisando los programas instalados...",
   "Não foi possível verificar: o winget não devolveu a lista de programas instalados.": "No se pudo revisar: winget no devolvió la lista de programas instalados.",
-  "{0} programa(s) do catálogo já estão instalados.": "{0} programa(s) del catálogo ya están instalados."
+  "{0} programa(s) do catálogo já estão instalados.": "{0} programa(s) del catálogo ya están instalados.",
+  "Cache de navegadores": "Caché de navegadores",
+  "Cache de páginas, de scripts e da GPU do Chrome, Edge, Brave e Firefox. Histórico, senhas, cookies e abas não são tocados. Navegador aberto é pulado. Os sites carregam um pouco mais devagar na primeira visita.": "Caché de páginas, de scripts y de la GPU de Chrome, Edge, Brave y Firefox. El historial, las contraseñas, las cookies y las pestañas no se tocan. El navegador abierto se omite. Los sitios cargan un poco más lento en la primera visita.",
+  "Navegador aberto, cache pulado: {0}. Feche e limpe de novo.": "Navegador abierto, caché omitida: {0}. Ciérralo y limpia de nuevo."
 }

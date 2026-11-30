@@ -234,5 +234,8 @@
   "Clique em Verificar instalados para marcar o que já está no PC.": "Click Check installed to mark what is already on the PC.",
   "Verificando os programas instalados...": "Checking installed programs...",
   "Não foi possível verificar: o winget não devolveu a lista de programas instalados.": "Could not check: winget did not return the list of installed programs.",
-  "{0} programa(s) do catálogo já estão instalados.": "{0} program(s) from the catalog are already installed."
+  "{0} programa(s) do catálogo já estão instalados.": "{0} program(s) from the catalog are already installed.",
+  "Cache de navegadores": "Browser cache",
+  "Cache de páginas, de scripts e da GPU do Chrome, Edge, Brave e Firefox. Histórico, senhas, cookies e abas não são tocados. Navegador aberto é pulado. Os sites carregam um pouco mais devagar na primeira visita.": "Page, script and GPU cache of Chrome, Edge, Brave and Firefox. History, passwords, cookies and tabs are not touched. An open browser is skipped. Sites load a little slower on the first visit.",
+  "Navegador aberto, cache pulado: {0}. Feche e limpe de novo.": "Browser open, cache skipped: {0}. Close it and clean again."
 }

@@ -16,7 +16,16 @@ public sealed partial class CleanupOptionViewModel(CleanupCategory category) : O
 
     [ObservableProperty] private bool _isSelected = category.DefaultSelected;
     [ObservableProperty] private string _sizeText = "—";
+    /// <summary>Tamanho em relação à maior categoria (0 a 1): o comprimento da barra do gráfico.</summary>
+    [ObservableProperty] private double _share;
     public long Bytes { get; set; }
+
+    /// <summary>Parte de cada categoria em relação à maior; tudo zero quando não há nada a liberar.</summary>
+    public static void UpdateShares(IReadOnlyCollection<CleanupOptionViewModel> options)
+    {
+        long max = options.Count == 0 ? 0 : options.Max(o => o.Bytes);
+        foreach (var o in options) o.Share = max <= 0 ? 0 : Math.Clamp((double)o.Bytes / max, 0, 1);
+    }
 }
 
 public sealed partial class WindowsViewModel : ObservableObject
@@ -113,6 +122,7 @@ public sealed partial class WindowsViewModel : ObservableObject
                 option.Bytes = e.Bytes;
                 option.SizeText = $"{MemoryCleanResult.FormatBytes((ulong)e.Bytes)} ({e.Files} itens)";
             }
+            CleanupOptionViewModel.UpdateShares(CleanupOptions);
             long selected = CleanupOptions.Where(o => o.IsSelected).Sum(o => o.Bytes);
             CleanupStatus = $"Selecionado: {MemoryCleanResult.FormatBytes((ulong)selected)} a liberar.";
         }
@@ -149,6 +159,8 @@ public sealed partial class WindowsViewModel : ObservableObject
             CleanupStatus = r.Simulated
                 ? $"Simulação: {MemoryCleanResult.FormatBytes((ulong)r.FreedBytes)} seriam liberados. Nada foi apagado."
                 : $"Liberados {MemoryCleanResult.FormatBytes((ulong)r.FreedBytes)} ({r.DeletedFiles} arquivos). {r.SkippedFiles} em uso foram ignorados.";
+            if (r.SkippedOpen is { Count: > 0 } open)
+                CleanupStatus += Environment.NewLine + $"Navegador aberto, cache pulado: {string.Join(", ", open)}. Feche e limpe de novo.";
         }
         catch (Exception ex)
         {

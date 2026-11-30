@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using GueibsOptimizer.Core;
 
@@ -10,14 +10,21 @@ public enum CleanupKind
     WindowsTemp,
     ShaderCache,
     WindowsUpdate,
-    RecycleBin
+    RecycleBin,
+    BrowserCache
 }
 
-public sealed record CleanupCategory(CleanupKind Kind, string Name, string Description, IReadOnlyList<string> Paths, bool DefaultSelected, TimeSpan? MinAge = null);
+/// <param name="Browsers">Só no cache de navegadores: de qual navegador é cada pasta (para pular o que estiver aberto).</param>
+public sealed record CleanupCategory(CleanupKind Kind, string Name, string Description, IReadOnlyList<string> Paths, bool DefaultSelected,
+    TimeSpan? MinAge = null, IReadOnlyList<BrowserCacheDir>? Browsers = null);
+
+/// <summary>Pasta de cache de um navegador e o processo que precisa estar fechado para limpá-la.</summary>
+public sealed record BrowserCacheDir(string Browser, string Process, string Path);
 
 public sealed record CleanupEstimate(CleanupCategory Category, long Bytes, int Files);
 
-public sealed record CleanupResult(long FreedBytes, int DeletedFiles, int SkippedFiles, bool Simulated);
+/// <param name="SkippedOpen">Navegadores pulados porque estavam abertos (o cache deles fica para a próxima limpeza).</param>
+public sealed record CleanupResult(long FreedBytes, int DeletedFiles, int SkippedFiles, bool Simulated, IReadOnlyList<string>? SkippedOpen = null);
 
 /// <summary>
 /// Limpeza de temporários e caches. Não apaga Prefetch. Arquivos em uso são ignorados sem travar,
@@ -25,6 +32,9 @@ public sealed record CleanupResult(long FreedBytes, int DeletedFiles, int Skippe
 /// </summary>
 public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
 {
+    /// <summary>Diz se um processo está aberto (trocado nos testes).</summary>
+    public Func<string, bool> IsProcessRunning { get; init; } = name => System.Diagnostics.Process.GetProcessesByName(name).Length > 0;
+
     /// <summary>
     /// Idade mínima de um temporário para ser apagado (BUG-039): arquivo ou pasta criado/alterado há menos que isso pode
     /// ser de um programa aberto (instalador extraindo, pasta de trabalho de outro app) e fica.
@@ -35,6 +45,7 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var browsers = BrowserCacheDirs(local);
         return
         [
             new(CleanupKind.UserTemp, "Temporários do usuário", "Arquivos em %TEMP% deixados por programas.", [Path.GetTempPath()], true, TempMinAge),
@@ -50,8 +61,61 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
                 ], true),
             new(CleanupKind.WindowsUpdate, "Cache do Windows Update", "Downloads já instalados em SoftwareDistribution\\Download. O serviço é parado e reiniciado.",
                 [Path.Combine(windows, "SoftwareDistribution", "Download")], false),
-            new(CleanupKind.RecycleBin, "Lixeira", "Esvazia a lixeira de todas as unidades (não pode ser desfeito).", [], false)
+            new(CleanupKind.RecycleBin, "Lixeira", "Esvazia a lixeira de todas as unidades (não pode ser desfeito).", [], false),
+            new(CleanupKind.BrowserCache, "Cache de navegadores",
+                "Cache de páginas, de scripts e da GPU do Chrome, Edge, Brave e Firefox. Histórico, senhas, cookies e abas não são tocados. Navegador aberto é pulado. Os sites carregam um pouco mais devagar na primeira visita.",
+                browsers.Select(d => d.Path).ToList(), false, Browsers: browsers)
         ];
+    }
+
+    /// <summary>Navegadores Chromium: nome, processo e pasta "User Data" dentro de %LOCALAPPDATA%.</summary>
+    private static readonly (string Browser, string Process, string[] UserData)[] Chromium =
+    [
+        ("Chrome", "chrome", ["Google", "Chrome", "User Data"]),
+        ("Edge", "msedge", ["Microsoft", "Edge", "User Data"]),
+        ("Brave", "brave", ["BraveSoftware", "Brave-Browser", "User Data"])
+    ];
+
+    /// <summary>Só as subpastas de cache do perfil Chromium; Histórico, Login Data, Cookies e Sessions ficam fora delas.</summary>
+    public static readonly string[] ChromiumCacheFolders = ["Cache", "Code Cache", "GPUCache"];
+
+    /// <summary>
+    /// Pastas de cache que existem neste PC, em todos os perfis (Default, Profile 1...): as subpastas de cache dos
+    /// navegadores Chromium e a cache2 do Firefox. Nunca a pasta do perfil inteira.
+    /// </summary>
+    public static IReadOnlyList<BrowserCacheDir> BrowserCacheDirs(string localAppData)
+    {
+        var result = new List<BrowserCacheDir>();
+        foreach (var (browser, process, parts) in Chromium)
+        {
+            string userData = Path.Combine([localAppData, .. parts]);
+            foreach (var profile in SafeDirectories(userData))
+            {
+                string name = Path.GetFileName(profile);
+                if (!name.Equals("Default", StringComparison.OrdinalIgnoreCase) && !name.StartsWith("Profile ", StringComparison.OrdinalIgnoreCase)) continue;
+                foreach (var folder in ChromiumCacheFolders)
+                {
+                    string dir = Path.Combine(profile, folder);
+                    if (Directory.Exists(dir)) result.Add(new BrowserCacheDir(browser, process, dir));
+                }
+            }
+        }
+        foreach (var profile in SafeDirectories(Path.Combine(localAppData, "Mozilla", "Firefox", "Profiles")))
+        {
+            string dir = Path.Combine(profile, "cache2");
+            if (Directory.Exists(dir)) result.Add(new BrowserCacheDir("Firefox", "firefox", dir));
+        }
+        return result;
+    }
+
+    private static IEnumerable<string> SafeDirectories(string root)
+    {
+        if (!Directory.Exists(root)) return [];
+        try
+        {
+            return Directory.EnumerateDirectories(root, "*", new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true }).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
     }
 
     public Task<IReadOnlyList<CleanupEstimate>> EstimateAsync(IEnumerable<CleanupCategory> categories) =>
@@ -86,6 +150,7 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
     {
         long freed = 0;
         int deleted = 0, skipped = 0;
+        var skippedOpen = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var category in categories)
         {
             ct.ThrowIfCancellationRequested();
@@ -104,6 +169,12 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
             {
                 foreach (var path in category.Paths)
                 {
+                    if (category.Browsers?.FirstOrDefault(b => SamePath(b.Path, path)) is { } browser && IsProcessRunning(browser.Process))
+                    {
+                        // Navegador aberto mantém o cache em uso e o reescreve: pula, em vez de apagar pela metade.
+                        if (skippedOpen.Add(browser.Browser)) logger.Warn($"Cache do {browser.Browser} pulado: o navegador está aberto.");
+                        continue;
+                    }
                     var r = await Task.Run(() => CleanDirectory(path, dryRun, logger, category.MinAge), ct).ConfigureAwait(false);
                     freed += r.FreedBytes; deleted += r.DeletedFiles; skipped += r.SkippedFiles;
                 }
@@ -117,8 +188,11 @@ public sealed class CleanupService(Shell shell, Logger logger, bool dryRun)
         logger.Info(dryRun
             ? $"Simulação de limpeza: {MemoryCleanResult.FormatBytes((ulong)freed)} seriam liberados."
             : $"Limpeza: {MemoryCleanResult.FormatBytes((ulong)freed)} liberados, {deleted} arquivos apagados, {skipped} em uso ignorados.");
-        return new CleanupResult(freed, deleted, skipped, dryRun);
+        return new CleanupResult(freed, deleted, skipped, dryRun, skippedOpen.Count == 0 ? null : skippedOpen.ToList());
     }
+
+    private static bool SamePath(string a, string b) =>
+        string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Apaga o conteúdo da pasta (não a pasta). Em uso/sem permissão = ignorado. Com <paramref name="minAge"/>, arquivo e
