@@ -67,6 +67,9 @@
                             <ContentControl Content="{Binding GpuLoad}" ContentTemplate="{StaticResource MetricCard}" />
                             <ContentControl Content="{Binding GpuTemp}" ContentTemplate="{StaticResource MetricCard}" />
                             <ContentControl Content="{Binding RamLoad}" ContentTemplate="{StaticResource MetricCard}" />
+                            <ContentControl Content="{Binding DiskLoad}" ContentTemplate="{StaticResource MetricCard}" />
+                            <ContentControl Content="{Binding NetDown}" ContentTemplate="{StaticResource MetricCard}" />
+                            <ContentControl Content="{Binding NetUp}" ContentTemplate="{StaticResource MetricCard}" />
                         </WrapPanel>
                         <Border Style="{StaticResource Card}" Margin="0,0,12,12">
                             <StackPanel>

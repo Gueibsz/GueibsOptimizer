@@ -68,6 +68,11 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
     public MetricViewModel GpuTemp { get; } = new("Temperatura da GPU", "°C", 100);
     public MetricViewModel RamLoad { get; } = new("Uso da RAM", "%", 100);
     public MetricViewModel CpuPower { get; } = new("Potência da CPU", "W", 0);
+    public MetricViewModel DiskLoad { get; } = new("Atividade do disco", "%", 100);
+    public MetricViewModel NetDown { get; } = new("Download da rede", "Mbps", 0);
+    public MetricViewModel NetUp { get; } = new("Upload da rede", "Mbps", 0);
+
+    private readonly NetworkRateSampler _network = new();
 
     [ObservableProperty] private string _cpuDetail = "—";
     [ObservableProperty] private string _gpuDetail = "—";
@@ -103,8 +108,12 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
     private void OnSnapshot(HardwareSnapshot snapshot)
     {
         var s = HardwareSummary.From(snapshot);
+        var net = _network.Sample(snapshot.Time);
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
+            DiskLoad.Push(s.DiskLoad);
+            NetDown.Push(net is { } n1 ? (float)n1.DownMbps : null);
+            NetUp.Push(net is { } n2 ? (float)n2.UpMbps : null);
             CpuLoad.Push(s.CpuLoad);
             CpuTemp.Push(s.CpuTemp);
             GpuLoad.Push(s.GpuLoad);

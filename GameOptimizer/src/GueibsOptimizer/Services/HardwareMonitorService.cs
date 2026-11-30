@@ -8,7 +8,7 @@ namespace GueibsOptimizer.Services;
 public sealed record HardwareSummary(
     float? CpuTemp, float? CpuLoad, float? CpuPower, float? CpuClock,
     float? GpuTemp, float? GpuLoad, float? GpuClock, float? GpuFan, float? GpuMemUsedMb, float? GpuMemTotalMb,
-    float? RamLoad, float? RamUsedGb, float? RamAvailableGb)
+    float? RamLoad, float? RamUsedGb, float? RamAvailableGb, float? DiskLoad = null)
 {
     public static HardwareSummary From(HardwareSnapshot s)
     {
@@ -37,7 +37,23 @@ public sealed record HardwareSummary(
             Pick(gpu, "SmallData", "GPU Memory Total", "D3D Dedicated Memory Total"),
             Pick(mem, "Load", "Memory"),
             Pick(mem, "Data", "Memory Used"),
-            Pick(mem, "Data", "Memory Available"));
+            Pick(mem, "Data", "Memory Available"),
+            DiskActivity(s.All));
+    }
+
+    /// <summary>
+    /// Atividade do disco mais ocupado (sensor "Total Activity" do LibreHardwareMonitor, 0 a 100%). Valor fora do
+    /// intervalo ou não finito é descartado.
+    /// </summary>
+    public static float? DiskActivity(IEnumerable<HardwareReading> readings)
+    {
+        var values = readings
+            .Where(r => r.Kind == HardwareKind.Storage && r.SensorType == "Load" &&
+                        r.Sensor.Equals("Total Activity", StringComparison.OrdinalIgnoreCase) &&
+                        r.Value is { } v && float.IsFinite(v))
+            .Select(r => Math.Clamp(r.Value!.Value, 0f, 100f))
+            .ToList();
+        return values.Count == 0 ? null : values.Max();
     }
 
     /// <summary>

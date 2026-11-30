@@ -121,5 +121,8 @@
   "{0}Medido nesta janela: {1} quadros/s.": "{0}Medido en esta ventana: {1} fotogramas/s.",
   "{0}Medindo...": "{0}Midiendo...",
   "{0}x{1} a {2} Hz (máximo)": "{0}x{1} a {2} Hz (máximo)",
-  "{0}x{1} está a {2} Hz, mas suporta {3} Hz": "{0}x{1} está a {2} Hz, pero admite {3} Hz"
+  "{0}x{1} está a {2} Hz, mas suporta {3} Hz": "{0}x{1} está a {2} Hz, pero admite {3} Hz",
+  "Atividade do disco": "Actividad del disco",
+  "Download da rede": "Descarga de red",
+  "Upload da rede": "Subida de red"
 }

@@ -121,5 +121,8 @@
   "{0}Medido nesta janela: {1} quadros/s.": "{0}Measured in this window: {1} frames/s.",
   "{0}Medindo...": "{0}Measuring...",
   "{0}x{1} a {2} Hz (máximo)": "{0}x{1} at {2} Hz (maximum)",
-  "{0}x{1} está a {2} Hz, mas suporta {3} Hz": "{0}x{1} is at {2} Hz but supports {3} Hz"
+  "{0}x{1} está a {2} Hz, mas suporta {3} Hz": "{0}x{1} is at {2} Hz but supports {3} Hz",
+  "Atividade do disco": "Disk activity",
+  "Download da rede": "Network download",
+  "Upload da rede": "Network upload"
 }
