@@ -134,6 +134,84 @@ begin
     Result := Result + MemoTasksInfo + NewLine + NewLine;
   Result := Result + ComponentsNote;
 end;
+
+// ===== Já instalado: na tela "Pronto pra Instalar", "Instalar" vira "Atualizar" e "Cancelar" vira "Desinstalar". =====
+var
+  UninstallButton: TNewButton;
+  ForceClose: Boolean;
+
+// Caminho do desinstalador da versão instalada ('' se não achar). O valor do registro vem entre aspas.
+function InstalledUninstaller(): String;
+begin
+  Result := '';
+  if not RegQueryStringValue(HKLM, UninstallKey, 'UninstallString', Result) then
+    if not RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Result) then
+      Result := '';
+  Result := RemoveQuotes(Result);
+  if (Result <> '') and not FileExists(Result) then
+    Result := '';
+end;
+
+// "Desinstalar": abre o desinstalador oficial da versão instalada (ele mesmo confirma e avisa sobre os ajustes) e fecha o instalador.
+procedure UninstallButtonClick(Sender: TObject);
+var
+  Uninstaller: String;
+  ResultCode: Integer;
+begin
+  Uninstaller := InstalledUninstaller();
+  if Uninstaller = '' then
+  begin
+    MsgBox('Não foi possível achar o desinstalador da versão instalada. Use Configurações > Aplicativos do Windows para desinstalar.', mbError, MB_OK);
+    Exit;
+  end;
+  if not Exec(Uninstaller, '', '', SW_SHOW, ewNoWait, ResultCode) then
+  begin
+    MsgBox('Não foi possível abrir o desinstalador: ' + SysErrorMessage(ResultCode), mbError, MB_OK);
+    Exit;
+  end;
+  // Fecha o instalador sem perguntar "Deseja sair?": o desinstalador já está aberto.
+  ForceClose := True;
+  WizardForm.CancelButton.Visible := True;
+  UninstallButton.Visible := False;
+  WizardForm.Close;
+end;
+
+procedure InitializeWizard();
+begin
+  ForceClose := False;
+  UninstallButton := TNewButton.Create(WizardForm);
+  UninstallButton.Parent := WizardForm.CancelButton.Parent;
+  UninstallButton.Left := WizardForm.CancelButton.Left;
+  UninstallButton.Top := WizardForm.CancelButton.Top;
+  UninstallButton.Width := WizardForm.CancelButton.Width;
+  UninstallButton.Height := WizardForm.CancelButton.Height;
+  UninstallButton.Anchors := WizardForm.CancelButton.Anchors;
+  UninstallButton.Caption := 'Desinstalar';
+  UninstallButton.OnClick := @UninstallButtonClick;
+  UninstallButton.Visible := False;
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var
+  Installed: Boolean;
+begin
+  Installed := (CurPageID = wpReady) and (InstalledVersion() <> '');
+  if Installed then
+    WizardForm.NextButton.Caption := 'Atualizar';
+  // Só troca o Cancelar quando há um desinstalador para abrir; nas outras telas tudo fica como sempre.
+  UninstallButton.Visible := Installed and (InstalledUninstaller() <> '');
+  WizardForm.CancelButton.Visible := not UninstallButton.Visible;
+end;
+
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if ForceClose then
+  begin
+    Cancel := True;
+    Confirm := False;
+  end;
+end;
+
 function InitializeUninstall(): Boolean;
 begin
   Result := True;
