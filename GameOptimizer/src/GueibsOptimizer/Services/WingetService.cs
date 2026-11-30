@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.RegularExpressions;
 using GueibsOptimizer.Core;
 
@@ -116,6 +117,64 @@ public sealed class WingetService(Shell shell, Logger logger)
         ], TimeSpan.FromMinutes(15), ct).ConfigureAwait(false);
         logger.Write(r.Success ? LogLevel.Info : LogLevel.Warning, $"winget uninstall {id}: código {r.ExitCode}.");
         return r;
+    }
+
+    /// <summary>
+    /// Ids do winget já instalados. Usa o "winget export" (JSON, igual em qualquer idioma do Windows) em vez da tabela do
+    /// "winget list", que corta os ids longos com "…". Só lê: o arquivo exportado vai para uma pasta temporária própria e é apagado.
+    /// Null quando o winget não respondeu (a tela diz que não conseguiu verificar, em vez de marcar tudo como não instalado).
+    /// </summary>
+    public async Task<IReadOnlySet<string>?> ListInstalledIdsAsync(CancellationToken ct = default)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"gueibs-winget-{Guid.NewGuid():N}");
+        string file = Path.Combine(dir, "instalados.json");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var r = await shell.RunAsync("winget.exe",
+                ["export", "-o", file, "--source", "winget", "--accept-source-agreements", "--disable-interactivity"],
+                TimeSpan.FromMinutes(3), new System.Text.UTF8Encoding(false), ct).ConfigureAwait(false);
+            if (!File.Exists(file))
+            {
+                logger.Warn($"winget export não gerou a lista de instalados (código {r.ExitCode}).");
+                return null;
+            }
+            var ids = ParseExport(await File.ReadAllTextAsync(file, ct).ConfigureAwait(false));
+            if (ids is null) logger.Warn("winget export: arquivo em formato inesperado.");
+            return ids;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.Warn($"Não foi possível ler os programas instalados: {ex.Message}");
+            return null;
+        }
+        finally
+        {
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Lê os PackageIdentifier do JSON do "winget export". Null se o formato não for o esperado.</summary>
+    public static IReadOnlySet<string>? ParseExport(string json)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("Sources", out var sources) || sources.ValueKind != System.Text.Json.JsonValueKind.Array) return null;
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var source in sources.EnumerateArray())
+            {
+                if (!source.TryGetProperty("Packages", out var packages) || packages.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+                foreach (var p in packages.EnumerateArray())
+                    if (p.TryGetProperty("PackageIdentifier", out var id) && id.GetString() is { } s && CatalogParser.IsValidWingetId(s))
+                        ids.Add(s);
+            }
+            return ids;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
     }
 
     public async Task<IReadOnlyList<UpgradeCandidate>> ListUpgradesAsync()

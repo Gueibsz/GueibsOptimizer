@@ -73,6 +73,11 @@
                                                       VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Name}" />
                                             <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource AccentTextBrush}"
                                                        VerticalAlignment="Center" FontSize="12" Margin="8,0,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Status" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{l:T 'Instalado'}" FontSize="11" Foreground="{DynamicResource AccentTextBrush}" />
+                                            </Border>
                                             <StackPanel>
                                                 <TextBlock>
                                                     <Run FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" ><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Name" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
@@ -103,6 +108,10 @@
                                     IsEnabled="{Binding IsBusy}" HorizontalAlignment="Left" Margin="0,10,0,0" />
                             <TextBlock TextWrapping="Wrap" Margin="0,12,0,0"
                                        Visibility="{Binding Report, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Report" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            <Separator Margin="0,14,0,10" />
+                            <Button Content="{l:T 'Verificar instalados'}" Command="{Binding CheckInstalledCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" HorizontalAlignment="Left" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="InstalledStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                         </StackPanel>
                     </Border>
                 </Grid>

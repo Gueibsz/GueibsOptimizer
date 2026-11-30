@@ -229,5 +229,10 @@
   "Campo desconhecido no perfil: {0}.": "Unknown field in the profile: {0}.",
   "Nenhum ajuste do perfil existe nesta versão do app.": "None of the profile tweaks exist in this version of the app.",
   "Instalado": "Installed",
-  "Instalando...": "Installing..."
+  "Instalando...": "Installing...",
+  "Verificar instalados": "Check installed",
+  "Clique em Verificar instalados para marcar o que já está no PC.": "Click Check installed to mark what is already on the PC.",
+  "Verificando os programas instalados...": "Checking installed programs...",
+  "Não foi possível verificar: o winget não devolveu a lista de programas instalados.": "Could not check: winget did not return the list of installed programs.",
+  "{0} programa(s) do catálogo já estão instalados.": "{0} program(s) from the catalog are already installed."
 }

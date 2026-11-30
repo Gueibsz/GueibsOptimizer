@@ -21,6 +21,8 @@ public sealed partial class AppItemViewModel(AppItem item) : ObservableObject
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private string _status = string.Empty;
     [ObservableProperty] private bool _isWorking;
+    /// <summary>Já instalado segundo o winget (botão Verificar instalados ou instalado nesta sessão).</summary>
+    [ObservableProperty] private bool _isInstalled;
 }
 
 public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
@@ -138,7 +140,12 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
                 catch (OperationCanceledException) { result = new InstallResult(ids[i], InstallOutcome.Failed, -1, "Cancelado."); }
 
                 results.Add(result);
-                if (vm is not null) { vm.Status = result.OutcomeText; vm.IsWorking = false; }
+                if (vm is not null)
+                {
+                    vm.Status = result.OutcomeText;
+                    vm.IsWorking = false;
+                    if (result.Outcome is InstallOutcome.Installed or InstallOutcome.AlreadyInstalled or InstallOutcome.RebootRequired) vm.IsInstalled = true;
+                }
                 afterEach?.Invoke(result);
             }
             QueueProgress = 100;
@@ -167,6 +174,37 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
         lines.AddRange(results.Where(r => r.Outcome is InstallOutcome.Failed or InstallOutcome.RebootRequired)
             .Select(r => $"• {r.Id}: {r.Message}"));
         return string.Join("\n", lines);
+    }
+
+    [ObservableProperty] private string _installedStatus = "Clique em Verificar instalados para marcar o que já está no PC.";
+
+    /// <summary>Marca no catálogo os programas que o winget diz que já estão instalados (só leitura).</summary>
+    [RelayCommand]
+    private async Task CheckInstalledAsync()
+    {
+        if (IsBusy) return;
+        if (!await EnsureWingetAsync()) return;
+        IsBusy = true;
+        InstalledStatus = "Verificando os programas instalados...";
+        try
+        {
+            var ids = await _winget.ListInstalledIdsAsync();
+            InstalledStatus = ids is null
+                ? "Não foi possível verificar: o winget não devolveu a lista de programas instalados."
+                : $"{MarkInstalled(Apps, ids)} programa(s) do catálogo já estão instalados.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Marca os itens do catálogo pela lista de ids; devolve quantos estão instalados.</summary>
+    public static int MarkInstalled(IEnumerable<AppItemViewModel> apps, IReadOnlySet<string> installedIds)
+    {
+        int count = 0;
+        foreach (var a in apps) { a.IsInstalled = installedIds.Contains(a.WingetId); if (a.IsInstalled) count++; }
+        return count;
     }
 
     [RelayCommand]
