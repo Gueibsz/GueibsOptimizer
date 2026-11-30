@@ -45,5 +45,7 @@
   "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulation: {0} print queue file(s) would be deleted.",
   "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} print queue file(s) deleted, {1} in use skipped.",
   "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Shortcut sent: the screen flashes and the video driver restarts.",
-  "O Windows não aceitou o atalho de teclado.": "Windows did not accept the keyboard shortcut."
+  "O Windows não aceitou o atalho de teclado.": "Windows did not accept the keyboard shortcut.",
+  "Explorer reaberto pelo Windows.": "Explorer reopened by Windows.",
+  "O Explorer foi aberto como administrador porque o Windows não o reabriu. Saia e entre de novo na sua conta para voltar ao normal.": "Explorer was opened as administrator because Windows did not reopen it. Sign out and back in to return to normal."
 }

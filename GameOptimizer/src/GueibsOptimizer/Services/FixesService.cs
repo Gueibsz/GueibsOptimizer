@@ -152,6 +152,7 @@ public sealed class FixesService(TweakContext ctx)
     private async Task<List<FixStepResult>> RebuildIconCacheAsync(IProgress<string>? progress, CancellationToken ct)
     {
         var results = new List<FixStepResult>();
+        int[] killed = ExplorerPids();
         try
         {
             results.AddRange(await RunCommandsAsync([("taskkill.exe", ["/f", "/im", "explorer.exe"])], progress, ct).ConfigureAwait(false));
@@ -173,43 +174,99 @@ public sealed class FixesService(TweakContext ctx)
         }
         finally
         {
-            results.Add(StartExplorer());
+            results.Add(await StartExplorerAsync(killed).ConfigureAwait(false));
         }
         return results;
     }
 
-    /// <summary>Abre o Explorer se ele não estiver aberto (depois do taskkill).</summary>
-    private FixStepResult StartExplorer()
+    /// <summary>PIDs do Explorer abertos agora (trocado nos testes).</summary>
+    public Func<int[]> ExplorerPids { get; init; } = () =>
+    {
+        var list = Process.GetProcessesByName("explorer");
+        try { return list.Select(p => p.Id).ToArray(); }
+        finally { foreach (var p in list) p.Dispose(); }
+    };
+
+    /// <summary>Abre o Explorer sem administrador; devolve se conseguiu (trocado nos testes).</summary>
+    public Func<string, bool> StartUnelevated { get; init; } = path => UnelevatedLauncher.Start(path, m => ctx.Logger.Warn(m)) is not null;
+
+    /// <summary>
+    /// O app roda elevado com o UAC ligado, ou seja, existe uma versão sem administrador da mesma conta (trocado nos testes).
+    /// Com o UAC desligado tudo roda como administrador, o Explorer de sempre também, e abrir direto é o normal.
+    /// </summary>
+    public Func<bool> HasUnelevatedToken { get; init; } = UnelevatedLauncher.HasUnelevatedToken;
+
+    /// <summary>Abre o Explorer direto, com o token do app (trocado nos testes).</summary>
+    public Action<string> StartDirect { get; init; } = path => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
+
+    /// <summary>Espera entre as conferências (trocado nos testes).</summary>
+    public Func<TimeSpan, Task> Delay { get; init; } = Task.Delay;
+
+    /// <summary>Quanto tempo esperar o próprio Windows reabrir o Explorer depois do taskkill.</summary>
+    public static readonly TimeSpan ShellRestartWait = TimeSpan.FromSeconds(10);
+
+    public static string ExplorerPath => Path.Combine(WindowsDir, "explorer.exe");
+
+    /// <summary>
+    /// Reabre o Explorer depois do taskkill SEM herdar o administrador do app (BUG-044): primeiro espera o Windows
+    /// reabri-lo sozinho (ele faz isso quando o Explorer é encerrado à força), depois abre com o token de um processo
+    /// sem elevação da mesma pessoa. Só se os dois falharem abre com a elevação, e avisa. Com o UAC desligado não existe
+    /// versão sem administrador: abre direto, como o Windows faria.
+    /// </summary>
+    private async Task<FixStepResult> StartExplorerAsync(int[] killed)
     {
         if (ctx.DryRun)
         {
             ctx.Logger.Simulated("Abrir o Explorer");
             return new FixStepResult("explorer", true, "[simulação]");
         }
-        if (Process.GetProcessesByName("explorer").Length == 0)
+        var step = TimeSpan.FromMilliseconds(500);
+        for (var waited = TimeSpan.Zero; waited < ShellRestartWait; waited += step)
         {
-            try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true })?.Dispose(); }
-            catch (Exception ex)
+            if (ExplorerPids().Except(killed).Any())
             {
-                ctx.Logger.Error("Não foi possível reabrir o Explorer", ex);
-                return new FixStepResult("explorer", false, ex.Message);
+                ctx.Logger.Info("Explorer reaberto pelo Windows.");
+                return new FixStepResult("explorer", true, "Explorer reaberto pelo Windows.");
             }
+            await Delay(step).ConfigureAwait(false);
         }
-        return new FixStepResult("explorer", true, "Explorer aberto.");
+        try
+        {
+            if (!HasUnelevatedToken())
+            {
+                StartDirect(ExplorerPath);
+                ctx.Logger.Info("Explorer aberto (UAC desligado: a conta já roda como administrador).");
+                return new FixStepResult("explorer", true, "Explorer aberto.");
+            }
+            if (StartUnelevated(ExplorerPath))
+            {
+                ctx.Logger.Info("Explorer aberto sem administrador.");
+                return new FixStepResult("explorer", true, "Explorer aberto.");
+            }
+            StartDirect(ExplorerPath);
+            const string warning = "O Explorer foi aberto como administrador porque o Windows não o reabriu. Saia e entre de novo na sua conta para voltar ao normal.";
+            ctx.Logger.Warn(warning);
+            return new FixStepResult("explorer", false, warning);
+        }
+        catch (Exception ex)
+        {
+            ctx.Logger.Error("Não foi possível reabrir o Explorer", ex);
+            return new FixStepResult("explorer", false, ex.Message);
+        }
     }
 
     private async Task<List<FixStepResult>> RestartExplorerAsync(IProgress<string>? progress, CancellationToken ct)
     {
         var results = new List<FixStepResult>();
+        int[] killed = ExplorerPids();
         try
         {
             results.AddRange(await RunCommandsAsync([("taskkill.exe", ["/f", "/im", "explorer.exe"])], progress, ct).ConfigureAwait(false));
-            if (!ctx.DryRun) await Task.Delay(1000, CancellationToken.None).ConfigureAwait(false);
         }
         finally
         {
             progress?.Report("> explorer");
-            results.Add(StartExplorer());
+            results.Add(await StartExplorerAsync(killed).ConfigureAwait(false));
         }
         return results;
     }

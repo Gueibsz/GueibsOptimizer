@@ -45,5 +45,7 @@
   "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulación: se borrarían {0} archivo(s) de la cola de impresión.",
   "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} archivo(s) de la cola de impresión borrados, {1} en uso omitidos.",
   "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Atajo enviado: la pantalla parpadea y el controlador de video se reinicia.",
-  "O Windows não aceitou o atalho de teclado.": "Windows no aceptó el atajo de teclado."
+  "O Windows não aceitou o atalho de teclado.": "Windows no aceptó el atajo de teclado.",
+  "Explorer reaberto pelo Windows.": "Explorador reabierto por Windows.",
+  "O Explorer foi aberto como administrador porque o Windows não o reabriu. Saia e entre de novo na sua conta para voltar ao normal.": "El Explorador se abrió como administrador porque Windows no lo reabrió. Cierra sesión y vuelve a entrar para volver a la normalidad."
 }
