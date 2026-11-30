@@ -37,6 +37,8 @@ public class InstaladorAtualizarDesinstalarTests
         string page = Body("procedure CurPageChanged(CurPageID: Integer);");
         Assert.Contains("Installed := (CurPageID = wpReady) and (InstalledVersion() <> '');", page);
         Assert.Contains("WizardForm.NextButton.Caption := 'Atualizar';", page);
+        // O texto acima dos botões não pode continuar mandando clicar em "Instalar".
+        Assert.Contains("WizardForm.ReadyLabel.Caption := 'Clique em Atualizar", page);
         // Sem desinstalador para abrir, o Cancelar continua; nas outras telas também.
         Assert.Contains("UninstallButton.Visible := Installed and (InstalledUninstaller() <> '');", page);
         Assert.Contains("WizardForm.CancelButton.Visible := not UninstallButton.Visible;", page);

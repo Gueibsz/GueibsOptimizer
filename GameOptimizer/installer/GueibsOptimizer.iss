@@ -197,7 +197,12 @@ var
 begin
   Installed := (CurPageID = wpReady) and (InstalledVersion() <> '');
   if Installed then
+  begin
     WizardForm.NextButton.Caption := 'Atualizar';
+    // O texto padrão fala em "Clique em Instalar": acompanha os botões novos.
+    WizardForm.ReadyLabel.Caption := 'Clique em Atualizar para instalar a versão {#AppVersion} no mesmo lugar, mantendo seus dados, ' +
+      'ou em Desinstalar para remover o Gueibs Optimizer. Clique em Voltar se quiser revisar as configurações.';
+  end;
   // Só troca o Cancelar quando há um desinstalador para abrir; nas outras telas tudo fica como sempre.
   UninstallButton.Visible := Installed and (InstalledUninstaller() <> '');
   WizardForm.CancelButton.Visible := not UninstallButton.Visible;
