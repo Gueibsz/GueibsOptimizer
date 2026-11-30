@@ -54,7 +54,8 @@
                     <ItemsControl ItemsSource="{Binding PingResults}" Margin="0,6,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Margin="0,2" />
+                                <!-- Passa pelo Tr: o resumo do ping vem em português (BUG-043). -->
+                                <TextBlock Margin="0,2" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
