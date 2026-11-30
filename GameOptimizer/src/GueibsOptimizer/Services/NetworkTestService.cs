@@ -27,6 +27,19 @@ public sealed record PingStats(string Target, int Sent, int Received, double Min
         : $"{Target}: média {AvgMs:0} ms · mín {MinMs:0} · máx {MaxMs:0} · jitter {JitterMs:0.0} ms · perda {LossPercent:0}%";
 }
 
+/// <summary>Um salto da rota: endereço que respondeu, quantas sondas voltaram e a latência média.</summary>
+public sealed record RouteHop(int Hop, string? Address, int Sent, int Received, double? AvgMs, bool IsDestination)
+{
+    public double LossPercent => Sent == 0 ? 0 : (Sent - Received) * 100.0 / Sent;
+
+    public string Summary => Received == 0
+        ? $"Salto {Hop}: sem resposta"
+        : $"Salto {Hop}: {Address} · {AvgMs:0} ms · perda {LossPercent:0}%";
+}
+
+/// <summary>Resposta de uma sonda com TTL limitado (o tempo é medido por fora: o Windows devolve 0 ms quando o TTL expira).</summary>
+public readonly record struct ProbeReply(IPStatus Status, string? Address, double Ms);
+
 public sealed record SpeedProgress(string Phase, double Percent, double CurrentMbps);
 
 public sealed record SpeedResult(double DownloadMbps, double UploadMbps);
@@ -69,6 +82,57 @@ public sealed class NetworkTestService
         }
         return PingStats.From(target, samples);
     }
+
+    public const int MaxHops = 30;
+    public const int ProbesPerHop = 3;
+    /// <summary>Saltos seguidos sem resposta antes de desistir (o destino ou a rede bloqueia o ICMP).</summary>
+    public const int MaxSilentHops = 5;
+
+    /// <summary>
+    /// Rota até o destino, como o tracert/WinMTR: ping com TTL 1, 2, 3... e 3 sondas por salto para medir a latência
+    /// e a perda em cada roteador. Para quando o destino responde, depois de 5 saltos seguidos sem resposta ou em 30 saltos.
+    /// </summary>
+    public static async Task<IReadOnlyList<RouteHop>> TraceRouteAsync(string target, Func<int, CancellationToken, Task<ProbeReply>> probe,
+        Action<RouteHop>? onHop = null, CancellationToken ct = default)
+    {
+        var hops = new List<RouteHop>();
+        int silent = 0;
+        for (int ttl = 1; ttl <= MaxHops; ttl++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var replies = new List<ProbeReply>();
+            for (int i = 0; i < ProbesPerHop; i++) replies.Add(await probe(ttl, ct).ConfigureAwait(false));
+
+            var answered = replies.Where(r => (r.Status is IPStatus.Success or IPStatus.TtlExpired) && r.Address is not null).ToList();
+            bool destination = answered.Any(r => r.Status == IPStatus.Success);
+            var times = answered.Select(r => r.Ms).Where(ms => double.IsFinite(ms) && ms >= 0).ToList();
+            var hop = new RouteHop(ttl, answered.FirstOrDefault().Address, replies.Count, answered.Count,
+                times.Count == 0 ? null : times.Average(), destination);
+            hops.Add(hop);
+            onHop?.Invoke(hop);
+            if (destination) break;
+            silent = answered.Count == 0 ? silent + 1 : 0;
+            if (silent >= MaxSilentHops) break;
+        }
+        return hops;
+    }
+
+    /// <summary>Sonda real: ping ICMP com o TTL do salto e 1 s de espera.</summary>
+    public static Func<int, CancellationToken, Task<ProbeReply>> IcmpProbe(string target) => async (ttl, ct) =>
+    {
+        using var ping = new Ping();
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            var reply = await ping.SendPingAsync(target, 1000, new byte[32], new PingOptions(ttl, dontFragment: true)).ConfigureAwait(false);
+            watch.Stop();
+            return new ProbeReply(reply.Status, reply.Address?.ToString(), watch.Elapsed.TotalMilliseconds);
+        }
+        catch (PingException)
+        {
+            return new ProbeReply(IPStatus.Unknown, null, double.NaN);
+        }
+    };
 
     public async Task<SpeedResult> SpeedTestAsync(IProgress<SpeedProgress>? progress, CancellationToken ct, int connections = 4, int seconds = 8)
     {

@@ -66,6 +66,8 @@ public sealed partial class OverlayTestsViewModel : ObservableObject
     [ObservableProperty] private double _speedProgress;
     [ObservableProperty] private IReadOnlyList<double>? _pingSeries;
     public ObservableCollection<string> PingResults { get; } = [];
+    public ObservableCollection<string> RouteResults { get; } = [];
+    [ObservableProperty] private string _routeStatus = "Mostra cada roteador até o primeiro endereço, com latência e perda em cada um.";
 
     public void OnShown()
     {
@@ -208,6 +210,48 @@ public sealed partial class OverlayTestsViewModel : ObservableObject
         {
             _logger.Error("Falha no teste de ping", ex);
             PingResults.Add($"Erro: {ex.Message}");
+        }
+        finally
+        {
+            IsNetworkBusy = false;
+        }
+    }
+
+    /// <summary>Rota até o primeiro endereço da lista, salto a salto (3 sondas por salto).</summary>
+    [RelayCommand]
+    private async Task RunTraceRouteAsync()
+    {
+        if (IsNetworkBusy) return;
+        var targets = NetworkTestService.ParseTargets(PingTargets);
+        if (targets.Count == 0)
+        {
+            _dialogs.Info("Ping", "Informe ao menos um endereço válido (ex.: 1.1.1.1, 8.8.8.8).");
+            return;
+        }
+        string target = targets[0];
+        IsNetworkBusy = true;
+        _networkCts = new CancellationTokenSource();
+        RouteResults.Clear();
+        RouteStatus = $"Rastreando a rota até {target}...";
+        try
+        {
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            var hops = await Task.Run(() => NetworkTestService.TraceRouteAsync(target, NetworkTestService.IcmpProbe(target),
+                hop => dispatcher?.BeginInvoke(() => RouteResults.Add(hop.Summary)), _networkCts.Token));
+            bool reached = hops.Count > 0 && hops[^1].IsDestination;
+            RouteStatus = reached
+                ? $"Rota até {target}: {hops.Count} salto(s)."
+                : $"Rota até {target}: o destino não respondeu depois de {hops.Count} salto(s).";
+            _logger.Info(RouteStatus);
+        }
+        catch (OperationCanceledException)
+        {
+            RouteStatus = "Rota cancelada.";
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Falha ao rastrear a rota", ex);
+            RouteStatus = $"Não foi possível rastrear a rota: {ex.Message}";
         }
         finally
         {

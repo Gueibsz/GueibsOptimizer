@@ -207,7 +207,6 @@
   "Todo domingo às 20h: limpa temporários e caches de shader, libera RAM e mostra um resumo em notificação.": "Every Sunday at 8 PM: cleans temp files and shader caches, frees RAM and shows a summary notification.",
   "Todos os sensores": "All sensors",
   "UFO (movimento)": "UFO (motion)",
-  "UFO em movimento, rastro (ghosting) e taxa de atualização real.": "Moving UFO, ghosting and real refresh rate.",
   "USAR": "USE",
   "Um perfil é uma lista de ajustes. Ao aplicar, o app mostra o que será aplicado e desfeito antes de confirmar. Arquivos .gopro só contêm ids de ajustes conhecidos, nunca comandos.": "A profile is a list of tweaks. When applying, the app shows what will be applied and undone before confirming. .gopro files only contain known tweak ids, never commands.",
   "Uso total do processador nos últimos 2 minutos (medido a cada 2 s).": "Total processor usage over the last 2 minutes (measured every 2 s).",

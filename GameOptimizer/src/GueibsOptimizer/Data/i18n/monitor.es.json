@@ -18,5 +18,16 @@
   "Manchas mais claras ou escuras mostram falta de uniformidade ou marcas de imagem retida.": "Las manchas más claras u oscuras muestran falta de uniformidad o marcas de imagen retenida.",
   "Apague a luz do quarto e use o brilho máximo. Claridade nas bordas ou nos cantos é vazamento de luz (comum em IPS e VA; não acontece em OLED).": "Apaga la luz del cuarto y usa el brillo máximo. La claridad en los bordes o en las esquinas es fuga de luz (común en IPS y VA; no ocurre en OLED).",
   "Clique ou Espaço: próxima cor · Esc: sair": "Clic o Espacio: siguiente color · Esc: salir",
-  "Esc: sair": "Esc: salir"
+  "Esc: sair": "Esc: salir",
+  "Ver a rota": "Ver la ruta",
+  "Mostra cada roteador até o primeiro endereço, com latência e perda em cada um.": "Muestra cada router hasta la primera dirección, con la latencia y la pérdida en cada uno.",
+  "Mostra o caminho até o primeiro endereço da lista: cada roteador (salto), com a latência média e a perda de 3 pings em cada um. A perda que começa num salto e continua até o fim aponta onde está o problema. Roteador que não responde ou perde só num salto do meio costuma ser só um aparelho que ignora o ping, não perda de verdade.": "Muestra el camino hasta la primera dirección de la lista: cada router (salto), con la latencia media y la pérdida de 3 pings en cada uno. La pérdida que empieza en un salto y sigue hasta el final indica dónde está el problema. Un router que no responde, o que pierde solo en un salto del medio, suele ser solo un equipo que ignora el ping, no una pérdida real.",
+  "Rastreando a rota até {0}...": "Rastreando la ruta hasta {0}...",
+  "Rota até {0}: {1} salto(s).": "Ruta hasta {0}: {1} salto(s).",
+  "Rota até {0}: o destino não respondeu depois de {1} salto(s).": "Ruta hasta {0}: el destino no respondió después de {1} salto(s).",
+  "Rota cancelada.": "Ruta cancelada.",
+  "Não foi possível rastrear a rota: {0}": "No se pudo rastrear la ruta: {0}",
+  "Salto {0}: sem resposta": "Salto {0}: sin respuesta",
+  "Salto {0}: {1} · {2} ms · perda {3}%": "Salto {0}: {1} · {2} ms · pérdida {3}%",
+  "UFO em movimento, rastro (ghosting), taxa de atualização real, pixels mortos, uniformidade (OLED) e vazamento de luz.": "UFO en movimiento, estela (ghosting), frecuencia de actualización real, píxeles muertos, uniformidad (OLED) y fuga de luz."
 }

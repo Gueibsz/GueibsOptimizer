@@ -54,6 +54,8 @@ public static class UiHelp
         "Abre no navegador a página oficial de releases do PresentMon, para baixar ou conferir manualmente.";
     public const string Ping =
         "Envia 20 pings (ICMP) para cada endereço e mostra média, mínimo, máximo, jitter (variação entre pings seguidos) e perda. Jitter e perda altos causam teleportes e atrasos em jogos online, mesmo com ping médio baixo.";
+    public const string TraceRoute =
+        "Mostra o caminho até o primeiro endereço da lista: cada roteador (salto), com a latência média e a perda de 3 pings em cada um. A perda que começa num salto e continua até o fim aponta onde está o problema. Roteador que não responde ou perde só num salto do meio costuma ser só um aparelho que ignora o ping, não perda de verdade.";
     public const string SpeedTest =
         "Mede download e upload por 8 segundos cada, com 4 conexões paralelas, usando os servidores públicos do teste da Cloudflare. O upload envia só bytes zerados. Consome dados: cerca do que sua conexão transfere em 16 segundos.";
     public const string Polling =
