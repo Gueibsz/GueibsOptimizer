@@ -1,7 +1,6 @@
 {
   "Correções": "Correcciones",
   "Ações avulsas para problemas comuns. Os comandos exatos aparecem no cartão e na confirmação. As de risco Médio criam um ponto de restauração antes. O reset do Windows Update só renomeia as pastas (dá para voltar renomeando de novo) e sempre religa os serviços, mesmo se você cancelar. Cancelar para entre uma etapa e outra.": "Acciones sueltas para problemas comunes. Los comandos exactos aparecen en la tarjeta y en la confirmación. Las de riesgo Medio crean antes un punto de restauración. El restablecimiento de Windows Update solo renombra las carpetas (se puede volver renombrándolas de nuevo) y siempre vuelve a iniciar los servicios, incluso si cancelas. Cancelar detiene entre un paso y el siguiente.",
-  "Rede, Windows Update, Microsoft Store e ícones. Para SFC e DISM, use a Manutenção.": "Red, Windows Update, Microsoft Store e iconos. Para SFC y DISM, usa Mantenimiento.",
   "SFC e DISM": "SFC y DISM",
   "A verificação e o reparo dos arquivos do Windows (sfc /scannow e DISM /RestoreHealth) ficam na Manutenção, com saída ao vivo e Cancelar.": "La comprobación y reparación de archivos de Windows (sfc /scannow y DISM /RestoreHealth) está en Mantenimiento, con salida en vivo y Cancelar.",
   "Nenhuma correção executada nesta sessão.": "No se ejecutó ninguna corrección en esta sesión.",
@@ -27,5 +26,24 @@
   "renomeada": "renombrada",
   "Correção desconhecida.": "Corrección desconocida.",
   "Risco {0}": "Riesgo {0}",
-  "Continuar mesmo assim?": "¿Continuar de todos modos?"
+  "Continuar mesmo assim?": "¿Continuar de todos modos?",
+  "Rede, DNS, IP, Windows Update, Microsoft Store, ícones, impressora, áudio, Bluetooth, Explorer e driver de vídeo. Para SFC e DISM, use a Manutenção.": "Red, DNS, IP, Windows Update, Microsoft Store, iconos, impresora, audio, Bluetooth, Explorador y controlador de video. Para SFC y DISM, usa Mantenimiento.",
+  "Limpar o cache de DNS": "Limpiar la caché de DNS",
+  "Apaga os endereços de sites guardados pelo Windows, que são buscados de novo na próxima visita. Use quando um site mudou de servidor ou não abre só no seu PC.": "Borra las direcciones de sitios guardadas por Windows, que se buscan de nuevo en la próxima visita. Úsalo cuando un sitio cambió de servidor o solo no abre en tu PC.",
+  "Renovar o endereço IP": "Renovar la dirección IP",
+  "Devolve o endereço IP ao roteador e pede um novo. A internet cai por alguns segundos, e acesso remoto ou chamadas em andamento desconectam. Use quando aparece \"sem internet\" com o Wi-Fi ou o cabo conectados.": "Devuelve la dirección IP al router y pide una nueva. Internet se cae unos segundos, y el acceso remoto o las llamadas en curso se desconectan. Úsalo cuando aparece \"sin internet\" con el Wi-Fi o el cable conectados.",
+  "Destravar a impressora": "Destrabar la impresora",
+  "Para o serviço de impressão (Spooler), apaga os trabalhos travados na fila e liga o serviço de novo. Os documentos que estavam na fila são cancelados e precisam ser enviados de novo.": "Detiene el servicio de impresión (Spooler), borra los trabajos trabados en la cola e inicia el servicio de nuevo. Los documentos que estaban en la cola se cancelan y hay que enviarlos de nuevo.",
+  "Reiniciar o áudio": "Reiniciar el audio",
+  "Reinicia os serviços de áudio do Windows (AudioEndpointBuilder e Audiosrv). O som para por alguns segundos. Use quando o som some, trava ou o dispositivo não aparece.": "Reinicia los servicios de audio de Windows (AudioEndpointBuilder y Audiosrv). El sonido se detiene unos segundos. Úsalo cuando el sonido desaparece, se traba o el dispositivo no aparece.",
+  "Reiniciar o Bluetooth": "Reiniciar el Bluetooth",
+  "Reinicia o serviço de suporte do Bluetooth (bthserv). Os dispositivos Bluetooth desconectam e reconectam sozinhos. Use quando fone, controle ou mouse Bluetooth não conectam.": "Reinicia el servicio de soporte de Bluetooth (bthserv). Los dispositivos Bluetooth se desconectan y se reconectan solos. Úsalo cuando auriculares, mandos o mouse Bluetooth no se conectan.",
+  "Reiniciar o Explorer": "Reiniciar el Explorador",
+  "Fecha e abre de novo o Explorador do Windows (barra de tarefas, área de trabalho e pastas). As janelas de pastas abertas fecham. Use quando a barra de tarefas ou o Menu Iniciar travam.": "Cierra y abre de nuevo el Explorador de Windows (barra de tareas, escritorio y carpetas). Las ventanas de carpetas abiertas se cierran. Úsalo cuando la barra de tareas o el menú Inicio se traban.",
+  "Reiniciar o driver de vídeo": "Reiniciar el controlador de video",
+  "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.": "Envía el atajo propio de Windows Win+Ctrl+Shift+B: la pantalla parpadea en negro un segundo y el controlador de video se reinicia. Los programas abiertos siguen funcionando. Úsalo cuando la imagen se congela, se pone negra o con fallas.",
+  "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulación: se borrarían {0} archivo(s) de la cola de impresión.",
+  "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} archivo(s) de la cola de impresión borrados, {1} en uso omitidos.",
+  "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Atajo enviado: la pantalla parpadea y el controlador de video se reinicia.",
+  "O Windows não aceitou o atalho de teclado.": "Windows no aceptó el atajo de teclado."
 }

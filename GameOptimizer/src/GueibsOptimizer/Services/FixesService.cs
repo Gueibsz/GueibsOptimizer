@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using GueibsOptimizer.Core;
 using GueibsOptimizer.Models;
 
@@ -30,6 +31,17 @@ public sealed class FixesService(TweakContext ctx)
         ("ipconfig.exe", ["/renew"])
     ];
 
+    public static readonly IReadOnlyList<(string File, string[] Args)> RenewIp =
+    [
+        ("ipconfig.exe", ["/release"]),
+        ("ipconfig.exe", ["/renew"])
+    ];
+
+    /// <summary>Fila de impressão do Windows: os trabalhos parados ficam aqui enquanto o Spooler está desligado.</summary>
+    public static string SpoolDir => Path.Combine(WindowsDir, "System32", "spool", "PRINTERS");
+
+    public const string VideoDriverShortcut = "Win+Ctrl+Shift+B";
+
     public static string Display(string file, IEnumerable<string> args) => $"{Path.GetFileNameWithoutExtension(file)} {string.Join(" ", args)}";
 
     /// <summary>Nome do backup renomeado, com data, ex.: SoftwareDistribution.bak-20261119-0130.</summary>
@@ -45,7 +57,21 @@ public sealed class FixesService(TweakContext ctx)
         new("store-cache", "Limpar o cache da Microsoft Store", "Executa a ferramenta oficial wsreset, que limpa o cache da Store e a abre em seguida. Use quando downloads ou atualizações da Store não andam.",
             TweakRisk.Low, false, ["wsreset"]),
         new("icon-cache", "Reconstruir cache de ícones e miniaturas", "Fecha o Explorer, apaga os arquivos de cache iconcache*.db e thumbcache*.db do seu perfil (o Windows os recria) e abre o Explorer de novo. Use quando ícones aparecem errados ou em branco.",
-            TweakRisk.Low, false, ["taskkill /f /im explorer.exe", @"del %LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache*.db", @"del %LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache*.db", "explorer"])
+            TweakRisk.Low, false, ["taskkill /f /im explorer.exe", @"del %LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache*.db", @"del %LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache*.db", "explorer"]),
+        new("dns-flush", "Limpar o cache de DNS", "Apaga os endereços de sites guardados pelo Windows, que são buscados de novo na próxima visita. Use quando um site mudou de servidor ou não abre só no seu PC.",
+            TweakRisk.Low, false, ["ipconfig /flushdns"]),
+        new("ip-renew", "Renovar o endereço IP", "Devolve o endereço IP ao roteador e pede um novo. A internet cai por alguns segundos, e acesso remoto ou chamadas em andamento desconectam. Use quando aparece \"sem internet\" com o Wi-Fi ou o cabo conectados.",
+            TweakRisk.Low, false, RenewIp.Select(c => Display(c.File, c.Args)).ToList()),
+        new("printer", "Destravar a impressora", "Para o serviço de impressão (Spooler), apaga os trabalhos travados na fila e liga o serviço de novo. Os documentos que estavam na fila são cancelados e precisam ser enviados de novo.",
+            TweakRisk.Low, false, ["net stop Spooler", @"del %WINDIR%\System32\spool\PRINTERS\*", "net start Spooler"]),
+        new("audio", "Reiniciar o áudio", "Reinicia os serviços de áudio do Windows (AudioEndpointBuilder e Audiosrv). O som para por alguns segundos. Use quando o som some, trava ou o dispositivo não aparece.",
+            TweakRisk.Low, false, ["net stop AudioEndpointBuilder /y", "net start AudioEndpointBuilder", "net start Audiosrv"]),
+        new("bluetooth", "Reiniciar o Bluetooth", "Reinicia o serviço de suporte do Bluetooth (bthserv). Os dispositivos Bluetooth desconectam e reconectam sozinhos. Use quando fone, controle ou mouse Bluetooth não conectam.",
+            TweakRisk.Low, false, ["net stop bthserv", "net start bthserv"]),
+        new("explorer", "Reiniciar o Explorer", "Fecha e abre de novo o Explorador do Windows (barra de tarefas, área de trabalho e pastas). As janelas de pastas abertas fecham. Use quando a barra de tarefas ou o Menu Iniciar travam.",
+            TweakRisk.Low, false, ["taskkill /f /im explorer.exe", "explorer"]),
+        new("video-driver", "Reiniciar o driver de vídeo", "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.",
+            TweakRisk.Low, false, [VideoDriverShortcut])
     ];
 
     public async Task<IReadOnlyList<FixStepResult>> RunAsync(FixAction action, IProgress<string>? progress, CancellationToken ct) => action.Key switch
@@ -54,6 +80,13 @@ public sealed class FixesService(TweakContext ctx)
         "windows-update" => await ResetWindowsUpdateAsync(progress, ct).ConfigureAwait(false),
         "store-cache" => await RunCommandsAsync([("wsreset.exe", [])], progress, ct).ConfigureAwait(false),
         "icon-cache" => await RebuildIconCacheAsync(progress, ct).ConfigureAwait(false),
+        "dns-flush" => await RunCommandsAsync([("ipconfig.exe", ["/flushdns"])], progress, ct).ConfigureAwait(false),
+        "ip-renew" => await RunCommandsAsync(RenewIp, progress, ct).ConfigureAwait(false),
+        "printer" => await RestartServicesAsync(["Spooler"], ClearPrintQueue, progress, ct).ConfigureAwait(false),
+        "audio" => await RestartAudioAsync(progress, ct).ConfigureAwait(false),
+        "bluetooth" => await RestartServicesAsync(["bthserv"], null, progress, ct).ConfigureAwait(false),
+        "explorer" => await RestartExplorerAsync(progress, ct).ConfigureAwait(false),
+        "video-driver" => [ResetVideoDriver(progress)],
         _ => [new FixStepResult(action.Key, false, "Correção desconhecida.")]
     };
 
@@ -140,15 +173,178 @@ public sealed class FixesService(TweakContext ctx)
         }
         finally
         {
-            if (!ctx.DryRun && Process.GetProcessesByName("explorer").Length == 0)
-            {
-                try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true })?.Dispose(); }
-                catch (Exception ex) { ctx.Logger.Error("Não foi possível reabrir o Explorer", ex); }
-            }
-            results.Add(new FixStepResult("explorer", true, ctx.DryRun ? "[simulação]" : "Explorer aberto."));
+            results.Add(StartExplorer());
         }
         return results;
     }
+
+    /// <summary>Abre o Explorer se ele não estiver aberto (depois do taskkill).</summary>
+    private FixStepResult StartExplorer()
+    {
+        if (ctx.DryRun)
+        {
+            ctx.Logger.Simulated("Abrir o Explorer");
+            return new FixStepResult("explorer", true, "[simulação]");
+        }
+        if (Process.GetProcessesByName("explorer").Length == 0)
+        {
+            try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true })?.Dispose(); }
+            catch (Exception ex)
+            {
+                ctx.Logger.Error("Não foi possível reabrir o Explorer", ex);
+                return new FixStepResult("explorer", false, ex.Message);
+            }
+        }
+        return new FixStepResult("explorer", true, "Explorer aberto.");
+    }
+
+    private async Task<List<FixStepResult>> RestartExplorerAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        var results = new List<FixStepResult>();
+        try
+        {
+            results.AddRange(await RunCommandsAsync([("taskkill.exe", ["/f", "/im", "explorer.exe"])], progress, ct).ConfigureAwait(false));
+            if (!ctx.DryRun) await Task.Delay(1000, CancellationToken.None).ConfigureAwait(false);
+        }
+        finally
+        {
+            progress?.Report("> explorer");
+            results.Add(StartExplorer());
+        }
+        return results;
+    }
+
+    /// <summary>
+    /// Para os serviços, roda a etapa do meio (se houver) e sempre liga os serviços de novo, na ordem inversa,
+    /// mesmo com cancelamento ou erro (como no reset do Windows Update).
+    /// </summary>
+    private async Task<List<FixStepResult>> RestartServicesAsync(IReadOnlyList<string> services, Func<IProgress<string>?, FixStepResult>? middle,
+        IProgress<string>? progress, CancellationToken ct)
+    {
+        var results = new List<FixStepResult>();
+        try
+        {
+            results.AddRange(await RunCommandsAsync(services.Select(s => ("net.exe", new[] { "stop", s })), progress, ct).ConfigureAwait(false));
+            ct.ThrowIfCancellationRequested();
+            if (middle is not null) results.Add(middle(progress));
+        }
+        finally
+        {
+            results.AddRange(await RunCommandsAsync(services.Reverse().Select(s => ("net.exe", new[] { "start", s })), progress, CancellationToken.None).ConfigureAwait(false));
+        }
+        return results;
+    }
+
+    /// <summary>AudioEndpointBuilder parado com /y leva junto o Audiosrv, que depende dele; os dois sempre voltam, mesmo se cancelar.</summary>
+    private async Task<List<FixStepResult>> RestartAudioAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        var results = new List<FixStepResult>();
+        try
+        {
+            results.AddRange(await RunCommandsAsync([("net.exe", ["stop", "AudioEndpointBuilder", "/y"])], progress, ct).ConfigureAwait(false));
+        }
+        finally
+        {
+            results.AddRange(await RunCommandsAsync([("net.exe", ["start", "AudioEndpointBuilder"]), ("net.exe", ["start", "Audiosrv"])],
+                progress, CancellationToken.None).ConfigureAwait(false));
+        }
+        return results;
+    }
+
+    /// <summary>Apaga só os arquivos da fila de impressão (spool\PRINTERS), com o Spooler parado.</summary>
+    private FixStepResult ClearPrintQueue(IProgress<string>? progress)
+    {
+        string display = $@"del {SpoolDir}\*";
+        progress?.Report($"> {display}");
+        int deleted = 0, skipped = 0;
+        if (Directory.Exists(SpoolDir))
+        {
+            foreach (var file in Directory.EnumerateFiles(SpoolDir))
+            {
+                if (ctx.DryRun) { ctx.Logger.Simulated($"Apagar {file}"); deleted++; continue; }
+                try { File.Delete(file); deleted++; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped++; }
+            }
+        }
+        string summary = ctx.DryRun
+            ? $"Simulação: {deleted} arquivo(s) da fila de impressão seriam apagados."
+            : $"{deleted} arquivo(s) da fila de impressão apagados, {skipped} em uso ignorados.";
+        progress?.Report(summary);
+        ctx.Logger.Info(summary);
+        return new FixStepResult(display, skipped == 0, summary);
+    }
+
+    /// <summary>Win+Ctrl+Shift+B: atalho do próprio Windows que reinicia o driver de vídeo (os programas continuam abertos).</summary>
+    private FixStepResult ResetVideoDriver(IProgress<string>? progress)
+    {
+        string display = VideoDriverShortcut;
+        progress?.Report($"> {display}");
+        if (ctx.DryRun)
+        {
+            ctx.Logger.Simulated($"Enviar o atalho {VideoDriverShortcut}");
+            return new FixStepResult(display, true, "[simulação]");
+        }
+        var inputs = VideoDriverInputs();
+        uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
+        bool ok = sent == inputs.Length;
+        string message = ok ? "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado." : "O Windows não aceitou o atalho de teclado.";
+        if (ok) ctx.Logger.Info($"Reiniciar o driver de vídeo: {message}");
+        else ctx.Logger.Warn($"Reiniciar o driver de vídeo: {message}");
+        progress?.Report(message);
+        return new FixStepResult(display, ok, message);
+    }
+
+    private const ushort VkLwin = 0x5B, VkControl = 0x11, VkShift = 0x10, VkB = 0x42;
+    private const uint InputKeyboard = 1, KeyEventExtended = 0x0001, KeyEventKeyUp = 0x0002;
+
+    /// <summary>Teclas do atalho: aperta Win, Ctrl, Shift e B nessa ordem e solta na ordem inversa.</summary>
+    internal static Input[] VideoDriverInputs()
+    {
+        ushort[] keys = [VkLwin, VkControl, VkShift, VkB];
+        return [.. keys.Select(k => KeyInput(k, up: false)), .. keys.Reverse().Select(k => KeyInput(k, up: true))];
+    }
+
+    internal static (ushort Key, bool Up) Describe(Input input) => (input.u.ki.wVk, (input.u.ki.dwFlags & KeyEventKeyUp) != 0);
+
+    private static Input KeyInput(ushort vk, bool up) => new()
+    {
+        type = InputKeyboard,
+        u = new InputUnion { ki = new KeybdInput { wVk = vk, dwFlags = (up ? KeyEventKeyUp : 0) | (vk == VkLwin ? KeyEventExtended : 0) } }
+    };
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct Input
+    {
+        public uint type;
+        public InputUnion u;
+    }
+
+    // O union tem o tamanho do maior membro (MOUSEINPUT): sem ele o SendInput recusa o cbSize.
+    [StructLayout(LayoutKind.Explicit)]
+    internal struct InputUnion
+    {
+        [FieldOffset(0)] public MouseInput mi;
+        [FieldOffset(0)] public KeybdInput ki;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MouseInput
+    {
+        public int dx, dy;
+        public uint mouseData, dwFlags, time;
+        public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct KeybdInput
+    {
+        public ushort wVk, wScan;
+        public uint dwFlags, time;
+        public IntPtr dwExtraInfo;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint nInputs, Input[] pInputs, int cbSize);
 
     /// <summary>Resumo final: quantas etapas deram certo e se precisa reiniciar.</summary>
     public static string FinalSummary(FixAction action, IReadOnlyList<FixStepResult> results, bool cancelled)

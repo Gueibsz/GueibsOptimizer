@@ -1,7 +1,6 @@
 {
   "Correções": "Fixes",
   "Ações avulsas para problemas comuns. Os comandos exatos aparecem no cartão e na confirmação. As de risco Médio criam um ponto de restauração antes. O reset do Windows Update só renomeia as pastas (dá para voltar renomeando de novo) e sempre religa os serviços, mesmo se você cancelar. Cancelar para entre uma etapa e outra.": "One-off actions for common problems. The exact commands appear on the card and in the confirmation. Medium-risk ones create a restore point first. The Windows Update reset only renames the folders (you can go back by renaming again) and always turns the services back on, even if you cancel. Cancel stops between one step and the next.",
-  "Rede, Windows Update, Microsoft Store e ícones. Para SFC e DISM, use a Manutenção.": "Network, Windows Update, Microsoft Store and icons. For SFC and DISM, use Maintenance.",
   "SFC e DISM": "SFC and DISM",
   "A verificação e o reparo dos arquivos do Windows (sfc /scannow e DISM /RestoreHealth) ficam na Manutenção, com saída ao vivo e Cancelar.": "Checking and repairing Windows files (sfc /scannow and DISM /RestoreHealth) is in Maintenance, with live output and Cancel.",
   "Nenhuma correção executada nesta sessão.": "No fix has run in this session.",
@@ -27,5 +26,24 @@
   "renomeada": "renamed",
   "Correção desconhecida.": "Unknown fix.",
   "Risco {0}": "{0} risk",
-  "Continuar mesmo assim?": "Continue anyway?"
+  "Continuar mesmo assim?": "Continue anyway?",
+  "Rede, DNS, IP, Windows Update, Microsoft Store, ícones, impressora, áudio, Bluetooth, Explorer e driver de vídeo. Para SFC e DISM, use a Manutenção.": "Network, DNS, IP, Windows Update, Microsoft Store, icons, printer, audio, Bluetooth, Explorer and video driver. For SFC and DISM, use Maintenance.",
+  "Limpar o cache de DNS": "Clear the DNS cache",
+  "Apaga os endereços de sites guardados pelo Windows, que são buscados de novo na próxima visita. Use quando um site mudou de servidor ou não abre só no seu PC.": "Deletes the website addresses stored by Windows, which are looked up again on the next visit. Use it when a site moved to another server or only fails to open on your PC.",
+  "Renovar o endereço IP": "Renew the IP address",
+  "Devolve o endereço IP ao roteador e pede um novo. A internet cai por alguns segundos, e acesso remoto ou chamadas em andamento desconectam. Use quando aparece \"sem internet\" com o Wi-Fi ou o cabo conectados.": "Returns the IP address to the router and asks for a new one. The internet drops for a few seconds, and remote access or ongoing calls disconnect. Use it when \"no internet\" shows up with Wi-Fi or the cable connected.",
+  "Destravar a impressora": "Unjam the printer",
+  "Para o serviço de impressão (Spooler), apaga os trabalhos travados na fila e liga o serviço de novo. Os documentos que estavam na fila são cancelados e precisam ser enviados de novo.": "Stops the print service (Spooler), deletes the stuck jobs in the queue and starts the service again. Documents that were in the queue are cancelled and must be sent again.",
+  "Reiniciar o áudio": "Restart audio",
+  "Reinicia os serviços de áudio do Windows (AudioEndpointBuilder e Audiosrv). O som para por alguns segundos. Use quando o som some, trava ou o dispositivo não aparece.": "Restarts the Windows audio services (AudioEndpointBuilder and Audiosrv). Sound stops for a few seconds. Use it when sound disappears, stutters or the device doesn't show up.",
+  "Reiniciar o Bluetooth": "Restart Bluetooth",
+  "Reinicia o serviço de suporte do Bluetooth (bthserv). Os dispositivos Bluetooth desconectam e reconectam sozinhos. Use quando fone, controle ou mouse Bluetooth não conectam.": "Restarts the Bluetooth support service (bthserv). Bluetooth devices disconnect and reconnect on their own. Use it when Bluetooth headphones, controllers or mice don't connect.",
+  "Reiniciar o Explorer": "Restart Explorer",
+  "Fecha e abre de novo o Explorador do Windows (barra de tarefas, área de trabalho e pastas). As janelas de pastas abertas fecham. Use quando a barra de tarefas ou o Menu Iniciar travam.": "Closes and reopens Windows Explorer (taskbar, desktop and folders). Open folder windows close. Use it when the taskbar or the Start menu freeze.",
+  "Reiniciar o driver de vídeo": "Restart the video driver",
+  "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.": "Sends Windows' own Win+Ctrl+Shift+B shortcut: the screen flashes black for a second and the video driver restarts. Open programs keep running. Use it when the image freezes, goes black or glitches.",
+  "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulation: {0} print queue file(s) would be deleted.",
+  "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} print queue file(s) deleted, {1} in use skipped.",
+  "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Shortcut sent: the screen flashes and the video driver restarts.",
+  "O Windows não aceitou o atalho de teclado.": "Windows did not accept the keyboard shortcut."
 }

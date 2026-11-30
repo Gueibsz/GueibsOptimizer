@@ -10,7 +10,7 @@ public class Phase96Tests
     public void ActionsShowExactCommands()
     {
         var keys = FixesService.Actions.Select(a => a.Key).ToArray();
-        Assert.Equal(["network", "windows-update", "store-cache", "icon-cache"], keys);
+        Assert.Equal(["network", "windows-update", "store-cache", "icon-cache", "dns-flush", "ip-renew", "printer", "audio", "bluetooth", "explorer", "video-driver"], keys);
         var net = FixesService.Actions[0];
         Assert.Equal(["netsh winsock reset", "netsh int ip reset", "ipconfig /flushdns", "ipconfig /release", "ipconfig /renew"], net.Commands);
         Assert.True(net.NeedsReboot);

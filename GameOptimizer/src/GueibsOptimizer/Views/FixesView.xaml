@@ -10,7 +10,7 @@
                 <c:InfoButton Title="{l:T 'Correções'}" Margin="4,0,0,0" VerticalAlignment="Center"
                               Text="{l:T 'Ações avulsas para problemas comuns. Os comandos exatos aparecem no cartão e na confirmação. As de risco Médio criam um ponto de restauração antes. O reset do Windows Update só renomeia as pastas (dá para voltar renomeando de novo) e sempre religa os serviços, mesmo se você cancelar. Cancelar para entre uma etapa e outra.'}" />
             </StackPanel>
-            <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Rede, Windows Update, Microsoft Store e ícones. Para SFC e DISM, use a Manutenção.'}" />
+            <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Rede, DNS, IP, Windows Update, Microsoft Store, ícones, impressora, áudio, Bluetooth, Explorer e driver de vídeo. Para SFC e DISM, use a Manutenção.'}" />
 
             <ItemsControl ItemsSource="{Binding Cards}" Margin="-8,16,-8,0">
                 <ItemsControl.ItemsPanel>
