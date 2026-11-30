@@ -10,7 +10,13 @@ public enum InstallOutcome
     AlreadyInstalled,
     RebootRequired,
     Failed,
-    Simulated
+    Simulated,
+    /// <summary>Atualizar: havia versão nova e ela foi instalada.</summary>
+    Updated,
+    /// <summary>Atualizar: já estava na versão mais recente.</summary>
+    UpToDate,
+    /// <summary>Desinstalar: o programa saiu do PC (ou já não estava instalado).</summary>
+    Uninstalled
 }
 
 public sealed record InstallResult(string Id, InstallOutcome Outcome, int ExitCode, string Message)
@@ -21,6 +27,9 @@ public sealed record InstallResult(string Id, InstallOutcome Outcome, int ExitCo
         InstallOutcome.AlreadyInstalled => "Já instalado",
         InstallOutcome.RebootRequired => "Instalado (reinício necessário)",
         InstallOutcome.Simulated => "Simulado",
+        InstallOutcome.Updated => "Atualizado",
+        InstallOutcome.UpToDate => "Já atualizado",
+        InstallOutcome.Uninstalled => "Desinstalado",
         _ => "Falhou"
     };
 }
@@ -105,6 +114,68 @@ public sealed class WingetService(Shell shell, Logger logger)
         var result = Classify(id, r.ExitCode, r.StdOut + r.StdErr);
         logger.Write(result.Outcome == InstallOutcome.Failed ? LogLevel.Warning : LogLevel.Info, $"winget {id}: {result.OutcomeText}. {result.Message}");
         return result;
+    }
+
+    /// <summary>Atualiza só este programa ("winget upgrade --id").</summary>
+    public async Task<InstallResult> UpgradeAsync(string id, CancellationToken ct = default)
+    {
+        if (!CatalogParser.IsValidWingetId(id))
+            return new InstallResult(id, InstallOutcome.Failed, -1, "Id de pacote inválido.");
+
+        var r = await shell.RunMutatingAsync($"Atualizar {id}", "winget.exe",
+        [
+            "upgrade", "--id", id, "-e", "--silent",
+            "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"
+        ], TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
+
+        if (r.Simulated) return new InstallResult(id, InstallOutcome.Simulated, 0, "Simulado (nada foi atualizado).");
+        if (r.TimedOut) return new InstallResult(id, InstallOutcome.Failed, -1, "A atualização demorou demais (30 min).");
+
+        var result = ClassifyUpgrade(id, r.ExitCode, r.StdOut + r.StdErr);
+        logger.Write(result.Outcome == InstallOutcome.Failed ? LogLevel.Warning : LogLevel.Info, $"winget upgrade {id}: {result.OutcomeText}. {result.Message}");
+        return result;
+    }
+
+    public static InstallResult ClassifyUpgrade(string id, int exitCode, string output)
+    {
+        string text = output ?? string.Empty;
+        (InstallOutcome outcome, string message) = exitCode switch
+        {
+            0 when Regex.IsMatch(text, "no (available|applicable) upgrade|no newer package|nenhuma atualiza|nenhum pacote mais recente", RegexOptions.IgnoreCase) =>
+                (InstallOutcome.UpToDate, "Já está na versão mais recente."),
+            0 => (InstallOutcome.Updated, "Atualizado com sucesso."),
+            UpdateNotApplicable or PackageAlreadyInstalled or InstallAlreadyInstalled or InstallDowngrade =>
+                (InstallOutcome.UpToDate, "Já está na versão mais recente."),
+            InstallRebootRequiredToFinish or InstallRebootRequiredToInstall or InstallRebootInitiated or MsiRebootRequired =>
+                (InstallOutcome.RebootRequired, "Atualizado; reinicie o PC para concluir."),
+            NoApplicationsFound => (InstallOutcome.Failed, "O winget não encontrou este programa instalado."),
+            InstallCancelledByUser => (InstallOutcome.Failed, "Atualização cancelada."),
+            // Demais códigos (programa aberto, sem internet, disco cheio...) têm a mesma mensagem da instalação.
+            _ when Classify(id, exitCode, text) is { Outcome: InstallOutcome.Failed } failed && !failed.Message.StartsWith("O instalador", StringComparison.Ordinal) =>
+                (InstallOutcome.Failed, failed.Message),
+            _ => (InstallOutcome.Failed, $"A atualização terminou com o código 0x{exitCode:X8}.")
+        };
+        return new InstallResult(id, outcome, exitCode, message);
+    }
+
+    /// <summary>Resultado do "winget uninstall" para a tela (mensagem clara, como na instalação).</summary>
+    public static InstallResult ClassifyUninstall(string id, ShellResult r)
+    {
+        if (r.Simulated) return new InstallResult(id, InstallOutcome.Simulated, 0, "Simulado (nada foi desinstalado).");
+        if (r.TimedOut) return new InstallResult(id, InstallOutcome.Failed, -1, "A desinstalação demorou demais (15 min).");
+        (InstallOutcome outcome, string message) = r.ExitCode switch
+        {
+            0 => (InstallOutcome.Uninstalled, "Desinstalado com sucesso."),
+            NoApplicationsFound => (InstallOutcome.Uninstalled, "O programa já não estava instalado."),
+            InstallRebootRequiredToFinish or InstallRebootRequiredToInstall or InstallRebootInitiated or MsiRebootRequired =>
+                (InstallOutcome.Uninstalled, "Desinstalado; reinicie o PC para concluir."),
+            InstallPackageInUse or InstallFileInUse => (InstallOutcome.Failed, "O programa está aberto. Feche-o e tente de novo."),
+            InstallInProgress => (InstallOutcome.Failed, "Outra instalação está em andamento. Tente de novo em instantes."),
+            InstallCancelledByUser => (InstallOutcome.Failed, "Desinstalação cancelada."),
+            InstallBlockedByPolicy => (InstallOutcome.Failed, "Bloqueado por política da organização."),
+            _ => (InstallOutcome.Failed, $"O desinstalador terminou com o código 0x{r.ExitCode:X8}.")
+        };
+        return new InstallResult(id, outcome, r.ExitCode, message);
     }
 
     public async Task<ShellResult> UninstallAsync(string id, CancellationToken ct = default)

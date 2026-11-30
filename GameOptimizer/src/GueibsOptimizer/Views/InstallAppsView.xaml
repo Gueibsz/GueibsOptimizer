@@ -69,8 +69,21 @@
                                 <DataTemplate>
                                     <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="4,8">
                                         <DockPanel>
+                                            <!-- Já instalado: no lugar do seletor de instalação, Atualizar e Desinstalar. -->
                                             <CheckBox DockPanel.Dock="Left" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsSelected}"
-                                                      VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Name}" />
+                                                      VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.Name="{Binding Name}"
+                                                      Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                                            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                       Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisibility}}">
+                                                <Button Content="{l:T 'Atualizar app'}" Padding="10,3" FontSize="12" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.UpgradeAppCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource InverseBool}}"
+                                                        AutomationProperties.Name="{Binding Name, StringFormat='Atualizar {0}'}" />
+                                                <Button Content="{l:T 'Desinstalar'}" Style="{StaticResource DangerButton}" Padding="10,3" FontSize="12"
+                                                        Command="{Binding DataContext.UninstallAppCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource InverseBool}}"
+                                                        AutomationProperties.Name="{Binding Name, StringFormat='Desinstalar {0}'}" />
+                                            </WrapPanel>
                                             <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource AccentTextBrush}"
                                                        VerticalAlignment="Center" FontSize="12" Margin="8,0,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Status" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                                             <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,2" Margin="8,0,0,0" VerticalAlignment="Center"

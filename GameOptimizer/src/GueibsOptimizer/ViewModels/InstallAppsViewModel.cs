@@ -81,8 +81,9 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
     [RelayCommand]
     private void SelectEssentials()
     {
+        // Já instalado não entra na fila: no lugar do seletor ele mostra Atualizar e Desinstalar.
         foreach (var a in Apps)
-            if (CatalogService.GamingEssentials.Contains(a.WingetId, StringComparer.OrdinalIgnoreCase)) a.IsSelected = true;
+            if (!a.IsInstalled && CatalogService.GamingEssentials.Contains(a.WingetId, StringComparer.OrdinalIgnoreCase)) a.IsSelected = true;
     }
 
     [RelayCommand]
@@ -107,7 +108,7 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
     private async Task InstallSelectedAsync()
     {
         if (IsBusy) return;
-        var selected = Apps.Where(a => a.IsSelected).ToList();
+        var selected = Apps.Where(a => a.IsSelected && !a.IsInstalled).ToList();
         if (selected.Count == 0) { _dialogs.Info("Instalar", "Selecione ao menos um programa."); return; }
         if (!await EnsureWingetAsync()) return;
         if (!_dialogs.Confirm("Instalar programas",
@@ -144,7 +145,7 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
                 {
                     vm.Status = result.OutcomeText;
                     vm.IsWorking = false;
-                    if (result.Outcome is InstallOutcome.Installed or InstallOutcome.AlreadyInstalled or InstallOutcome.RebootRequired) vm.IsInstalled = true;
+                    if (result.Outcome is InstallOutcome.Installed or InstallOutcome.AlreadyInstalled or InstallOutcome.RebootRequired) { vm.IsInstalled = true; vm.IsSelected = false; }
                 }
                 afterEach?.Invoke(result);
             }
@@ -184,6 +185,25 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
     {
         if (IsBusy) return;
         if (!await EnsureWingetAsync()) return;
+        await RefreshInstalledAsync();
+    }
+
+    private bool _checkedOnOpen;
+
+    /// <summary>
+    /// Ao abrir Instalar Apps pela primeira vez, reconhece sozinho o que já está instalado (só leitura). Sem winget não
+    /// abre aviso: o botão Verificar instalados continua lá e explica.
+    /// </summary>
+    public async Task CheckInstalledOnOpenAsync()
+    {
+        if (_checkedOnOpen || IsBusy) return;
+        _checkedOnOpen = true;
+        if (!await _winget.IsAvailableAsync()) return;
+        await RefreshInstalledAsync();
+    }
+
+    private async Task RefreshInstalledAsync()
+    {
         IsBusy = true;
         InstalledStatus = "Verificando os programas instalados...";
         try
@@ -199,11 +219,70 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
         }
     }
 
+    /// <summary>Atualiza só este programa (botão Atualizar de um programa já instalado).</summary>
+    [RelayCommand]
+    private async Task UpgradeAppAsync(AppItemViewModel? app)
+    {
+        if (app is null || IsBusy || !app.IsInstalled) return;
+        if (!await EnsureWingetAsync()) return;
+        if (!_dialogs.Confirm("Atualizar programa", $"Atualizar {app.Name} pelo winget, sem janelas?\n\nFeche o programa antes de continuar."))
+            return;
+        await RunAppActionAsync(app, "Atualizando...", ct => _winget.UpgradeAsync(app.WingetId, ct));
+    }
+
+    /// <summary>Desinstala este programa (botão Desinstalar de um programa já instalado).</summary>
+    [RelayCommand]
+    private async Task UninstallAppAsync(AppItemViewModel? app)
+    {
+        if (app is null || IsBusy || !app.IsInstalled) return;
+        if (!await EnsureWingetAsync()) return;
+        if (!_dialogs.Confirm("Desinstalar programa",
+                $"Desinstalar {app.Name} pelo winget, sem janelas?\n\nFeche o programa antes. O desinstalador do próprio programa decide o que é removido."))
+            return;
+        await RunAppActionAsync(app, "Desinstalando...",
+            async ct => WingetService.ClassifyUninstall(app.WingetId, await _winget.UninstallAsync(app.WingetId, ct)));
+    }
+
+    /// <summary>Roda a ação de um programa com status na linha dele; desinstalado volta a poder ser instalado.</summary>
+    public async Task<InstallResult> RunAppActionAsync(AppItemViewModel app, string working, Func<CancellationToken, Task<InstallResult>> action)
+    {
+        IsBusy = true;
+        _cts = new CancellationTokenSource();
+        app.Status = working;
+        app.IsWorking = true;
+        QueueStatus = working;
+        InstallResult result;
+        try
+        {
+            try { result = await action(_cts.Token); }
+            catch (OperationCanceledException) { result = new InstallResult(app.WingetId, InstallOutcome.Failed, -1, "Cancelado."); }
+            ApplyActionResult(app, result);
+            QueueStatus = result.Message;
+        }
+        finally
+        {
+            app.IsWorking = false;
+            IsBusy = false;
+        }
+        return result;
+    }
+
+    /// <summary>Status na linha do programa; desinstalado volta a mostrar o seletor de instalação.</summary>
+    public static void ApplyActionResult(AppItemViewModel app, InstallResult result)
+    {
+        app.Status = result.OutcomeText;
+        if (result.Outcome == InstallOutcome.Uninstalled) { app.IsInstalled = false; app.IsSelected = false; }
+    }
+
     /// <summary>Marca os itens do catálogo pela lista de ids; devolve quantos estão instalados.</summary>
     public static int MarkInstalled(IEnumerable<AppItemViewModel> apps, IReadOnlySet<string> installedIds)
     {
         int count = 0;
-        foreach (var a in apps) { a.IsInstalled = installedIds.Contains(a.WingetId); if (a.IsInstalled) count++; }
+        foreach (var a in apps)
+        {
+            a.IsInstalled = installedIds.Contains(a.WingetId);
+            if (a.IsInstalled) { a.IsSelected = false; count++; }
+        }
         return count;
     }
 

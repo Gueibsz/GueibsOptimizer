@@ -200,7 +200,7 @@ public partial class App : Application
             ["Defender e IA"] = new("Defender e IA", "", new DefenderAiViewModel(defender, Category("Defender e IA", "Privacidade e IA: telemetria, Copilot, Recall e sugestões.",
                 "Lista os ajustes de privacidade e IA (os mesmos do Boost). O Microsoft Defender nunca é desligado pelo app.", CategoryTweaksViewModel.IsPrivacy), dialogs, logger)),
             ["Restauração"] = new("Restauração", "", restore),
-            ["Instalar Apps"] = new("Instalar Apps", "", installApps, Tab: 0),
+            ["Instalar Apps"] = new("Instalar Apps", "", installApps, Tab: 0, OnOpen: () => _ = installApps.CheckInstalledOnOpenAsync()),
             ["Configurações"] = new("Configurações", "", settingsVm)
         };
         var nav = NavLayout.Build(pages);
