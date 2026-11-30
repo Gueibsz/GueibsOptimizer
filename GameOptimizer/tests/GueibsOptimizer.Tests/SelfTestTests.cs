@@ -31,6 +31,23 @@ public class SelfTestTests
     }
 
     [Fact]
+    public void CatalogSuiteOnlyCyclesAnAlreadyInstalledAppAndAlwaysReinstalls()
+    {
+        Assert.Contains("catalogo", SelfTestRunner.Suites);
+        Assert.Equal("7zip.7zip", SelfTestRunner.CatalogTestId);
+        string code = Regressao.Repo.Read("Services", "SelfTest", "SelfTestRunner.Catalogo.cs");
+        // Sem o 7-Zip instalado antes, nada é instalado nem removido.
+        Assert.Contains("if (!wasInstalled) return;", code);
+        // A reinstalação fica no finally: roda mesmo se atualizar ou desinstalar falhar.
+        int fin = code.IndexOf("finally", StringComparison.Ordinal);
+        Assert.True(fin > 0 && code.IndexOf("catalogo.reinstalar", StringComparison.Ordinal) > fin);
+        // Usa os mesmos caminhos dos botões da tela.
+        Assert.Contains("winget.UpgradeAsync(CatalogTestId)", code);
+        Assert.Contains("WingetService.ClassifyUninstall(CatalogTestId", code);
+        Assert.Contains("InstallAppsViewModel.ApplyActionResult(row, result)", code);
+    }
+
+    [Fact]
     public void PlainReportStillMeansDryRunReport()
     {
         var o = CommandLineOptions.Parse(["--dry-run", "--report"]);
