@@ -1,0 +1,22 @@
+{
+  "Pixels e OLED": "Píxeles y OLED",
+  "Vazamento de luz": "Fuga de luz",
+  "Abrir em tela cheia": "Abrir en pantalla completa",
+  "Abre cores puras em tela cheia: preto, branco, vermelho, verde, azul e dois cinzas. Procure pontos que não mudam de cor (pixels mortos ou presos) e, nos cinzas, faixas, manchas ou marcas de imagem retida (comum em OLED). Limpe a tela antes, para não confundir sujeira com pixel.": "Abre colores puros en pantalla completa: negro, blanco, rojo, verde, azul y dos grises. Busca puntos que no cambian de color (píxeles muertos o atascados) y, en los grises, franjas, manchas o marcas de imagen retenida (común en OLED). Limpia la pantalla antes para no confundir suciedad con un píxel.",
+  "Abre uma tela preta em tela cheia. Apague a luz do quarto e coloque o brilho no máximo: claridade nas bordas ou nos cantos é vazamento de luz, comum em painéis IPS e VA. OLED não tem vazamento de luz.": "Abre una pantalla negra completa. Apaga la luz del cuarto y pon el brillo al máximo: la claridad en los bordes o en las esquinas es fuga de luz, común en paneles IPS y VA. OLED no tiene fuga de luz.",
+  "Preto": "Negro",
+  "Branco": "Blanco",
+  "Vermelho": "Rojo",
+  "Verde": "Verde",
+  "Azul": "Azul",
+  "Cinza escuro": "Gris oscuro",
+  "Cinza médio": "Gris medio",
+  "Pontos acesos no preto são pixels presos.": "Los puntos encendidos sobre el negro son píxeles atascados.",
+  "Pontos escuros no branco são pixels mortos.": "Los puntos oscuros sobre el blanco son píxeles muertos.",
+  "Pontos de outra cor são subpixels presos ou mortos.": "Los puntos de otro color son subpíxeles atascados o muertos.",
+  "Faixas ou manchas no cinza escuro mostram falta de uniformidade (comum em OLED).": "Las franjas o manchas en el gris oscuro muestran falta de uniformidad (común en OLED).",
+  "Manchas mais claras ou escuras mostram falta de uniformidade ou marcas de imagem retida.": "Las manchas más claras u oscuras muestran falta de uniformidad o marcas de imagen retenida.",
+  "Apague a luz do quarto e use o brilho máximo. Claridade nas bordas ou nos cantos é vazamento de luz (comum em IPS e VA; não acontece em OLED).": "Apaga la luz del cuarto y usa el brillo máximo. La claridad en los bordes o en las esquinas es fuga de luz (común en IPS y VA; no ocurre en OLED).",
+  "Clique ou Espaço: próxima cor · Esc: sair": "Clic o Espacio: siguiente color · Esc: salir",
+  "Esc: sair": "Esc: salir"
+}

@@ -49,6 +49,22 @@
                     </StackPanel>
                 </Canvas>
             </TabItem>
+            <TabItem Header="{l:T 'Pixels e OLED'}">
+                <StackPanel Margin="4,16,4,0" MaxWidth="720" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                               Text="{l:T 'Abre cores puras em tela cheia: preto, branco, vermelho, verde, azul e dois cinzas. Procure pontos que não mudam de cor (pixels mortos ou presos) e, nos cinzas, faixas, manchas ou marcas de imagem retida (comum em OLED). Limpe a tela antes, para não confundir sujeira com pixel.'}" />
+                    <Button Content="{l:T 'Abrir em tela cheia'}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                            Click="OnPixelsTest" />
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="{l:T 'Vazamento de luz'}">
+                <StackPanel Margin="4,16,4,0" MaxWidth="720" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                               Text="{l:T 'Abre uma tela preta em tela cheia. Apague a luz do quarto e coloque o brilho no máximo: claridade nas bordas ou nos cantos é vazamento de luz, comum em painéis IPS e VA. OLED não tem vazamento de luz.'}" />
+                    <Button Content="{l:T 'Abrir em tela cheia'}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                            Click="OnLightBleedTest" />
+                </StackPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

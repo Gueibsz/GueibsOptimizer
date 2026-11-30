@@ -41,6 +41,12 @@ public partial class MonitorTestWindow : Window
         if (++_frames % 60 == 0) UpdateRefreshText();
     }
 
+    private void OnPixelsTest(object sender, RoutedEventArgs e) =>
+        new ColorTestWindow(new ScreenTestSequence(ScreenTestSequence.Pixels)) { Owner = this }.ShowDialog();
+
+    private void OnLightBleedTest(object sender, RoutedEventArgs e) =>
+        new ColorTestWindow(new ScreenTestSequence(ScreenTestSequence.LightBleed)) { Owner = this }.ShowDialog();
+
     private static void Move(Canvas canvas, FrameworkElement element, double x)
     {
         double width = canvas.ActualWidth + element.ActualWidth;

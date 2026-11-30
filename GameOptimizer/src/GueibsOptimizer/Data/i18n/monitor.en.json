@@ -1,0 +1,22 @@
+{
+  "Pixels e OLED": "Pixels and OLED",
+  "Vazamento de luz": "Backlight bleed",
+  "Abrir em tela cheia": "Open full screen",
+  "Abre cores puras em tela cheia: preto, branco, vermelho, verde, azul e dois cinzas. Procure pontos que não mudam de cor (pixels mortos ou presos) e, nos cinzas, faixas, manchas ou marcas de imagem retida (comum em OLED). Limpe a tela antes, para não confundir sujeira com pixel.": "Opens pure colors in full screen: black, white, red, green, blue and two grays. Look for dots that don't change color (dead or stuck pixels) and, on the grays, bands, blotches or image retention marks (common on OLED). Clean the screen first so you don't mistake dirt for a pixel.",
+  "Abre uma tela preta em tela cheia. Apague a luz do quarto e coloque o brilho no máximo: claridade nas bordas ou nos cantos é vazamento de luz, comum em painéis IPS e VA. OLED não tem vazamento de luz.": "Opens a black full screen. Turn off the room light and set brightness to maximum: glow at the edges or corners is backlight bleed, common on IPS and VA panels. OLED has no backlight bleed.",
+  "Preto": "Black",
+  "Branco": "White",
+  "Vermelho": "Red",
+  "Verde": "Green",
+  "Azul": "Blue",
+  "Cinza escuro": "Dark gray",
+  "Cinza médio": "Medium gray",
+  "Pontos acesos no preto são pixels presos.": "Lit dots on black are stuck pixels.",
+  "Pontos escuros no branco são pixels mortos.": "Dark dots on white are dead pixels.",
+  "Pontos de outra cor são subpixels presos ou mortos.": "Dots of another color are stuck or dead subpixels.",
+  "Faixas ou manchas no cinza escuro mostram falta de uniformidade (comum em OLED).": "Bands or blotches on dark gray show poor uniformity (common on OLED).",
+  "Manchas mais claras ou escuras mostram falta de uniformidade ou marcas de imagem retida.": "Lighter or darker blotches show poor uniformity or image retention marks.",
+  "Apague a luz do quarto e use o brilho máximo. Claridade nas bordas ou nos cantos é vazamento de luz (comum em IPS e VA; não acontece em OLED).": "Turn off the room light and use maximum brightness. Glow at the edges or corners is backlight bleed (common on IPS and VA; it doesn't happen on OLED).",
+  "Clique ou Espaço: próxima cor · Esc: sair": "Click or Space: next color · Esc: exit",
+  "Esc: sair": "Esc: exit"
+}
