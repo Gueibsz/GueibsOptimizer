@@ -52,6 +52,9 @@ public sealed partial class HomeViewModel
 
     public bool HasDashboard => _dash is not null;
 
+    /// <summary>Fase 12: cartão de privacidade ("N de M tarefas de telemetria desativadas").</summary>
+    public TelemetryToggleViewModel? Telemetry { get; set; }
+
     public void ConfigureDashboard(DashboardDeps deps)
     {
         _dash = deps;

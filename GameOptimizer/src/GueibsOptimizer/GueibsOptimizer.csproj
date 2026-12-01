@@ -50,6 +50,7 @@
     <EmbeddedResource Include="Data\gamepresets.json" />
     <EmbeddedResource Include="Data\tweaks.json" />
     <EmbeddedResource Include="Data\services-manual.json" />
+    <EmbeddedResource Include="Data\telemetry-tasks.json" />
     <!-- WithCulture=false: sem isso o MSBuild trata "tweaks.en.json" como recurso de cultura (satélite) e ele não fica no .exe. -->
     <EmbeddedResource Include="Data\i18n\*.json" WithCulture="false" />
     <!-- Variantes de cor do ícone (geradas por tools\make-icon.ps1), lidas via pack://application. -->

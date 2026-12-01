@@ -149,7 +149,7 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 |---|---|---|
 | Reduzir telemetria (`AllowTelemetry=0`, sem pedidos de feedback) | Baixo | No Home e no Pro o mínimo efetivo é "Obrigatório" |
 | Serviços de telemetria (`DiagTrack`, `dmwappushservice`) | Médio | |
-| Tarefas de compatibilidade e CEIP | Baixo | |
+| Telemetria: tarefas agendadas (CEIP, Application Experience, Diagnosis; lista fechada em `Data/telemetry-tasks.json`) | Baixo | Só desativa, nunca exclui; guarda o estado de cada tarefa e mostra "Desviado" se o Windows reativar |
 | Desativar o Copilot (política e botão da barra) | Baixo | Windows 11 22H2+ |
 | Bloquear capturas do Recall (`DisableAIDataAnalysis`) | Baixo | Windows 11 24H2+ |
 | Recurso opcional Recall | Médio | Requer reinício |
@@ -158,6 +158,8 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 | Histórico de atividades, recursos para consumidores, telemetria do PowerShell 7 | Baixo | |
 | Rastreamento de localização, apps em segundo plano | Médio | Fora do Boost |
 | Políticas do Edge (impulso de inicialização, segundo plano, sugestões, dados, barra lateral) | Baixo | Não desinstala o Edge |
+
+Na tela **Defender e IA**, o interruptor **Telemetria** aplica ou desfaz juntos a política, os serviços e as tarefas agendadas, com ponto de restauração antes de aplicar. Ele fica vermelho (Ligada), amarelo (Parcial) ou verde (Desabilitada), e o detalhe mostra cada tarefa com o estado atual, o original guardado e o botão "Reativar esta tarefa". Isso reduz coleta e atividade em segundo plano, mas não zera a comunicação com a Microsoft: Windows Update, Defender e a Store continuam enviando dados próprios. Nas edições Home e Pro, o nível 0 da política vale como "Obrigatório" ([documentação da Microsoft](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system#allowtelemetry)). Não espere ganho de FPS.
 
 </details>
 

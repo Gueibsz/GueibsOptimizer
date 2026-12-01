@@ -1,4 +1,4 @@
-namespace GueibsOptimizer.Models;
+﻿namespace GueibsOptimizer.Models;
 
 /// <summary>
 /// Textos detalhados de cada ajuste. Honestos: quando o ganho é pequeno ou discutível, isso é dito.
@@ -82,12 +82,12 @@ public static class TweakInfoCatalog
             "Só serviços que existem no seu Windows são alterados."),
 
         ["privacy.compat-tasks"] = new(
-            "Desativa tarefas agendadas que avaliam a compatibilidade de programas e enviam dados do Programa de Aperfeiçoamento da Experiência do Usuário.",
-            "Tarefas do Agendador: Application Experience\\Microsoft Compatibility Appraiser, ProgramDataUpdater, PcaPatchDbTask; Customer Experience Improvement Program\\Consolidator e UsbCeip (as que existirem).",
-            "Evita picos esporádicos de CPU e disco; o Compatibility Appraiser é conhecido por usar CPU por alguns minutos.",
-            "Baixo. O Windows pode avaliar com menos dados a compatibilidade para grandes atualizações.",
-            "Botão Desfazer reativa exatamente as tarefas que estavam ligadas.",
-            ""),
+            "Desativa, sem excluir, tarefas agendadas de telemetria e diagnóstico do Windows: Programa de Aperfeiçoamento da Experiência do Usuário, Application Experience e Diagnosis. Reduz coleta e atividade em segundo plano, mas não zera toda a comunicação com a Microsoft: Windows Update, Defender e a Store continuam funcionando e enviando dados próprios.",
+            "Lista fechada em Data/telemetry-tasks.json, só nas pastas Customer Experience Improvement Program, Application Experience e Diagnosis. Só as tarefas que existem neste Windows são alteradas; as outras aparecem como não aplicáveis. O detalhe por tarefa fica na tela Defender e IA.",
+            "Menos tarefas acordando em segundo plano; o Compatibility Appraiser costuma usar CPU e disco por alguns minutos. Não espere ganho de FPS: em jogos a diferença costuma ser pequena.",
+            "Baixo. Desativar o Application Experience pode atrasar avisos de compatibilidade de programas antigos. Tarefas protegidas pelo Windows ficam como estão: o app não tenta contornar a proteção.",
+            "Botão Desfazer: cada tarefa volta ao estado guardado antes (a que já estava desabilitada continua desabilitada). Também dá para reativar uma tarefa por vez.",
+            "Atualizações grandes do Windows podem reativar tarefas; nesse caso o cartão mostra \"Desviado\" e o botão Reaplicar. Não exige reiniciar."),
 
         ["privacy.copilot-off"] = new(
             "Aplica a política que desliga o Copilot integrado ao Windows e esconde o botão dele na barra de tarefas.",

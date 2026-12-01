@@ -31,6 +31,9 @@ public sealed class TelemetryServicesTweak(TweakContext context) : RegistrySetti
         ("dmwappushservice", 3)    // Manual
     ];
 
+    /// <summary>Serviços que este ajuste altera (usado pelo --selftest).</summary>
+    public static IReadOnlyList<string> TelemetryServiceNames => ["DiagTrack", "dmwappushservice"];
+
     public override string Id => "privacy.telemetry-services";
     public override string Name => "Desativar serviços de telemetria";
     public override string Description =>
@@ -64,80 +67,6 @@ public sealed class TelemetryServicesTweak(TweakContext context) : RegistrySetti
         var diag = Context.Registry.Read(RegHive.LocalMachine, KeyOf("DiagTrack"), "Start");
         if (diag?.Number == 2)
             await Context.Shell.RunMutatingAsync("Iniciar serviço DiagTrack", "sc.exe", ["start", "DiagTrack"]).ConfigureAwait(false);
-    }
-}
-
-/// <summary>Desativa tarefas agendadas de compatibilidade/CEIP via Agendador (COM).</summary>
-public sealed class CompatibilityTasksTweak(TweakContext ctx) : ITweak
-{
-    private static readonly (string Folder, string Name)[] Tasks =
-    [
-        (@"\Microsoft\Windows\Application Experience", "Microsoft Compatibility Appraiser"),
-        (@"\Microsoft\Windows\Application Experience", "ProgramDataUpdater"),
-        (@"\Microsoft\Windows\Application Experience", "PcaPatchDbTask"),
-        (@"\Microsoft\Windows\Customer Experience Improvement Program", "Consolidator"),
-        (@"\Microsoft\Windows\Customer Experience Improvement Program", "UsbCeip")
-    ];
-
-    /// <summary>Tarefas que este ajuste altera (usado pelo --selftest para ler o estado bruto).</summary>
-    public static IReadOnlyList<(string Folder, string Name)> TaskList => Tasks;
-
-    /// <summary>Serviços que o ajuste de telemetria altera (usado pelo --selftest).</summary>
-    public static IReadOnlyList<string> TelemetryServiceNames => ["DiagTrack", "dmwappushservice"];
-
-    public string Id => "privacy.compat-tasks";
-    public string Name => "Desativar tarefas de compatibilidade e CEIP";
-    public string Description =>
-        "Desativa tarefas agendadas que coletam dados de compatibilidade de programas e do Programa de Aperfeiçoamento da Experiência do Usuário.";
-    public TweakCategory Category => TweakCategory.Privacy;
-    public TweakRisk Risk => TweakRisk.Low;
-    public int Points => 4;
-    public string? Notice => null;
-
-    private IEnumerable<(string Folder, string Name, bool Enabled)> Existing() =>
-        Tasks.Select(t => (t.Folder, t.Name, State: ctx.Tasks.IsEnabled(t.Folder, t.Name)))
-             .Where(t => t.State is not null)
-             .Select(t => (t.Folder, t.Name, t.State!.Value));
-
-    public bool IsApplicable() => Existing().Any();
-
-    public bool IsApplied() => Existing().All(t => !t.Enabled);
-
-    public Task ApplyAsync()
-    {
-        foreach (var t in Existing().Where(t => t.Enabled))
-        {
-            string full = $@"{t.Folder}\{t.Name}";
-            if (ctx.DryRun)
-            {
-                ctx.Logger.Simulated($"Desativar tarefa agendada {full}");
-                continue;
-            }
-            ctx.SaveCustomBackup(Id, "task:" + full, "habilitada", $"Tarefa {full} desativada");
-            if (!ctx.Tasks.SetEnabled(t.Folder, t.Name, false))
-                throw new InvalidOperationException($"Não foi possível desativar a tarefa {full}.");
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task RevertAsync()
-    {
-        var backups = ctx.Backup.ForTweak(Id);
-        // Sem backup, volta ao padrão do Windows (todas habilitadas).
-        var targets = backups.Count > 0
-            ? backups.Select(b => b.CustomKey!["task:".Length..]).ToList()
-            : Existing().Select(t => $@"{t.Folder}\{t.Name}").ToList();
-
-        foreach (var full in targets)
-        {
-            int idx = full.LastIndexOf('\\');
-            string folder = full[..idx], name = full[(idx + 1)..];
-            if (ctx.DryRun) { ctx.Logger.Simulated($"Reativar tarefa agendada {full}"); continue; }
-            if (!ctx.Tasks.SetEnabled(folder, name, true))
-                ctx.Logger.Warn($"Não foi possível reativar a tarefa {full}.");
-        }
-        if (!ctx.DryRun) ctx.Backup.RemoveTweak(Id);
-        return Task.CompletedTask;
     }
 }
 

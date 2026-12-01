@@ -61,6 +61,71 @@
                 </StackPanel>
             </Border>
 
+            <!-- Fase 12: interruptor único de telemetria (política + serviços + tarefas agendadas) -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" DataContext="{Binding Telemetry}"
+                    Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border BorderThickness="1" Margin="0,0,12,0">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="Partial"><Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Off"><Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="NotApplicable"><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock FontWeight="SemiBold" Foreground="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=Border}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StateText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            </Border>
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TelemetryOn, Mode=TwoWay}"
+                                      IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                      AutomationProperties.Name="Telemetria" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Telemetria'}" />
+                            <c:InfoButton Title="{l:T 'Telemetria'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                          Text="{l:T 'Um interruptor para três ajustes: a política de dados de diagnóstico, os serviços DiagTrack e dmwappushservice e as tarefas agendadas de telemetria. Ligada (vermelho) = nada aplicado; Parcial (amarelo) = só parte; Desabilitada (verde) = os três aplicados. Antes de aplicar, o app cria um ponto de restauração. Isso reduz coleta e atividade em segundo plano, mas não zera toda a comunicação com a Microsoft: Windows Update, Defender e a Store continuam funcionando e enviando dados próprios. Nas edições Home e Pro, o nível 0 da política vale como Obrigatório (o mínimo); só Enterprise, Education e Server desligam os dados de diagnóstico. Atualizações do Windows podem reativar tarefas; por isso existe Reaplicar. Não espere ganho de FPS: em jogos a diferença costuma ser pequena. Cada ajuste continua disponível sozinho na Otimização Completa.'}" />
+                        </WrapPanel>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource SubtitleText}" FontSize="12.5" Margin="0,6,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="TasksSummary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" Foreground="{DynamicResource AccentTextBrush}"
+                               Visibility="{Binding StatusMessage, Converter={StaticResource NotEmptyToVisibility}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StatusMessage" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <Expander Header="{l:T 'Detalhe por tarefa'}" Margin="0,10,0,0" Foreground="{DynamicResource TextBrush}">
+                        <ItemsControl ItemsSource="{Binding Tasks}" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                    Content="{l:T 'Reativar esta tarefa'}" Command="{Binding ReenableCommand}"
+                                                    Visibility="{Binding CanReenable, Converter={StaticResource BoolToVisibility}}" />
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding Folder}" TextWrapping="Wrap"
+                                                           FontFamily="Cascadia Mono, Consolas" />
+                                                <WrapPanel Margin="0,3,0,0">
+                                                    <TextBlock x:Name="Current" FontSize="12" Margin="0,0,14,0" Foreground="{DynamicResource SuccessBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CurrentText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="OriginalText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                                </WrapPanel>
+                                                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Description" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                            <Setter TargetName="Current" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
             <!-- IA e privacidade (ITweaks existentes) -->
             <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Inteligência artificial e privacidade'}" Margin="0,22,0,2" />
             <TextBlock Style="{StaticResource SubtitleText}" Margin="0,0,0,10" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Ai.Summary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>

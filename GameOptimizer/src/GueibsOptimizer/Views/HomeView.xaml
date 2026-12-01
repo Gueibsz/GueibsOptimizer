@@ -242,6 +242,34 @@
                 </Border>
             </UniformGrid>
 
+            <!-- Fase 12: privacidade (telemetria) -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="18,12" DataContext="{Binding Telemetry}"
+                    Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:T 'Abrir Defender e IA'}" Command="{Binding OpenCommand}" Margin="12,0,0,0" />
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE72E;" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{l:T 'Privacidade'}" Margin="0,0,8,0" />
+                            <TextBlock x:Name="TelemetryState" FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="Partial"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Off"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="NotApplicable"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                                <Run Text="{l:T 'Telemetria:'}" /> <Run><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StateText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
+                            </TextBlock>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource SubtitleText}" FontSize="12.5" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="TasksSummary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <!-- Seu PC foi reconhecido + Windows recém-formatado -->
             <Grid Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>

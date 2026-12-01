@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -28,6 +28,9 @@ public sealed partial class DefenderAiViewModel : ObservableObject
     }
 
     public CategoryTweaksViewModel Ai { get; }
+
+    /// <summary>Fase 12: interruptor único de telemetria e detalhe por tarefa.</summary>
+    public TelemetryToggleViewModel? Telemetry { get; init; }
     public string AppFolder => DefenderService.AppFolder;
 
     [ObservableProperty] private IReadOnlyList<DefenderRow> _rows = [];
@@ -77,6 +80,7 @@ public sealed partial class DefenderAiViewModel : ObservableObject
             IsBusy = false;
         }
         await Ai.RefreshAsync();
+        if (Telemetry is not null) await Telemetry.RefreshAsync();
     }
 
     [RelayCommand]

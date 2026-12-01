@@ -66,7 +66,7 @@ public sealed class TweakRegistry
         new AccessibilityKeysTweak(ctx),
         new TelemetryPolicyTweak(ctx),
         new TelemetryServicesTweak(ctx),
-        new CompatibilityTasksTweak(ctx),
+        new TelemetryTasksTweak(ctx),
         new CopilotTweak(ctx),
         new RecallPolicyTweak(ctx),
         new RecallFeatureTweak(ctx),

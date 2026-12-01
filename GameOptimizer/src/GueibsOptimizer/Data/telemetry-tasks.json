@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": "Allowlist fechada (Fase 12). Só tarefas da Microsoft destas três pastas. O app só DESATIVA (nunca exclui, renomeia ou edita). Tarefa que não existe nesta versão do Windows vira 'não aplicável'. O estado original de cada tarefa é guardado antes de mudar.",
+  "tasks": [
+    { "folder": "\\Microsoft\\Windows\\Customer Experience Improvement Program", "name": "Consolidator", "description": "Junta e envia dados de uso do Programa de Aperfeiçoamento da Experiência do Usuário, se você tiver aceitado participar." },
+    { "folder": "\\Microsoft\\Windows\\Customer Experience Improvement Program", "name": "UsbCeip", "description": "Coleta estatísticas de uso de dispositivos USB para o mesmo programa." },
+    { "folder": "\\Microsoft\\Windows\\Customer Experience Improvement Program", "name": "KernelCeipTask", "description": "Coleta dados do kernel para o mesmo programa (só existe em algumas versões do Windows)." },
+    { "folder": "\\Microsoft\\Windows\\Application Experience", "name": "Microsoft Compatibility Appraiser", "description": "Avalia a compatibilidade dos programas instalados e envia dados de telemetria; pode usar CPU e disco por alguns minutos." },
+    { "folder": "\\Microsoft\\Windows\\Application Experience", "name": "ProgramDataUpdater", "description": "Coleta dados de programas para a telemetria de compatibilidade (só existe em algumas versões do Windows)." },
+    { "folder": "\\Microsoft\\Windows\\Application Experience", "name": "StartupAppTask", "description": "Verifica os programas que iniciam com o Windows e avisa quando há muitos." },
+    { "folder": "\\Microsoft\\Windows\\Application Experience", "name": "PcaPatchDbTask", "description": "Atualiza o banco de dados do Assistente de Compatibilidade de Programas (só existe em algumas versões do Windows)." },
+    { "folder": "\\Microsoft\\Windows\\Diagnosis", "name": "RecommendedTroubleshootingScanner", "description": "Procura soluções de problemas recomendadas pela Microsoft." },
+    { "folder": "\\Microsoft\\Windows\\Diagnosis", "name": "Scheduled", "description": "Diagnóstico agendado que corrige ou relata problemas em Segurança e Manutenção." },
+    { "folder": "\\Microsoft\\Windows\\Diagnosis", "name": "UnexpectedCodePath", "description": "Relata caminhos de código inesperados para diagnóstico (só existe em algumas versões do Windows)." }
+  ]
+}

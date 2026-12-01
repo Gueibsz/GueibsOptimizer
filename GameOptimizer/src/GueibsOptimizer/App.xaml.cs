@@ -180,6 +180,8 @@ public partial class App : Application
             ExitForUpdate = () => Shutdown(0)
         };
         var debloatVm = new DebloatViewModel(debloat, restorePoints, registry, score, dialogs, logger) { ExtraActions = extraActions };
+        var telemetry = new TelemetryToggleViewModel(new TelemetryToggleService(registry, restorePoints, logger, options.DryRun), dialogs, logger);
+        home.Telemetry = telemetry;
         CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter) =>
             new(title, subtitle, info, registry, score, dialogs, logger, filter);
         var pages = new Dictionary<string, NavItem>
@@ -208,7 +210,7 @@ public partial class App : Application
             ["Windows Update"] = new("Windows Update", "\uE895", new WindowsUpdateViewModel(new WindowsUpdateModeService(ctx), dialogs, logger)),
             ["Atalhos"] = new("Atalhos", "\uE71D", new ShortcutsViewModel(logger)),
             ["Defender e IA"] = new("Defender e IA", "", new DefenderAiViewModel(defender, Category("Defender e IA", "Privacidade e IA: telemetria, Copilot, Recall e sugestões.",
-                "Lista os ajustes de privacidade e IA (os mesmos do Boost). O Microsoft Defender nunca é desligado pelo app.", CategoryTweaksViewModel.IsPrivacy), dialogs, logger)),
+                "Lista os ajustes de privacidade e IA (os mesmos do Boost). O Microsoft Defender nunca é desligado pelo app.", CategoryTweaksViewModel.IsPrivacy), dialogs, logger) { Telemetry = telemetry }),
             ["Restauração"] = new("Restauração", "", restore),
             ["Instalar Apps"] = new("Instalar Apps", "", installApps, Tab: 0, OnOpen: () => _ = installApps.CheckInstalledOnOpenAsync()),
             ["Configurações"] = new("Configurações", "", settingsVm)
@@ -225,6 +227,7 @@ public partial class App : Application
             OpenCleanup: () => GoTitle("Manutenção"), OpenCheckup: () => GoTitle("Hardware", 2), OpenWizard: () => GoTitle("Formatação")));
         home.ConfigurePerformance(new SystemSnapshotService(logger, () => startup.List().Count(i => i.Enabled)));
         fixesVm.OpenMaintenanceAction = () => GoTitle("Manutenção");
+        telemetry.OpenPage = () => GoTitle("Defender e IA");
         settingsVm.DisplayNameChanged += home.UpdateGreeting;
         settingsVm.RestorePointOptionChanged += home.RefreshRestoreOption;
         home.RestorePointOptionChanged += settingsVm.RefreshRestoreOption;
@@ -246,6 +249,7 @@ public partial class App : Application
 
         _ = home.RefreshAsync();
         _ = tweaks.RefreshAsync();
+        _ = telemetry.RefreshAsync();
         _ = home.LoadHardwareAsync();
 
         if (options.ScreenshotsDir is { } shotsDir)

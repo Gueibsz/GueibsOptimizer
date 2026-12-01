@@ -81,6 +81,7 @@ public sealed partial class TweakItemViewModel : ObservableObject
     {
         IsApplicable = state.Applicable;
         IsApplied = state.Applied;
+        IsDrifted = state.Drifted;
         IsChecking = false;
     }
 

@@ -10,7 +10,8 @@ public enum ScoreBand
     High
 }
 
-public sealed record TweakState(ITweak Tweak, bool Applicable, bool Applied);
+/// <param name="Drifted">Aplicado pelo app e depois mudado fora dele (mostra "Desviado" e "Reaplicar").</param>
+public sealed record TweakState(ITweak Tweak, bool Applicable, bool Applied, bool Drifted = false);
 
 public sealed record ScoreResult(int Score, int AppliedPoints, int TotalPoints, IReadOnlyList<TweakState> States)
 {
@@ -60,12 +61,17 @@ public sealed class ScoreService(Logger logger)
         return new ScoreResult(score, applied, total, states);
     }
 
+    /// <summary>BUG-046: "Desviado" só quando o app aplicou, o ajuste ainda existe e o estado real não está mais aplicado.</summary>
+    public static bool IsDrifted(ITweak tweak, bool applicable, bool applied) =>
+        applicable && !applied && tweak is Tweaks.IDriftAware { WasAppliedByApp: true };
+
     private TweakState ReadState(ITweak tweak)
     {
         try
         {
             bool applicable = tweak.IsApplicable();
-            return new TweakState(tweak, applicable, applicable && tweak.IsApplied());
+            bool applied = applicable && tweak.IsApplied();
+            return new TweakState(tweak, applicable, applied, IsDrifted(tweak, applicable, applied));
         }
         catch (Exception ex)
         {

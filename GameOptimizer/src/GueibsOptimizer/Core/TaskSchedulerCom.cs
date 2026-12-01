@@ -55,6 +55,31 @@ public static class TaskSchedulerCom
         }
     }
 
+    private const int EAccessDenied = unchecked((int)0x80070005);
+    private const int EFileNotFound = unchecked((int)0x80070002);
+    private const int EPathNotFound = unchecked((int)0x80070003);
+
+    /// <summary>Habilita/desabilita sem nunca elevar, assumir propriedade ou mudar permissões. Acesso negado = AccessDenied.</summary>
+    public static TaskWriteResult TrySetEnabled(string folderPath, string taskName, bool enabled)
+    {
+        try
+        {
+            var service = Connect();
+            if (service is null) return TaskWriteResult.Failed;
+            dynamic task = service.GetFolder(folderPath).GetTask(taskName);
+            task.Enabled = enabled;
+            return TaskWriteResult.Ok;
+        }
+        catch (UnauthorizedAccessException) { return TaskWriteResult.AccessDenied; }
+        catch (FileNotFoundException) { return TaskWriteResult.NotFound; }
+        catch (COMException ex) when (ex.HResult == EAccessDenied) { return TaskWriteResult.AccessDenied; }
+        catch (COMException ex) when (ex.HResult is EFileNotFound or EPathNotFound) { return TaskWriteResult.NotFound; }
+        catch (Exception ex) when (ex is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        {
+            return TaskWriteResult.Failed;
+        }
+    }
+
     /// <summary>Apaga a tarefa e, se a pasta dela ficar vazia (e não for a raiz), a pasta também. Retorna se apagou.</summary>
     public static bool DeleteTask(string folderPath, string taskName)
     {

@@ -408,14 +408,14 @@ public sealed partial class SelfTestRunner
     private static IReadOnlyList<string> TasksOf(ITweak t) => t switch
     {
         DeclarativeTweak d => d.Definition.ScheduledTasks.Select(x => x.Path).ToList(),
-        CompatibilityTasksTweak => CompatibilityTasksTweak.TaskList.Select(x => $@"{x.Folder}\{x.Name}").ToList(),
+        TelemetryTasksTweak => TelemetryTasksTweak.TaskList.Select(x => $@"{x.Folder}\{x.Name}").ToList(),
         _ => []
     };
 
     private static IReadOnlyList<string> ServicesOf(ITweak t) => t switch
     {
         DeclarativeTweak d => d.Definition.Services.Select(s => s.Name).ToList(),
-        TelemetryServicesTweak => CompatibilityTasksTweak.TelemetryServiceNames,
+        TelemetryServicesTweak => TelemetryServicesTweak.TelemetryServiceNames,
         _ => []
     };
 

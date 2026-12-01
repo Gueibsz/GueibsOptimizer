@@ -92,6 +92,19 @@ public interface ITaskSchedulerBackend
     bool? IsEnabled(string folderPath, string taskName);
 
     bool SetEnabled(string folderPath, string taskName, bool enabled);
+
+    /// <summary>Como <see cref="SetEnabled"/>, mas diz por que falhou (tarefa sumiu ou o Windows negou o acesso).</summary>
+    TaskWriteResult TrySetEnabled(string folderPath, string taskName, bool enabled) =>
+        SetEnabled(folderPath, taskName, enabled) ? TaskWriteResult.Ok : TaskWriteResult.Failed;
+}
+
+/// <summary>Resultado de habilitar/desabilitar uma tarefa. AccessDenied = tarefa protegida pelo Windows (o app não tenta contornar).</summary>
+public enum TaskWriteResult
+{
+    Ok,
+    NotFound,
+    AccessDenied,
+    Failed
 }
 
 /// <summary>Agendador real (COM Schedule.Service).</summary>
@@ -100,4 +113,5 @@ public sealed class ComTaskSchedulerBackend : ITaskSchedulerBackend
     public static readonly ComTaskSchedulerBackend Instance = new();
     public bool? IsEnabled(string folderPath, string taskName) => TaskSchedulerCom.IsEnabled(folderPath, taskName);
     public bool SetEnabled(string folderPath, string taskName, bool enabled) => TaskSchedulerCom.SetEnabled(folderPath, taskName, enabled);
+    public TaskWriteResult TrySetEnabled(string folderPath, string taskName, bool enabled) => TaskSchedulerCom.TrySetEnabled(folderPath, taskName, enabled);
 }
