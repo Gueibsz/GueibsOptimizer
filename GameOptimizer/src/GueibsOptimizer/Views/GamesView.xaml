@@ -95,6 +95,67 @@
             <TextBlock Style="{StaticResource SubtitleText}"
                        Text="{l:T 'Jogos encontrados no PC e ajustes por jogo. Tudo é feito no nível do Windows (registro e lista do Game Booster): nada é alterado dentro da pasta ou da memória do jogo, e cada ajuste pode ser desfeito.'}" />
 
+            <!-- 2.9: Modo Jogo automático -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0"
+                    Visibility="{Binding HasGameMode, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel DataContext="{Binding GameMode}">
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled}"
+                                  AutomationProperties.Name="Modo Jogo automático" VerticalAlignment="Center" />
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Modo Jogo automático'}" />
+                            <c:InfoButton Title="{l:T 'Modo Jogo automático'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                          Text="{l:T 'Quando um jogo da lista do Game Booster ou de Meus Jogos abre, o app troca para o plano de energia de desempenho (o do Gueibs Optimizer, Desempenho Máximo ou Alto Desempenho, se existir; na bateria não troca), fecha com educação os programas que você escolheu, como clicar no X, e pode liberar RAM. Quando o último jogo fecha, o plano anterior volta e os programas são reabertos. Programas sem janela nunca são encerrados à força. Windows, segurança, anti-cheat e lançadores de jogos nunca entram na lista, porque fechar um lançador pode derrubar o jogo. O ganho depende do PC: é maior em processadores com poucos núcleos e quando há programas pesados abertos; em PC forte e limpo, quase nada muda.'}" />
+                        </WrapPanel>
+                    </DockPanel>
+                    <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        <TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StatusText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text>
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"
+                               Visibility="{Binding LastSessionText, Converter={StaticResource NotEmptyToVisibility}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="LastSessionText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+
+                    <WrapPanel Margin="0,10,0,0">
+                        <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Trocar para o plano de energia de desempenho'}" IsChecked="{Binding SwitchPowerPlan}" Margin="0,0,18,6" />
+                        <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Reabrir os programas ao fechar o jogo'}" IsChecked="{Binding ReopenApps}" Margin="0,0,18,6" />
+                        <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Liberar RAM ao abrir o jogo'}" IsChecked="{Binding FreeRam}" Margin="0,0,18,6" />
+                    </WrapPanel>
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,8,0,4" Text="{l:T 'Programas para fechar durante o jogo'}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Nenhum programa na lista.'}"
+                               Visibility="{Binding HasNoApps, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding CloseApps}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Badge}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Margin="0,0,6,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+                                        <Button Content="✕" Padding="6,0" Margin="6,0,0,0" FontSize="11" ToolTip="{l:T 'Tirar da lista'}"
+                                                AutomationProperties.Name="{l:T 'Tirar da lista'}"
+                                                Command="{Binding DataContext.RemoveAppCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,4,0,0">
+                        <Button Content="{l:T 'Ver programas abertos'}" Command="{Binding RefreshChoicesCommand}" Margin="0,0,8,6" />
+                        <ComboBox ItemsSource="{Binding RunningChoices}" SelectedItem="{Binding SelectedChoice}" MinWidth="220" Margin="0,0,8,6"
+                                  AutomationProperties.Name="Programa aberto" />
+                        <Button Content="{l:T 'Adicionar à lista'}" Command="{Binding AddAppCommand}" Margin="0,0,8,6" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Ações -->
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <StackPanel>

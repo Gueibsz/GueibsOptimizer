@@ -279,6 +279,10 @@ public sealed partial class GamesViewModel(
     private bool _loaded;
     private PcTier _tier = PcTier.Medio;
 
+    /// <summary>2.9: cartão do Modo Jogo automático no topo da tela.</summary>
+    public GameModeViewModel? GameMode { get; init; }
+    public bool HasGameMode => GameMode is not null;
+
     public ObservableCollection<GameItemViewModel> Games { get; } = [];
     public ObservableCollection<GamePresetViewModel> Presets { get; } = [];
 
@@ -328,6 +332,7 @@ public sealed partial class GamesViewModel(
         try
         {
             var games = await library.ScanAsync();
+            GameMode?.UpdateLibrary(games);
             Games.Clear();
             foreach (var g in games)
             {

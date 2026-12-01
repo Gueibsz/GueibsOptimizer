@@ -8,6 +8,13 @@ public sealed class AppSettings
 {
     public bool GameBoosterEnabled { get; set; }
 
+    // --- Modo Jogo automático (2.9) ---
+    public bool GameModeEnabled { get; set; }
+    public bool GameModeSwitchPowerPlan { get; set; } = true;
+    public List<string> GameModeCloseApps { get; set; } = [];
+    public bool GameModeReopenApps { get; set; } = true;
+    public bool GameModeFreeRam { get; set; }
+
     /// <summary>Nome da saudação do Painel ("Olá, {nome}!"). Vazio = nome do usuário do Windows.</summary>
     public string? DisplayName { get; set; }
 

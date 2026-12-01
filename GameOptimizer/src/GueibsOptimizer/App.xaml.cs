@@ -16,6 +16,7 @@ public partial class App : Application
     private Mutex? _singleInstance;
     private Logger? _logger;
     private GameBoosterService? _booster;
+    private GameModeService? _gameMode;
     private HardwareMonitorService? _hardware;
     private FpsService? _fps;
     private OverlayController? _overlay;
@@ -136,6 +137,17 @@ public partial class App : Application
         _booster = new GameBoosterService(logger, options.DryRun);
         if (settings.GameBoosterEnabled) _booster.Start();
         var gameProfiles = new GameProfileService(ctx, _booster);
+        var gameLibrary = new GameLibraryService(logger);
+        var gameModeSystem = new RealGameModeSystem(ctx.Shell, memory, logger);
+        var booster = _booster;
+        _gameMode = new GameModeService(gameModeSystem, () => booster.LoadList(), () => GameModeViewModel.OptionsFrom(settings), logger, options.DryRun);
+        var gameMode = _gameMode;
+        _ = gameMode.RecoverAsync();
+        if (settings.GameModeEnabled && options.ScreenshotsDir is null)
+        {
+            gameMode.Start();
+            _ = Task.Run(async () => gameMode.UpdateLibraryGames((await gameLibrary.ScanAsync()).Select(g => g.ExeName)));
+        }
         var dnsService = new DnsService(ctx);
         var extraActions = new ExtraActionsService(ctx);
         var featureService = new WindowsFeatureService(ctx);
@@ -162,8 +174,11 @@ public partial class App : Application
         var profileService = new ProfileService(registry, logger);
         var profiles = new ProfilesViewModel(profileService, registry, score, restorePoints, dialogs, logger);
         var wizard = new WizardViewModel(profileService, registry, score, restorePoints, ctx.Shell, dialogs, logger) { Debloat = new DebloatService(ctx) };
-        var games = new GamesViewModel(new GameLibraryService(logger), gameProfiles, new GamePresetService(logger, options.DryRun),
-            detection, dialogs, logger, options.DryRun);
+        var games = new GamesViewModel(gameLibrary, gameProfiles, new GamePresetService(logger, options.DryRun),
+            detection, dialogs, logger, options.DryRun)
+        {
+            GameMode = new GameModeViewModel(gameMode, gameModeSystem, settings, () => gameMode.Games, dialogs, options.DryRun)
+        };
         var installApps = new InstallAppsViewModel(new WingetService(ctx.Shell, logger), dialogs, logger, wizard);
 
         logger.EntryLogged += entry => Dispatcher.BeginInvoke(() => home.AddActivity(entry));
@@ -462,6 +477,7 @@ public partial class App : Application
         _tray?.Dispose();
         _overlay?.Dispose();
         _fps?.Dispose();
+        _gameMode?.Dispose();
         _booster?.Dispose();
         _hardware?.Dispose();
         ReleaseSingleInstance();

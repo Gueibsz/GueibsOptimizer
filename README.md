@@ -87,7 +87,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 | **Ferramentas** | Overlay de FPS e 1% low sem injeção, ping e teste de velocidade, polling rate do mouse (Raw Input), teste do monitor (UFO, ghosting), Hardware Monitor e Check-up (dual channel, XMP/EXPO, PCIe, driver de vídeo e driver de chipset AMD) |
 | **Intel, AMD e NVIDIA** | Reconhece processadores Intel (Core, Core Ultra) e AMD (Ryzen, Ryzen X3D, Ryzen AI, Ryzen Z de portáteis, Threadripper, Athlon), placas NVIDIA GeForce, AMD Radeon (RX, Vega, VII, Pro e integradas) e Intel Arc. Os sensores mostram a placa de vídeo dedicada mesmo com vídeo integrado, e o Check-up indica a página oficial de drivers de cada fabricante |
 | **Meu PC** | Processador, caches, placa-mãe, slots de memória, GPU e discos, com diagrama e exportação em .txt, .html e .json (sem números de série por padrão) |
-| **Meus Jogos** | Detecção de jogos da Steam, Epic e outros launchers, GPU de alto desempenho e prioridade por jogo e presets gráficos por nível do PC |
+| **Meus Jogos** | Detecção de jogos da Steam, Epic e outros launchers, GPU de alto desempenho e prioridade por jogo, presets gráficos por nível do PC e o Modo Jogo automático |
 | **Instalar Apps** | Catálogo de 264 programas com IDs do winget validados, instalação em fila, atualização em 1 clique e assistente para Windows recém-formatado |
 | **Perfis e Restauração** | Perfis `.gopro` validados por schema, histórico de ajustes, desfazer um, desfazer tudo e atalho para o Restaurar Sistema |
 | **Interface** | Português do Brasil, inglês e espanhol, temas escuro e claro e cor de destaque personalizável |
@@ -137,6 +137,7 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 | Repetição de teclado mais rápida | Atraso mínimo e repetição máxima | Baixo | Efeito após logoff |
 | Atalhos de acessibilidade | Desliga os atalhos de Teclas de Aderência, Filtro e Alternância | Baixo | Efeito após logoff |
 | Game Booster | Prioridade Alta para jogos da lista `games.json` (nunca Tempo Real) | Baixo | Restaura ao fechar o jogo |
+| Modo Jogo automático | Ao abrir um jogo: plano de energia de desempenho (não troca na bateria), fecha com educação os programas que você escolheu e, se pedido, libera RAM | Baixo | Ao fechar o jogo, volta o plano anterior e reabre os programas. Nunca encerra à força e nunca toca em Windows, segurança, anti-cheat ou lançadores |
 | Por jogo: GPU de alto desempenho e prioridade de CPU | `UserGpuPreferences` e `PerfOptions` (IFEO) | Baixo / Médio | Na tela Meus Jogos |
 | Desativar ou manter a hibernação | `powercfg /hibernate` | Médio / Baixo | Fora do Boost |
 
