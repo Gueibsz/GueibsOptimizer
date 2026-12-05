@@ -3,6 +3,7 @@ using Xunit;
 
 namespace GueibsOptimizer.Tests;
 
+[Collection("Localization")]
 public class Phase85Tests
 {
     [Fact]

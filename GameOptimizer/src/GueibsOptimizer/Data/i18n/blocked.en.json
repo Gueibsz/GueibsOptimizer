@@ -1,4 +1,9 @@
 {
   "O {0} não existe nesta instalação do Windows (algumas versões modificadas removem essa ferramenta).": "{0} does not exist in this Windows installation (some modified Windows versions remove this tool).",
-  "O Windows bloqueou a execução do {0} (acesso negado ao programa, mesmo como administrador). Algumas versões modificadas do Windows bloqueiam essa ferramenta; o app não contorna esse bloqueio.": "Windows blocked running {0} (access to the program denied, even as administrator). Some modified Windows versions block this tool; the app does not work around this block."
+  "O Windows bloqueou a execução do {0} (acesso negado ao programa, mesmo como administrador). Algumas versões modificadas do Windows bloqueiam essa ferramenta; o app não contorna esse bloqueio.": "Windows blocked running {0} (access to the program denied, even as administrator). Some modified Windows versions block this tool; the app does not work around this block.",
+  "Disco verificado pela verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação): nenhum problema encontrado.": "Disk checked by Windows' own scan (chkdsk.exe is blocked on this installation): no problems found.",
+  "Disco verificado pela verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação): problemas no sistema de arquivos foram corrigidos.": "Disk checked by Windows' own scan (chkdsk.exe is blocked on this installation): file system problems were fixed.",
+  "A verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação) achou problemas que precisam ser reparados na próxima inicialização.": "Windows' own scan (chkdsk.exe is blocked on this installation) found problems that need to be repaired at the next startup.",
+  "A verificação do disco pelo Windows não pôde ser feita, e o chkdsk.exe está bloqueado nesta instalação.": "The Windows disk scan could not run, and chkdsk.exe is blocked on this installation.",
+  "A verificação do disco pelo Windows não terminou ({0}).": "The Windows disk scan did not finish ({0})."
 }

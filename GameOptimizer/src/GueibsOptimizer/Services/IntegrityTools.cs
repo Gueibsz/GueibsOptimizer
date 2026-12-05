@@ -140,6 +140,45 @@ public static class IntegrityCommands
             hint.Length == 0 ? $"O DISM falhou (código 0x{unchecked((uint)code):X8})." : $"O DISM falhou (código 0x{unchecked((uint)code):X8}). {hint}", false, raw);
     }
 
+    /// <summary>"C:" ou "c" → 'C'; qualquer outra coisa → null (o script só recebe uma letra de A a Z).</summary>
+    public static char? DriveLetter(string drive)
+    {
+        var d = drive.Trim().TrimEnd('\\').TrimEnd(':');
+        return d.Length == 1 && char.IsAsciiLetter(d[0]) ? char.ToUpperInvariant(d[0]) : null;
+    }
+
+    /// <summary>Comando mostrado quando o chkdsk.exe é bloqueado (BUG-049).</summary>
+    public static string StorageScanDisplay(char letter) => $"Repair-Volume -DriveLetter {letter} -Scan";
+
+    public const string StorageStatusPrefix = "REPAIR-STATUS=";
+    public const string StorageErrorPrefix = "REPAIR-ERROR=";
+
+    /// <summary>Script da verificação online pela API de armazenamento do Windows (Storage, MSFT_Volume.Repair).</summary>
+    public static string StorageScanScript(char letter) =>
+        "$ErrorActionPreference = 'Stop'\n" +
+        $"try {{ $r = Repair-Volume -DriveLetter '{letter}' -Scan; Write-Output ('{StorageStatusPrefix}' + $r) }}\n" +
+        $"catch {{ Write-Output ('{StorageErrorPrefix}' + $_.Exception.Message); exit 1 }}";
+
+    /// <summary>Interpreta o RepairStatus do Repair-Volume -Scan no mesmo formato do CHKDSK (inclusive a oferta de reparo).</summary>
+    public static IntegrityResult InterpretStorageScan(int code, string raw)
+    {
+        var line = raw.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith(StorageStatusPrefix, StringComparison.Ordinal));
+        string status = line is null ? string.Empty : line[StorageStatusPrefix.Length..];
+        IntegrityResult R(IntegrityOutcome o, string summary) => new(IntegrityTool.ChkdskScan, o, code, summary, false, raw);
+        switch (status)
+        {
+            case "NoErrorsFound" or "ScanNoErrorsFound":
+                return R(IntegrityOutcome.Ok, "Disco verificado pela verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação): nenhum problema encontrado.");
+            case "ErrorsFixed" or "ScanErrorsFoundAndFixedOnline" or "MinorErrorsFixedOrCleanup" or "ScanFoundAndFixedLeaks":
+                return R(IntegrityOutcome.Repaired, "Disco verificado pela verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação): problemas no sistema de arquivos foram corrigidos.");
+            case "ScanErrorsFixedOnlineAlsoNeedSpotFix" or "ScanErrorsFoundNeedSpotFix" or "NeedOfflineScanAndFix" or "ScanFoundLeaks":
+                return R(IntegrityOutcome.ErrorsFound, "A verificação do próprio Windows (o chkdsk.exe está bloqueado nesta instalação) achou problemas que precisam ser reparados na próxima inicialização.");
+        }
+        return status.Length == 0
+            ? R(IntegrityOutcome.Failed, "A verificação do disco pelo Windows não pôde ser feita, e o chkdsk.exe está bloqueado nesta instalação.")
+            : R(IntegrityOutcome.Failed, $"A verificação do disco pelo Windows não terminou ({status}).");
+    }
+
     public static string OutcomeText(IntegrityOutcome o) => o switch
     {
         IntegrityOutcome.Ok => "OK",
@@ -189,9 +228,16 @@ public static class MaintenanceReport
     }
 }
 
+/// <summary>Inicia um programa, junta a saída em <paramref name="output"/> e devolve o código de saída. Lança Win32Exception
+/// quando o Windows não deixa iniciar e OperationCanceledException quando cancelado (já encerrado).</summary>
+public delegate Task<int> ToolLauncher(string fileName, IReadOnlyList<string> arguments, Encoding encoding,
+    StringBuilder output, IProgress<string>? lines, CancellationToken ct);
+
 /// <summary>Executa uma ferramenta capturando a saída linha a linha, com cancelamento. Em --dry-run nada é executado.</summary>
-public sealed class IntegrityToolRunner(Logger logger, bool dryRun)
+public sealed class IntegrityToolRunner(Logger logger, bool dryRun, ToolLauncher? launcher = null)
 {
+    private readonly ToolLauncher _launch = launcher ?? LaunchAsync;
+
     public bool DryRun => dryRun;
 
     public async Task<IntegrityResult> RunAsync(IntegrityCommand command, IProgress<string>? lines, CancellationToken ct)
@@ -204,55 +250,26 @@ public sealed class IntegrityToolRunner(Logger logger, bool dryRun)
         }
 
         var output = new StringBuilder();
-        var psi = new ProcessStartInfo(command.FileName)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = command.UnicodeOutput ? Encoding.Unicode : Oem(),
-            StandardErrorEncoding = command.UnicodeOutput ? Encoding.Unicode : Oem()
-        };
-        foreach (var a in command.Arguments) psi.ArgumentList.Add(a);
-
+        var encoding = command.UnicodeOutput ? Encoding.Unicode : Oem();
         logger.Info($"Executando: {command.Display}");
         try
         {
-            using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-            void OnData(object? _, DataReceivedEventArgs e)
-            {
-                if (e.Data is null) return;
-                var line = e.Data.Replace("\0", string.Empty).TrimEnd();
-                // O SFC/DISM reescrevem a linha de progresso com "\r"; mostra só o último trecho.
-                int cr = line.LastIndexOf('\r');
-                if (cr >= 0) line = line[(cr + 1)..];
-                lock (output) output.AppendLine(line);
-                if (line.Length > 0) lines?.Report(line);
-            }
-            process.OutputDataReceived += OnData;
-            process.ErrorDataReceived += OnData;
-            process.Start();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-            try
-            {
-                await process.WaitForExitAsync(ct).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                try { process.Kill(entireProcessTree: true); } catch { }
-                logger.Warn($"Cancelado pelo usuário: {command.Display}");
-                return new IntegrityResult(command.Tool, IntegrityOutcome.Cancelled, -1, "Cancelado pelo usuário.", false, output.ToString());
-            }
-            process.WaitForExit(); // garante que os últimos eventos de saída chegaram
-            var result = IntegrityCommands.Interpret(command.Tool, process.ExitCode, output.ToString());
-            logger.Info($"{command.Display}: código {process.ExitCode} — {result.Summary}");
+            int code = await _launch(command.FileName, command.Arguments, encoding, output, lines, ct).ConfigureAwait(false);
+            var result = IntegrityCommands.Interpret(command.Tool, code, output.ToString());
+            logger.Info($"{command.Display}: código {code} — {result.Summary}");
             return result;
+        }
+        catch (OperationCanceledException)
+        {
+            logger.Warn($"Cancelado pelo usuário: {command.Display}");
+            return new IntegrityResult(command.Tool, IntegrityOutcome.Cancelled, -1, "Cancelado pelo usuário.", false, output.ToString());
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode is 2 or 5)
         {
             // 5 = acesso negado ao próprio programa; 2 = programa ausente. Comum em versões modificadas do Windows.
             logger.Warn($"{command.Display}: o Windows não permitiu iniciar {command.FileName} (código {ex.NativeErrorCode}).");
+            if (command.Tool == IntegrityTool.ChkdskScan)
+                return await ScanWithStorageApiAsync(command, ex.NativeErrorCode, lines, ct).ConfigureAwait(false);
             return new IntegrityResult(command.Tool, IntegrityOutcome.Failed, -1, BlockedMessage(command, ex.NativeErrorCode), false, output.ToString());
         }
         catch (Exception ex)
@@ -260,6 +277,85 @@ public sealed class IntegrityToolRunner(Logger logger, bool dryRun)
             logger.Error($"Falha ao executar {command.Display}", ex);
             return new IntegrityResult(command.Tool, IntegrityOutcome.Failed, -1, $"Não foi possível executar: {ex.Message}", false, output.ToString());
         }
+    }
+
+    /// <summary>
+    /// BUG-049: algumas versões modificadas do Windows recusam iniciar qualquer programa chamado chkdsk.exe. A mesma
+    /// verificação online existe na API de armazenamento do Windows (Repair-Volume -Scan), que não usa o chkdsk.exe.
+    /// Não é um contorno de bloqueio: é a ferramenta oficial do Windows para a mesma verificação.
+    /// </summary>
+    private async Task<IntegrityResult> ScanWithStorageApiAsync(IntegrityCommand command, int nativeError, IProgress<string>? lines, CancellationToken ct)
+    {
+        string drive = command.Arguments.Count > 0 ? command.Arguments[0] : IntegrityCommands.SystemDrive;
+        if (IntegrityCommands.DriveLetter(drive) is not { } letter)
+            return new IntegrityResult(command.Tool, IntegrityOutcome.Failed, -1, BlockedMessage(command, nativeError), false, string.Empty);
+
+        string display = IntegrityCommands.StorageScanDisplay(letter);
+        lines?.Report($"> {display}");
+        logger.Info($"Executando (no lugar do {command.FileName}): {display}");
+        var output = new StringBuilder();
+        try
+        {
+            int code = await _launch("powershell.exe", Shell.PowerShellArguments(IntegrityCommands.StorageScanScript(letter)),
+                new UTF8Encoding(false), output, lines, ct).ConfigureAwait(false);
+            var result = IntegrityCommands.InterpretStorageScan(code, output.ToString());
+            logger.Info($"{display}: código {code} — {result.Summary}");
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            logger.Warn($"Cancelado pelo usuário: {display}");
+            return new IntegrityResult(command.Tool, IntegrityOutcome.Cancelled, -1, "Cancelado pelo usuário.", false, output.ToString());
+        }
+        catch (Exception ex)
+        {
+            logger.Error($"Falha ao executar {display}", ex);
+            return new IntegrityResult(command.Tool, IntegrityOutcome.Failed, -1, BlockedMessage(command, nativeError), false, output.ToString());
+        }
+    }
+
+    /// <summary>Inicia o processo de verdade (sem shell, argumentos pela ArgumentList).</summary>
+    public static async Task<int> LaunchAsync(string fileName, IReadOnlyList<string> arguments, Encoding encoding,
+        StringBuilder output, IProgress<string>? lines, CancellationToken ct)
+    {
+        var psi = new ProcessStartInfo(fileName)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = encoding,
+            StandardErrorEncoding = encoding
+        };
+        foreach (var a in arguments) psi.ArgumentList.Add(a);
+
+        using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        void OnData(object? _, DataReceivedEventArgs e)
+        {
+            if (e.Data is null) return;
+            var line = e.Data.Replace("\0", string.Empty).TrimEnd();
+            // O SFC/DISM reescrevem a linha de progresso com "\r"; mostra só o último trecho.
+            int cr = line.LastIndexOf('\r');
+            if (cr >= 0) line = line[(cr + 1)..];
+            lock (output) output.AppendLine(line);
+            if (line.Length > 0) lines?.Report(line);
+        }
+        process.OutputDataReceived += OnData;
+        process.ErrorDataReceived += OnData;
+        process.Start();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        try
+        {
+            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try { process.Kill(entireProcessTree: true); } catch { }
+            throw;
+        }
+        process.WaitForExit(); // garante que os últimos eventos de saída chegaram
+        return process.ExitCode;
     }
 
     /// <summary>Mensagem clara quando o Windows bloqueia ou não tem a ferramenta (o app não contorna isso).</summary>
