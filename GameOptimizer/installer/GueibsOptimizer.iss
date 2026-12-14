@@ -4,7 +4,7 @@
 ; Saída: dist\GueibsOptimizer-Setup-<versão>.exe
 
 #ifndef AppVersion
-  #define AppVersion "2.9"
+  #define AppVersion "3.0"
 #endif
 #ifndef SourceExe
   #define SourceExe "..\dist\GueibsOptimizer.exe"
