@@ -142,9 +142,21 @@ public sealed class GameProfileService(TweakContext ctx, GameBoosterService boos
     {
         var parts = id.Split(':');
         if (parts.Length == 3 && Enum.TryParse<GameOption>(parts[2], out var option))
-            return $"{Info(option).Name} ({parts[1]})";
+            return string.Format(UndoNameTemplate(option), parts[1]);
         return id;
     }
+
+    /// <summary>
+    /// Modelo do nome na aba Restauração, com o .exe do jogo no {0}. Literal para o Tr achar a tradução em en/es (BUG-051).
+    /// </summary>
+    public static string UndoNameTemplate(GameOption option) => option switch
+    {
+        GameOption.HighPerformanceGpu => "Placa de vídeo de alto desempenho ({0})",
+        GameOption.CpuPriority => "Prioridade de CPU Alta ({0})",
+        GameOption.GameBooster => "Incluir no Game Booster ({0})",
+        GameOption.DisableFullscreenOptimizations => "Desativar otimizações de tela cheia ({0})",
+        _ => Info(option).Name + " ({0})"
+    };
 
     public Task UndoAsync(string id)
     {

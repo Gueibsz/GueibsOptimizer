@@ -155,6 +155,8 @@ public static class IntegrityCommands
 
     /// <summary>Script da verificação online pela API de armazenamento do Windows (Storage, MSFT_Volume.Repair).</summary>
     public static string StorageScanScript(char letter) =>
+        // BUG-050: sem isso, o PowerShell manda as barras de progresso como XML (#< CLIXML) para a saída de erro, e a tela mostrava o XML.
+        "$ProgressPreference = 'SilentlyContinue'\n" +
         "$ErrorActionPreference = 'Stop'\n" +
         $"try {{ $r = Repair-Volume -DriveLetter '{letter}' -Scan; Write-Output ('{StorageStatusPrefix}' + $r) }}\n" +
         $"catch {{ Write-Output ('{StorageErrorPrefix}' + $_.Exception.Message); exit 1 }}";
