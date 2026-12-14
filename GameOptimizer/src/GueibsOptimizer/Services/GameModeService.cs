@@ -24,10 +24,19 @@ public interface IGameModeSystem
     Task<bool> SetActivePlanAsync(string guid);
     bool OnBattery { get; }
     Task FreeRamAsync();
+
+    /// <summary>3.0: CPU acumulada e prioridade dos processos da sessão da pessoa que dá para ler.</summary>
+    IReadOnlyList<ProcessCpuSample> SampleCpu() => [];
+
+    int ProcessorCount => Environment.ProcessorCount;
+
+    /// <summary>Troca a prioridade só se o processo ainda é o mesmo (mesmo PID e mesma hora de início).</summary>
+    bool TrySetPriority(int pid, DateTime startTimeUtc, ProcessPriorityClass priority) => false;
 }
 
 /// <summary>Opções do Modo Jogo (salvas em settings.json).</summary>
-public sealed record GameModeOptions(bool SwitchPowerPlan, IReadOnlyList<string> CloseApps, bool ReopenApps, bool FreeRam);
+public sealed record GameModeOptions(bool SwitchPowerPlan, IReadOnlyList<string> CloseApps, bool ReopenApps, bool FreeRam,
+    bool LowerBackground = false, IReadOnlyList<string>? NeverLower = null);
 
 /// <summary>O que foi feito ao abrir o jogo, para desfazer ao fechar (também gravado em disco, caso o app caia no meio).</summary>
 public sealed class GameModeSession
@@ -40,6 +49,11 @@ public sealed class GameModeSession
     public int ClosedCount { get; set; }
     public int ReopenedCount { get; set; }
     public bool Simulated { get; set; }
+
+    /// <summary>3.0: processos com a prioridade abaixada agora (para devolver se o app cair no meio).</summary>
+    public List<LoweredProcess> LoweredProcesses { get; set; } = [];
+    public int LoweredCount { get; set; }
+    public int PriorityRestoredCount { get; set; }
 }
 
 public enum GameModeState
@@ -78,11 +92,14 @@ public sealed class GameModeService : IDisposable
     private readonly string _sessionFile;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Timer? _timer;
+    private BackgroundBalancer? _balancer;
+    private readonly Func<DateTime> _utcNow;
     private HashSet<string> _libraryGames = new(StringComparer.OrdinalIgnoreCase);
 
     public GameModeService(IGameModeSystem sys, Func<IReadOnlySet<string>> games, Func<GameModeOptions> options,
-        Logger logger, bool dryRun, string? sessionFile = null)
+        Logger logger, bool dryRun, string? sessionFile = null, Func<DateTime>? utcNow = null)
     {
+        _utcNow = utcNow ?? (() => DateTime.UtcNow);
         _sys = sys;
         _games = games;
         _options = options;
@@ -167,6 +184,7 @@ public sealed class GameModeService : IDisposable
             var game = running.FirstOrDefault(p => games.Contains(Normalize(p.ExeName)));
             if (Session is null && game is not null) await StartSessionAsync(Normalize(game.ExeName), running, games).ConfigureAwait(false);
             else if (Session is not null && game is null) await EndSessionAsync().ConfigureAwait(false);
+            else if (Session is not null) BalanceTick(games);
         }
         finally { _gate.Release(); }
     }
@@ -233,15 +251,40 @@ public sealed class GameModeService : IDisposable
             else await _sys.FreeRamAsync().ConfigureAwait(false);
         }
 
+        if (opt.LowerBackground) _balancer = new BackgroundBalancer(_sys, _logger, _dryRun);
+
         Session = s;
         Persist(s);
         Changed?.Invoke();
+        BalanceTick(games); // primeira leitura de CPU (base)
+    }
+
+    /// <summary>3.0: abaixa ou devolve a prioridade dos programas em segundo plano (só se a opção estava ligada quando o jogo abriu).</summary>
+    private void BalanceTick(IReadOnlySet<string> games)
+    {
+        if (_balancer is null || Session is not { } s) return;
+        var never = (_options().NeverLower ?? []).Select(Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (_balancer.Tick(_utcNow(), games, never))
+        {
+            s.LoweredProcesses = _balancer.Lowered.ToList();
+            s.LoweredCount = _balancer.LoweredCount;
+            Persist(s);
+            Changed?.Invoke();
+        }
     }
 
     private async Task EndSessionAsync()
     {
         var s = Session!;
         _logger.Info($"Modo Jogo: {s.Game} fechou; desfazendo.");
+        if (_balancer is { } b)
+        {
+            b.RestoreAll();
+            s.LoweredCount = b.LoweredCount;
+            s.PriorityRestoredCount = b.RestoredCount;
+            s.LoweredProcesses = [];
+            _balancer = null;
+        }
         await RestorePlanAsync(s).ConfigureAwait(false);
 
         var running = _sys.ListProcesses().Select(p => p.Path).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -301,6 +344,7 @@ public sealed class GameModeService : IDisposable
             {
                 _logger.Warn($"Modo Jogo: a sessão de {s.Game} não terminou (o app fechou no meio). Voltando o plano de energia.");
                 await RestorePlanAsync(s).ConfigureAwait(false);
+                if (s.LoweredProcesses.Count > 0) BackgroundBalancer.Recover(_sys, s.LoweredProcesses, _logger);
                 if (s.ClosedApps.Count > 0)
                     _logger.Info($"Modo Jogo: apps fechados naquela sessão (não reabertos agora): {string.Join(", ", s.ClosedApps.Select(System.IO.Path.GetFileName))}.");
             }
@@ -401,4 +445,39 @@ public sealed class RealGameModeSystem(Shell shell, MemoryCleanerService memory,
     public bool OnBattery => System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline;
 
     public Task FreeRamAsync() => memory.CleanAsync();
+
+    public IReadOnlyList<ProcessCpuSample> SampleCpu()
+    {
+        var list = new List<ProcessCpuSample>();
+        int session = Process.GetCurrentProcess().SessionId;
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.SessionId != session) continue; // serviços (sessão 0) nunca entram
+                    list.Add(new ProcessCpuSample(p.Id, p.ProcessName + ".exe", p.StartTime.ToUniversalTime(), p.TotalProcessorTime, p.PriorityClass));
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+            }
+        }
+        return list;
+    }
+
+    public bool TrySetPriority(int pid, DateTime startTimeUtc, ProcessPriorityClass priority)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            if (p.StartTime.ToUniversalTime() != startTimeUtc) return false; // o PID foi reaproveitado por outro processo
+            p.PriorityClass = priority;
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            logger.Warn($"Prioridade: o Windows não deixou trocar a prioridade do processo {pid} ({ex.Message}).");
+            return false;
+        }
+    }
 }

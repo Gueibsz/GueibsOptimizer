@@ -127,6 +127,13 @@
                         <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Reabrir os programas ao fechar o jogo'}" IsChecked="{Binding ReopenApps}" Margin="0,0,18,6" />
                         <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Liberar RAM ao abrir o jogo'}" IsChecked="{Binding FreeRam}" Margin="0,0,18,6" />
                     </WrapPanel>
+                    <!-- 3.0: prioridade do segundo plano -->
+                    <WrapPanel>
+                        <CheckBox Foreground="{DynamicResource TextBrush}" Content="{l:T 'Abaixar a prioridade de programas pesados em segundo plano'}"
+                                  IsChecked="{Binding LowerBackground}" Margin="0,0,4,6" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'Prioridade do segundo plano'}" Margin="0,0,0,6" VerticalAlignment="Center"
+                                      Text="{l:T 'Durante o jogo, um programa em segundo plano que use 10% ou mais de todo o processador em duas verificações seguidas (cerca de 10 segundos) passa para a prioridade Abaixo do normal. Ele continua funcionando; só cede a vez quando disputa o processador com o jogo. Quando fica calmo (menos de 3% por cerca de 15 segundos) ou quando o jogo fecha, volta para Normal. Só mexe em programas com prioridade Normal da sua sessão; nunca no jogo, no Windows, em serviços, em segurança, anti-cheat, lançadores ou nos programas da lista Nunca abaixar (ponha ali chat de voz e programas de transmissão). Se outro programa trocar a prioridade no meio do jogo, ela fica como ele deixou. Se o app fechar no meio do jogo, a prioridade é devolvida na próxima vez que ele abrir. O ganho aparece quando algo pesado roda junto com o jogo (compilação, compactação, atualização, render) em processadores com poucos núcleos; com o PC livre, nada muda.'}" />
+                    </WrapPanel>
 
                     <TextBlock FontWeight="SemiBold" Margin="0,8,0,4" Text="{l:T 'Programas para fechar durante o jogo'}" />
                     <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Nenhum programa na lista.'}"
@@ -147,11 +154,31 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock FontWeight="SemiBold" Margin="0,8,0,4" Text="{l:T 'Nunca abaixar a prioridade'}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Nenhum programa na lista.'}"
+                               Visibility="{Binding HasNoNeverLower, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding NeverLower}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Badge}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Margin="0,0,6,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+                                        <Button Content="✕" Padding="6,0" Margin="6,0,0,0" FontSize="11" ToolTip="{l:T 'Tirar da lista'}"
+                                                AutomationProperties.Name="{l:T 'Tirar da lista'}"
+                                                Command="{Binding DataContext.RemoveNeverLowerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <WrapPanel Margin="0,4,0,0">
                         <Button Content="{l:T 'Ver programas abertos'}" Command="{Binding RefreshChoicesCommand}" Margin="0,0,8,6" />
                         <ComboBox ItemsSource="{Binding RunningChoices}" SelectedItem="{Binding SelectedChoice}" MinWidth="220" Margin="0,0,8,6"
                                   AutomationProperties.Name="Programa aberto" />
                         <Button Content="{l:T 'Adicionar à lista'}" Command="{Binding AddAppCommand}" Margin="0,0,8,6" />
+                        <Button Content="{l:T 'Nunca abaixar a prioridade'}" Command="{Binding AddNeverLowerCommand}" Margin="0,0,8,6" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

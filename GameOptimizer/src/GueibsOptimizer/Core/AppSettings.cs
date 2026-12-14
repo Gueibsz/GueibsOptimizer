@@ -14,6 +14,9 @@ public sealed class AppSettings
     public List<string> GameModeCloseApps { get; set; } = [];
     public bool GameModeReopenApps { get; set; } = true;
     public bool GameModeFreeRam { get; set; }
+    /// <summary>3.0: abaixar a prioridade de programas pesados em segundo plano durante o jogo.</summary>
+    public bool GameModeLowerBackground { get; set; }
+    public List<string> GameModeNeverLower { get; set; } = [];
 
     /// <summary>Nome da saudação do Painel ("Olá, {nome}!"). Vazio = nome do usuário do Windows.</summary>
     public string? DisplayName { get; set; }

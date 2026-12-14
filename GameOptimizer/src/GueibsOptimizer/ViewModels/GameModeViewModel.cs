@@ -31,9 +31,12 @@ public sealed partial class GameModeViewModel : ObservableObject
         SwitchPowerPlan = settings.GameModeSwitchPowerPlan;
         ReopenApps = settings.GameModeReopenApps;
         FreeRam = settings.GameModeFreeRam;
+        LowerBackground = settings.GameModeLowerBackground;
         foreach (var a in settings.GameModeCloseApps.Select(GameModeService.Normalize).Distinct().Order()) CloseApps.Add(a);
+        foreach (var a in settings.GameModeNeverLower.Select(GameModeService.Normalize).Distinct().Order()) NeverLower.Add(a);
         _loading = false;
         CloseApps.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoApps));
+        NeverLower.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoNeverLower));
         service.Changed += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(UpdateStatus);
         UpdateStatus();
     }
@@ -43,16 +46,20 @@ public sealed partial class GameModeViewModel : ObservableObject
 
     /// <summary>Opções atuais (lidas pelo serviço a cada jogo que abre).</summary>
     public static GameModeOptions OptionsFrom(AppSettings s) =>
-        new(s.GameModeSwitchPowerPlan, s.GameModeCloseApps, s.GameModeReopenApps, s.GameModeFreeRam);
+        new(s.GameModeSwitchPowerPlan, s.GameModeCloseApps, s.GameModeReopenApps, s.GameModeFreeRam,
+            s.GameModeLowerBackground, s.GameModeNeverLower);
 
     public ObservableCollection<string> CloseApps { get; } = [];
     public bool HasNoApps => CloseApps.Count == 0;
+    public ObservableCollection<string> NeverLower { get; } = [];
+    public bool HasNoNeverLower => NeverLower.Count == 0;
     public ObservableCollection<string> RunningChoices { get; } = [];
 
     [ObservableProperty] private bool _isEnabled;
     [ObservableProperty] private bool _switchPowerPlan;
     [ObservableProperty] private bool _reopenApps;
     [ObservableProperty] private bool _freeRam;
+    [ObservableProperty] private bool _lowerBackground;
     [ObservableProperty] private string? _selectedChoice;
     [ObservableProperty] private string _statusText = string.Empty;
     [ObservableProperty] private string _lastSessionText = string.Empty;
@@ -71,6 +78,7 @@ public sealed partial class GameModeViewModel : ObservableObject
     partial void OnSwitchPowerPlanChanged(bool value) => Save(() => _settings.GameModeSwitchPowerPlan = value);
     partial void OnReopenAppsChanged(bool value) => Save(() => _settings.GameModeReopenApps = value);
     partial void OnFreeRamChanged(bool value) => Save(() => _settings.GameModeFreeRam = value);
+    partial void OnLowerBackgroundChanged(bool value) => Save(() => _settings.GameModeLowerBackground = value);
 
     private void Save(Action change)
     {
@@ -116,9 +124,27 @@ public sealed partial class GameModeViewModel : ObservableObject
         if (CloseApps.Remove(name)) SaveList();
     }
 
+    /// <summary>3.0: o programa escolhido nunca tem a prioridade abaixada (ex.: chat de voz, transmissão).</summary>
+    [RelayCommand]
+    private void AddNeverLower()
+    {
+        if (SelectedChoice is not { } name) return;
+        var n = GameModeService.Normalize(name);
+        if (n == ".exe" || NeverLower.Contains(n)) return;
+        NeverLower.Add(n);
+        SaveList();
+    }
+
+    [RelayCommand]
+    private void RemoveNeverLower(string name)
+    {
+        if (NeverLower.Remove(name)) SaveList();
+    }
+
     private void SaveList()
     {
         _settings.GameModeCloseApps = CloseApps.ToList();
+        _settings.GameModeNeverLower = NeverLower.ToList();
         _settings.Save();
     }
 
@@ -131,11 +157,23 @@ public sealed partial class GameModeViewModel : ObservableObject
             GameModeState.Waiting => _dryRun ? "Simulação: aguardando um jogo da lista (nada será alterado)." : "Aguardando um jogo da lista.",
             _ => _dryRun ? $"Simulação: {_service.Session!.Game} aberto; nada foi alterado, veja o log." : $"Ativo: {_service.Session!.Game}"
         };
+        if (_service.Session is { LoweredProcesses.Count: > 0 } active)
+            StatusText += "\n" + (_dryRun
+                ? $"Simulação: {active.LoweredProcesses.Count} programa(s) em segundo plano teria(m) a prioridade abaixada agora."
+                : $"Prioridade abaixada agora em {active.LoweredProcesses.Count} programa(s) em segundo plano.");
         if (_service.LastSession is { } last)
-            LastSessionText = last.Simulated
+            LastSessionText = LastSessionSummary(last);
+    }
+
+    /// <summary>Resumo da última sessão (uma linha por assunto; o Tr traduz linha a linha).</summary>
+    public static string LastSessionSummary(GameModeSession last)
+    {
+        string main = last.Simulated
                 ? $"Última sessão (simulação): {last.Game}. Nada foi alterado."
                 : last.AppliedPlan is null
                     ? $"Última sessão: {last.Game}. Plano de energia não trocado; {last.ClosedCount} app(s) fechado(s), {last.ReopenedCount} reaberto(s)."
                     : $"Última sessão: {last.Game}. Plano de energia trocado e devolvido; {last.ClosedCount} app(s) fechado(s), {last.ReopenedCount} reaberto(s).";
+        if (last.Simulated || last.LoweredCount == 0) return main;
+        return main + "\n" + $"Prioridade abaixada em {last.LoweredCount} programa(s) em segundo plano; {last.PriorityRestoredCount} devolvida(s) pelo app (os outros fecharam ou foram trocados por outro programa).";
     }
 }
