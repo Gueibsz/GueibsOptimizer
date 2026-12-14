@@ -342,7 +342,13 @@ public sealed class GameModeService : IDisposable
             var s = JsonSerializer.Deserialize<GameModeSession>(File.ReadAllText(_sessionFile));
             if (s is not null && !s.Simulated && !_dryRun)
             {
-                _logger.Warn($"Modo Jogo: a sessão de {s.Game} não terminou (o app fechou no meio). Voltando o plano de energia.");
+                // BUG-052: diz só o que de fato vai ser desfeito.
+                var undo = new List<string>();
+                if (s.AppliedPlan is not null && s.PreviousPlan is not null) undo.Add("o plano de energia");
+                if (s.LoweredProcesses.Count > 0) undo.Add("a prioridade dos programas abaixados");
+                _logger.Warn(undo.Count == 0
+                    ? $"Modo Jogo: a sessão de {s.Game} não terminou (o app fechou no meio); não havia nada para desfazer."
+                    : $"Modo Jogo: a sessão de {s.Game} não terminou (o app fechou no meio). Voltando {string.Join(" e ", undo)}.");
                 await RestorePlanAsync(s).ConfigureAwait(false);
                 if (s.LoweredProcesses.Count > 0) BackgroundBalancer.Recover(_sys, s.LoweredProcesses, _logger);
                 if (s.ClosedApps.Count > 0)

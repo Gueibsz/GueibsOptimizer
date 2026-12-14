@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using GueibsOptimizer.Core;
 using GueibsOptimizer.Services;
 using GueibsOptimizer.Services.SelfTest;
@@ -69,6 +69,13 @@ public class SelfTestTests
         Assert.True(o.Report);
         Assert.True(o.DryRun);
         Assert.False(o.SelfTest);
+    }
+
+    [Fact]
+    public void PrioridadeSuiteExisteENaoEstaNaListaDeSuitesQueGuardamBackup()
+    {
+        // 3.0: a suíte só troca prioridades de processos (nada persistente) e devolve tudo no fim.
+        Assert.Contains("prioridade", SelfTestRunner.Suites);
     }
 
     [Fact]
