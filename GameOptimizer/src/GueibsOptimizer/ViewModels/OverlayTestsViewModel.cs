@@ -43,6 +43,10 @@ public sealed partial class OverlayTestsViewModel : ObservableObject
     public FpsCompareViewModel? Compare { get; init; }
     public bool HasCompare => Compare is not null;
 
+    /// <summary>3.2: medidor de DPC/ISR.</summary>
+    public DpcLatencyViewModel? Dpc { get; init; }
+    public bool HasDpc => Dpc is not null;
+
     /// <summary>Definido pelo App depois que a janela principal existe (o atalho global precisa de um HWND).</summary>
     public IOverlayController? Overlay { get; set; }
 

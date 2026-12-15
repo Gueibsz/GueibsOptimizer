@@ -175,7 +175,8 @@ public partial class App : Application
             // 3.1: nas capturas de tela, uma lista vazia de medições (nada do PC entra nas imagens nem no teste).
             Compare = new FpsCompareViewModel(_fps, new FpsMeasurementStore(options.ScreenshotsDir is null
                 ? FpsMeasurementStore.DefaultPath
-                : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gueibs-fps-{Guid.NewGuid():N}.json")), logger)
+                : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gueibs-fps-{Guid.NewGuid():N}.json")), logger),
+            Dpc = new DpcLatencyViewModel(new DpcIsrMonitor(logger), logger)
         };
         var profileService = new ProfileService(registry, logger);
         var profiles = new ProfilesViewModel(profileService, registry, score, restorePoints, dialogs, logger);
