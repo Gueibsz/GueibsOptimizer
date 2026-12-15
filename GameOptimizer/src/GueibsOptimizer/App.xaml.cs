@@ -170,7 +170,13 @@ public partial class App : Application
         var overlayTests = new OverlayTestsViewModel(_fps, new PresentMonDownloader(logger, settings, options.DryRun),
             new NetworkTestService(), settings, dialogs, logger,
             () => new PollingTestWindow { Owner = MainWindow }.Show(),
-            () => new MonitorTestWindow { Owner = MainWindow }.Show());
+            () => new MonitorTestWindow { Owner = MainWindow }.Show())
+        {
+            // 3.1: nas capturas de tela, uma lista vazia de medições (nada do PC entra nas imagens nem no teste).
+            Compare = new FpsCompareViewModel(_fps, new FpsMeasurementStore(options.ScreenshotsDir is null
+                ? FpsMeasurementStore.DefaultPath
+                : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gueibs-fps-{Guid.NewGuid():N}.json")), logger)
+        };
         var profileService = new ProfileService(registry, logger);
         var profiles = new ProfilesViewModel(profileService, registry, score, restorePoints, dialogs, logger);
         var wizard = new WizardViewModel(profileService, registry, score, restorePoints, ctx.Shell, dialogs, logger) { Debloat = new DebloatService(ctx) };

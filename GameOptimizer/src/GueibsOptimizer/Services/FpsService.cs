@@ -10,7 +10,7 @@ namespace GueibsOptimizer.Services;
 /// FPS via PresentMon (eventos ETW). Nada é injetado no jogo: o PresentMon só lê eventos do sistema.
 /// Captura o processo em primeiro plano e reinicia a captura quando ele muda.
 /// </summary>
-public sealed class FpsService : IDisposable
+public sealed class FpsService : IDisposable, ViewModels.IFrameSource
 {
     public const string DownloadPage = "https://github.com/GameTechDev/PresentMon/releases";
 
@@ -35,6 +35,9 @@ public sealed class FpsService : IDisposable
     public string? TargetName { get; private set; }
 
     public FpsSnapshot Snapshot() => _stats.Snapshot();
+
+    /// <summary>Cada tempo de quadro capturado do jogo em primeiro plano (fora da thread da interface). Usado para gravar medições.</summary>
+    public event Action<double>? FrameCaptured;
 
     /// <summary>Caminho configurado pelo usuário ou instalações conhecidas do PresentMon.</summary>
     public string? Locate()
@@ -153,7 +156,11 @@ public sealed class FpsService : IDisposable
                 if (e.Data is null) return;
                 bool hadHeader = csv.HasHeader;
                 // Sem filtro de PID: todos os processos com esse nome entram, e o parser segue a swapchain principal.
-                if (csv.ParseLine(e.Data) is { } ms) _stats.Add(ms);
+                if (csv.ParseLine(e.Data) is { } ms)
+                {
+                    _stats.Add(ms);
+                    FrameCaptured?.Invoke(ms);
+                }
                 if (!hadHeader && csv.HasHeader)
                     Status = csv.FrameColumn is { } col
                         ? $"Capturando {TargetName} (coluna {col})."

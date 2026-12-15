@@ -80,6 +80,68 @@
                 </Border>
             </Grid>
 
+            <!-- 3.1: Comparar FPS antes e depois -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0"
+                    Visibility="{Binding HasCompare, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel DataContext="{Binding Compare}">
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Comparar FPS antes e depois'}" />
+                        <c:InfoButton Title="{l:T 'Comparar FPS antes e depois'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'Grave uma medição do jogo antes de aplicar os ajustes e outra depois, e compare as duas. Para a comparação ser justa: mesmo lugar do jogo, mesmas configurações gráficas, mesma duração e o PC nas mesmas condições (sem downloads nem programas pesados abertos). Grave cada uma pelo menos duas vezes. O app divide cada medição em 6 partes iguais para estimar quanto o FPS varia sozinho e só diz que melhorou ou piorou quando a diferença do FPS médio passa dessa variação (duas vezes o erro padrão das partes das duas medições, e nunca menos de 1 FPS); senão, diz que não dá para afirmar. Os lows (1% e 0.1%) variam mais que a média: use-os só com várias medições. Com V-Sync ou limitador de quadros, o FPS médio fica preso no limite e quase nunca muda. Só o resumo de cada medição é guardado, em fps-measurements.json (as 50 mais recentes).'}" />
+                    </WrapPanel>
+                    <TextBlock Margin="0,4,0,0" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="RecordStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <WrapPanel Margin="0,10,0,0">
+                        <TextBlock Text="{l:T 'Duração (s)'}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding Duration}" MinWidth="70" Margin="0,0,12,6"
+                                  AutomationProperties.Name="Duração" IsEnabled="{Binding IsRecording, Converter={StaticResource InverseBool}}" />
+                        <TextBlock Text="{l:T 'Nome da medição'}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MinWidth="160" MaxLength="40" Margin="0,0,12,6"
+                                 AutomationProperties.Name="Nome da medição" IsEnabled="{Binding IsRecording, Converter={StaticResource InverseBool}}" />
+                        <Button Content="{l:T 'Gravar medição'}" Style="{StaticResource PrimaryButton}" Command="{Binding RecordCommand}" Margin="0,0,8,6"
+                                IsEnabled="{Binding IsRecording, Converter={StaticResource InverseBool}}" />
+                        <Button Content="{l:T 'Cancelar'}" Command="{Binding CancelRecordingCommand}" Margin="0,0,8,6"
+                                Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibility}}" />
+                    </WrapPanel>
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,8,0,4" Text="{l:T 'Medições salvas'}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" FontSize="12" Text="{l:T 'Nenhuma medição salva.'}"
+                               Visibility="{Binding HasNoMeasurements, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding Measurements}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Content="✕" Padding="6,0" FontSize="11" ToolTip="{l:T 'Apagar medição'}"
+                                            AutomationProperties.Name="{l:T 'Apagar medição'}" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap" />
+                                        <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Values" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock FontWeight="SemiBold" Margin="0,10,0,4" Text="{l:T 'Comparar'}" />
+                    <WrapPanel>
+                        <TextBlock Text="{l:T 'Antes'}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <ComboBox ItemsSource="{Binding Measurements}" SelectedItem="{Binding Before}" DisplayMemberPath="Title" MinWidth="260" Margin="0,0,12,6"
+                                  AutomationProperties.Name="Antes" />
+                        <TextBlock Text="{l:T 'Depois'}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                        <ComboBox ItemsSource="{Binding Measurements}" SelectedItem="{Binding After}" DisplayMemberPath="Title" MinWidth="260" Margin="0,0,12,6"
+                                  AutomationProperties.Name="Depois" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding ComparisonLines}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,3" FontSize="12.5"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding  Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

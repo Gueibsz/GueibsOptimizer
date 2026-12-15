@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -38,6 +38,10 @@ public sealed partial class OverlayTestsViewModel : ObservableObject
         _pingTargets = settings.PingTargets;
         _fpsTimer.Tick += (_, _) => UpdateFps();
     }
+
+    /// <summary>3.1: gravar medições e comparar FPS antes e depois.</summary>
+    public FpsCompareViewModel? Compare { get; init; }
+    public bool HasCompare => Compare is not null;
 
     /// <summary>Definido pelo App depois que a janela principal existe (o atalho global precisa de um HWND).</summary>
     public IOverlayController? Overlay { get; set; }
