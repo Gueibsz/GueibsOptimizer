@@ -87,7 +87,8 @@ public class ExtremoLevelTests
     public static readonly string[] ExpectedIds =
     [
         "extreme.search-indexing-off", "extreme.sysmain-off", "extreme.delivery-optimization-p2p-off",
-        "extreme.power-throttling-off", "extreme.mmcss-games", "extreme.error-reporting-off"
+        "extreme.power-throttling-off", "extreme.mmcss-games", "extreme.error-reporting-off",
+        "extreme.global-timer-resolution"
     ];
 
     [Fact]

@@ -199,6 +199,7 @@ Escolhido no Painel em **Nível de desempenho > Extremo**. Fica fora do Boost em
 | Desligar o Power Throttling | Política PowerThrottlingOff = 1 | Alto | Mais consumo e calor; bateria dura menos |
 | Agendador multimídia todo para o jogo | MMCSS SystemResponsiveness = 10 e NetworkThrottlingIndex = 0xFFFFFFFF | Alto | Downloads e chamadas mais lentos durante o jogo |
 | Desligar o Relatório de Erros | Política WER Disabled = 1 e serviço WerSvc desativado | Alto | Sem relatórios quando um jogo trava |
+| Resolução do timer global (Windows 11) | GlobalTimerResolutionRequests = 1: o pedido de timer mais preciso de qualquer programa vale para todos, como antes do Windows 10 2004. Valor não documentado pela Microsoft; precisa reiniciar | Alto | Mais consumo de energia e bateria; a maioria dos jogos não muda (já pede a própria resolução) |
 
 </details>
 
