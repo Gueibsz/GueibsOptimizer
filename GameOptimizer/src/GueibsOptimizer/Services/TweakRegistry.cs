@@ -61,6 +61,7 @@ public sealed class TweakRegistry
         new GameModeTweak(ctx),
         new HagsTweak(ctx),
         new GameDvrTweak(ctx),
+        new WindowedGamesTweak(ctx),
         new MouseAccelerationTweak(ctx),
         new KeyboardRepeatTweak(ctx),
         new AccessibilityKeysTweak(ctx),

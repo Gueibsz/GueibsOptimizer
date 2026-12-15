@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 
 namespace GueibsOptimizer.Core;
 
@@ -60,6 +60,7 @@ public static class OsInfo
         ["privacy.copilot-off"] = new(22621, "Exige Windows 11 22H2 ou mais novo"),
         ["privacy.recall-policy"] = new(26100, "Exige Windows 11 24H2 ou mais novo"),
         ["privacy.recall-feature"] = new(26100, "Exige Windows 11 24H2 ou mais novo"),
+        ["gpu.windowed-games"] = new(22621, "Exige Windows 11 22H2 ou mais novo"),
         ["gpu.hags"] = new(19041, "Exige Windows 10 2004 ou mais novo")
     };
 

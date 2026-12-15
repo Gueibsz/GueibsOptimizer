@@ -41,6 +41,14 @@ public static class TweakInfoCatalog
             "Botão Desfazer ou Configurações > Jogos > Capturas.",
             ""),
 
+        ["gpu.windowed-games"] = new(
+            "Liga \"Otimizações para jogos em janela\" (Configurações > Sistema > Tela > Elementos gráficos). Jogos DirectX 10 e 11 em janela ou tela cheia sem bordas passam a mostrar os quadros pelo mesmo caminho moderno dos jogos DirectX 12, o que diminui o atraso entre o jogo desenhar o quadro e ele aparecer na tela, e permite Auto HDR e taxa de atualização variável nesses jogos.",
+            "Só a parte SwapEffectUpgradeEnable do valor DirectXUserGlobalSettings (texto). O mesmo valor guarda outras opções de elementos gráficos (Auto HDR, taxa de atualização variável), que ficam como estão.",
+            "Menos atraso de imagem em jogos DirectX 10 e 11 em janela ou sem bordas. Jogos DirectX 12, Vulkan e em tela cheia exclusiva não mudam.",
+            "Baixo. Algumas pessoas relatam engasgo ao arrastar janelas ou queda de FPS em jogos específicos; se acontecer, desfaça. Por isso fica fora do Boost e da pontuação.",
+            "Botão Desfazer (volta o texto exato de antes) ou a mesma opção em Configurações. Com o Auto HDR ligado, o Windows mantém esta opção ligada.",
+            "A Microsoft documenta o recurso, mas não o valor de registro. O formato foi conferido vendo o próprio Windows gravar ao trocar a opção em Configurações: \"SwapEffectUpgradeEnable=1;\" ligado e \"SwapEffectUpgradeEnable=0;\" desligado. Exige Windows 11 22H2 ou mais novo."),
+
         ["input.mouse-accel-off"] = new(
             "Desliga \"Aumentar precisão do ponteiro\", a aceleração do mouse do Windows. Com ela desligada, o mesmo movimento físico sempre move o cursor a mesma distância.",
             "Valores de registro listados abaixo (HKCU\\Control Panel\\Mouse).",

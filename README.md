@@ -81,7 +81,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 | Área | O que tem |
 |---|---|
 | **Painel** | Pontuação de 0 a 100 lida do sistema, **Boost em 1 clique** com resumo "antes → depois" medido, níveis Baixo/Médio/Alto/Máximo e **Extremo** (opcional, só desempenho), cartões de RAM, CPU, limpeza e pontos de restauração |
-| **Otimizações** | Plano de energia, Modo de Jogo, GPU (HAGS, Game DVR), mouse e teclado, privacidade e IA (telemetria, Copilot, Recall, anúncios), preferências do Explorer, DNS, recursos opcionais e modos seguros do Windows Update |
+| **Otimizações** | Plano de energia, Modo de Jogo, GPU (HAGS, Game DVR, otimizações para jogos em janela), mouse e teclado, privacidade e IA (telemetria, Copilot, Recall, anúncios), preferências do Explorer, DNS, recursos opcionais e modos seguros do Windows Update |
 | **Windows** | Limpeza com prévia do tamanho, inicialização limpa (desativa sem apagar), manutenção (CHKDSK /scan com reparo, DISM, SFC), correções de rede, Windows Update, Store e cache de ícones |
 | **Debloat** | Remoção dos apps da Store que você marcar, com lista de protegidos que nunca entram e predefinições Leve/Equilibrado/Agressivo |
 | **Ferramentas** | Overlay de FPS e 1% low sem injeção, gravar e comparar o FPS antes e depois dos ajustes (só diz que melhorou quando a diferença passa da variação normal da medição), medidor de latência de DPC/ISR que aponta o driver que trava o processador (rastreamento de eventos do kernel, só leitura), ping e teste de velocidade, polling rate do mouse (Raw Input), teste do monitor (UFO, ghosting), Hardware Monitor e Check-up (dual channel, XMP/EXPO, PCIe, driver de vídeo e driver de chipset AMD) |
@@ -133,6 +133,7 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 | Modo de Jogo e prioridade multimídia | Liga o Modo de Jogo e prioriza a tarefa "Games" do MMCSS | Baixo | |
 | HAGS | Agendamento de GPU acelerado por hardware (`HwSchMode=2`) | Médio | Requer reinício |
 | Desativar Game DVR | Desliga a gravação em segundo plano da Xbox Game Bar | Baixo | |
+| Otimizações para jogos em janela | Liga a opção do Windows 11 (22H2+) que faz jogos DirectX 10 e 11 em janela ou sem bordas mostrarem os quadros com menos atraso | Baixo | Opcional, fora do Boost. Troca só a parte SwapEffectUpgradeEnable do valor e preserva as outras opções de elementos gráficos (formato conferido vendo o próprio Windows gravar) |
 | Desativar aceleração do mouse | `MouseSpeed`/`MouseThreshold1/2` = 0 | Baixo | Efeito completo após logoff |
 | Repetição de teclado mais rápida | Atraso mínimo e repetição máxima | Baixo | Efeito após logoff |
 | Atalhos de acessibilidade | Desliga os atalhos de Teclas de Aderência, Filtro e Alternância | Baixo | Efeito após logoff |
