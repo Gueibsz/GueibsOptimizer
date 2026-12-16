@@ -15,6 +15,7 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
 {
     private readonly TweakRegistry _registry;
     private readonly ScoreService _score;
+    private readonly Logger _logger;
 
     public CategoryTweaksViewModel(string title, string subtitle, string infoText, TweakRegistry registry, ScoreService score,
         IDialogService dialogs, Logger logger, Func<ITweak, bool> filter)
@@ -24,6 +25,7 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
         InfoText = infoText;
         _registry = registry;
         _score = score;
+        _logger = logger;
         Items = registry.All.Where(filter).Select(t => new TweakItemViewModel(t, dialogs, logger, registry.PointsOf(t))).ToList();
         WeakReferenceMessenger.Default.Register<CategoryTweaksViewModel, TweaksChangedMessage>(this, static (vm, msg) => _ = vm.RefreshAsync());
     }
@@ -33,6 +35,16 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
     public string InfoText { get; }
     public IReadOnlyList<TweakItemViewModel> Items { get; }
     public bool IsEmpty => Items.Count == 0;
+
+    /// <summary>13.4: atalhos para telas das Configurações ligadas a esta página (só da allowlist).</summary>
+    public IReadOnlyList<SettingsShortcut> Shortcuts { get; init; } = [];
+    public bool HasShortcuts => Shortcuts.Count > 0;
+
+    [RelayCommand]
+    private void OpenShortcut(string? uri)
+    {
+        if (uri is not null) SafeLinks.Open(uri, _logger);
+    }
 
     [ObservableProperty] private string _summary = string.Empty;
 
@@ -54,3 +66,6 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
         Summary = $"{Items.Count(i => i.IsApplied)} de {applicable} ajustes desta página aplicados";
     }
 }
+
+/// <summary>Botão que abre uma tela das Configurações do Windows.</summary>
+public sealed record SettingsShortcut(string Label, string Uri);

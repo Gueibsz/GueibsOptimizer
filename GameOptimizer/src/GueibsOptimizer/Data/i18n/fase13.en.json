@@ -67,5 +67,7 @@
   "Nada a fazer.": "Nothing to do.",
   "SSD: o ganho costuma ser pequeno.": "SSD: the gain tends to be small.",
   "HD: costuma ajudar mais.": "HDD: it tends to help more.",
-  "O SysMain (pré-carregamento de apps) foi quem mais usou o disco. Em HD, desligá-lo costuma ajudar mais; em SSD o ganho costuma ser pequeno.": "SysMain (app preloading) used the disk the most. On an HDD, turning it off tends to help more; on an SSD the gain tends to be small."
+  "O SysMain (pré-carregamento de apps) foi quem mais usou o disco. Em HD, desligá-lo costuma ajudar mais; em SSD o ganho costuma ser pequeno.": "SysMain (app preloading) used the disk the most. On an HDD, turning it off tends to help more; on an SSD the gain tends to be small.",
+  "Abrir Elementos gráficos do Windows": "Open Windows Graphics settings",
+  "Abrir Modo de Jogo do Windows": "Open Windows Game Mode"
 }

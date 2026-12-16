@@ -19,6 +19,17 @@
                 <TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Subtitle" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text>
             </TextBlock>
             <TextBlock Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Margin="0,6,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Summary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+            <ItemsControl ItemsSource="{Binding Shortcuts}" Margin="0,8,0,0" Visibility="{Binding HasShortcuts, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Margin="0,0,8,0" CommandParameter="{Binding Uri}"
+                                Command="{Binding DataContext.OpenShortcutCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <Button.Content><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Label" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Button.Content>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>

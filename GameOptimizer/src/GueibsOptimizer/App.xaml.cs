@@ -212,8 +212,9 @@ public partial class App : Application
         var debloatVm = new DebloatViewModel(debloat, restorePoints, registry, score, dialogs, logger) { ExtraActions = extraActions };
         var telemetry = new TelemetryToggleViewModel(new TelemetryToggleService(registry, restorePoints, logger, options.DryRun), dialogs, logger);
         home.Telemetry = telemetry;
-        CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter) =>
-            new(title, subtitle, info, registry, score, dialogs, logger, filter);
+        CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter,
+            IReadOnlyList<SettingsShortcut>? shortcuts = null) =>
+            new(title, subtitle, info, registry, score, dialogs, logger, filter) { Shortcuts = shortcuts ?? [] };
         var pages = new Dictionary<string, NavItem>
         {
             ["Painel"] = new("Painel", "", home),
@@ -229,7 +230,11 @@ public partial class App : Application
             ["Preferências"] = new("Preferências", "", new PreferencesViewModel(Category("Preferências", "Explorador, barra de tarefas, encaixe de janelas e tema.", "Preferências pessoais do Windows; não mudam o desempenho.", PreferencesViewModel.IsPreference), ctx.Shell, dialogs, logger)),
             ["Mouse, teclado e GPU"] = new("Mouse, teclado e GPU", "", Category("Mouse, teclado e GPU", "Mouse sem aceleração, teclado sem atalhos que atrapalham e placa de vídeo com HAGS e sem gravação em segundo plano.",
                 "Reúne os ajustes de mouse, teclado e placa de vídeo. Mudanças de mouse e teclado valem por completo depois de sair e entrar no Windows; o HAGS exige reiniciar o PC. Para medir o polling do mouse, use Ferramentas > Testes.",
-                t => CategoryTweaksViewModel.IsMouse(t) || CategoryTweaksViewModel.IsKeyboard(t) || CategoryTweaksViewModel.IsGpu(t))),
+                t => CategoryTweaksViewModel.IsMouse(t) || CategoryTweaksViewModel.IsKeyboard(t) || CategoryTweaksViewModel.IsGpu(t),
+                [
+                    new("Abrir Elementos gráficos do Windows", "ms-settings:display-advancedgraphics"),
+                    new("Abrir Modo de Jogo do Windows", "ms-settings:gaming-gamemode")
+                ])),
             ["Perfis"] = new("Perfis", "", profiles),
             ["Jogos"] = new("Jogos", "", games),
             ["Overlay"] = new("Overlay", "", overlayTests),
