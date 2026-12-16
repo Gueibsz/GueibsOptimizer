@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -77,6 +77,33 @@ public sealed partial class RestoreViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.Error("Erro ao desfazer tudo", ex);
+        }
+        finally
+        {
+            IsBusy = false;
+            WeakReferenceMessenger.Default.Send(new TweaksChangedMessage());
+        }
+    }
+
+    [RelayCommand]
+    private async Task UndoServicesAsync()
+    {
+        if (IsBusy) return;
+        var ids = _restoration.ServiceTweakIds();
+        if (ids.Count == 0)
+        {
+            _dialogs.Info("Restauração", "Nenhum serviço foi alterado pelo app.");
+            return;
+        }
+        if (!_dialogs.Confirm("Restaurar serviços originais",
+                $"Devolver {ids.Count} ajuste(s) de serviços ao tipo de inicialização que tinham antes? Os outros ajustes ficam como estão."))
+            return;
+        IsBusy = true;
+        try
+        {
+            var errors = await _restoration.UndoServicesAsync();
+            if (errors.Count > 0) _dialogs.Error("Restauração", "Alguns itens não foram desfeitos:\n\n" + string.Join("\n", errors));
+            else _dialogs.Info("Restauração", "Os serviços voltaram ao tipo de inicialização original.");
         }
         finally
         {

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "notes": "Lista fechada (13.2). O tipo de inicialização real (inclusive início atrasado) é lido e guardado antes de alterar; 'default' só é usado sem backup. Windows Search nunca entra. Serviços já cobertos por outro ajuste ficam em 'linked'.",
+  "linked": [
+    {
+      "name": "DiagTrack",
+      "tweak": "privacy.telemetry-services",
+      "reason": "Telemetria: já coberto pelo ajuste de serviços de telemetria."
+    },
+    {
+      "name": "SysMain",
+      "tweak": "extreme.sysmain-off",
+      "reason": "Já existe no nível Extremo, com o aviso de que em SSD o ganho é pequeno."
+    },
+    {
+      "name": "MapsBroker",
+      "tweak": "services.safe-manual",
+      "reason": "Já fica em Manual no ajuste Serviços pouco usados em Manual."
+    },
+    {
+      "name": "lfsvc",
+      "tweak": "privacy.location-off",
+      "reason": "Geolocalização: já coberto pelo ajuste de localização."
+    }
+  ],
+  "tweaks": [
+    {
+      "id": "services.fax-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Desativar o serviço de Fax",
+      "description": "Desativa o serviço Fax, usado só pelo Fax e Digitalização do Windows para enviar e receber fax.",
+      "info": {
+        "long": "Serviço Fax: tipo de inicialização Desativado. No Windows 10 e 11 ele vem como Manual e só inicia quando alguém usa o fax. Em versões em que o Fax não está instalado, o ajuste aparece como não aplicável.",
+        "benefit": "Sem ganho de desempenho comprovado: o serviço já fica parado até ser usado. Desligar só impede que ele seja iniciado.",
+        "risk": "Baixo. Para de funcionar: enviar e receber fax pelo computador. A digitalização continua.",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "Fax",
+          "startup": "Disabled",
+          "default": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "services.retaildemo-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Desativar o modo de demonstração de loja",
+      "description": "Desativa o serviço RetailDemo, que só funciona em PCs de exposição em lojas.",
+      "info": {
+        "long": "Serviço RetailDemo (Serviço de Demonstração de Loja): tipo de inicialização Desativado. No Windows 10 e 11 ele vem como Manual e só é usado quando o modo de demonstração de loja é ativado.",
+        "benefit": "Sem ganho de desempenho comprovado: o serviço já fica parado até ser usado. Desligar só impede que ele seja iniciado.",
+        "risk": "Baixo. Para de funcionar: o modo de demonstração de loja, que um PC de casa não usa.",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "RetailDemo",
+          "startup": "Disabled",
+          "default": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "services.remote-registry-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Desativar o Registro Remoto",
+      "description": "Garante que o serviço Registro Remoto fique Desativado, para que ninguém pela rede altere o registro deste PC.",
+      "info": {
+        "long": "Serviço RemoteRegistry: tipo de inicialização Desativado. Ele permite alterar o registro deste PC por outro computador da rede. Em muitas instalações do Windows 10 e 11 ele já vem desativado; o app lê o tipo real e, se já estiver desativado, mostra como aplicado.",
+        "benefit": "Segurança: menos uma porta de administração remota. Não muda o desempenho.",
+        "risk": "Baixo em PC de casa. Para de funcionar: ferramentas de administração de empresas que leem o registro pela rede. Não afeta a Área de Trabalho Remota nem outros programas de acesso remoto.",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "RemoteRegistry",
+          "startup": "Disabled",
+          "default": "Disabled"
+        }
+      ]
+    },
+    {
+      "id": "services.smart-card-off",
+      "category": "Windows",
+      "risk": "Medium",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Desativar o serviço de cartão inteligente",
+      "description": "Desativa o serviço Cartão Inteligente (SCardSvr), usado por leitores de cartão e tokens de certificado digital.",
+      "notice": "Não use se você tem certificado digital em cartão ou token (e-CPF, e-CNPJ, assinatura digital).",
+      "info": {
+        "long": "Serviço SCardSvr: tipo de inicialização Desativado. No Windows 10 e 11 ele vem como Manual e o Windows só o inicia quando um leitor de cartão é conectado.",
+        "benefit": "Sem ganho de desempenho comprovado: o serviço já fica parado até ser usado. Desligar só impede que ele seja iniciado.",
+        "risk": "Médio. Para de funcionar: leitores de cartão inteligente e tokens de certificado digital (bancos, governo, assinatura de documentos).",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "SCardSvr",
+          "startup": "Disabled",
+          "default": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "services.print-spooler-manual",
+      "category": "Windows",
+      "risk": "High",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Spooler de impressão em Manual (sem impressora)",
+      "description": "Coloca o Spooler de impressão em Manual. Só para quem não usa impressora: nada mais imprime até você desfazer.",
+      "notice": "Imprimir para de funcionar, inclusive \"Imprimir em PDF\", até desfazer.",
+      "info": {
+        "long": "Serviço Spooler: tipo de inicialização Manual (o padrão do Windows 10 e 11 é Automático). Com Manual o Windows não o inicia sozinho, e imprimir ou ver impressoras não funciona.",
+        "benefit": "Um serviço a menos rodando o tempo todo e menos exposição a falhas de segurança do serviço de impressão. Ganho de desempenho em jogos não comprovado.",
+        "risk": "Alto para quem imprime. Para de funcionar: impressoras, \"Imprimir em PDF\", \"Microsoft XPS Document Writer\" e a lista de impressoras dos programas.",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "Spooler",
+          "startup": "Manual",
+          "default": "Automatic"
+        }
+      ]
+    },
+    {
+      "id": "services.xbox-off",
+      "category": "Windows",
+      "risk": "High",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        10,
+        11
+      ],
+      "name": "Desativar os serviços do Xbox",
+      "description": "Desativa os quatro serviços do Xbox (login, salvamento na nuvem, acessórios e rede). Só para quem não usa Game Pass, o app Xbox nem jogos da Microsoft Store.",
+      "notice": "Game Pass, app Xbox, conquistas, salvamento na nuvem e jogos da Microsoft Store param de funcionar até desfazer.",
+      "info": {
+        "long": "Serviços XblAuthManager (login Xbox Live), XblGameSave (salvamento na nuvem), XboxGipSvc (gerenciamento de acessórios Xbox) e XboxNetApiSvc (rede do Xbox Live): tipo de inicialização Desativado. No Windows 10 e 11 os quatro vêm como Manual e só iniciam quando um jogo ou o app Xbox precisa.",
+        "benefit": "Sem ganho de desempenho comprovado: o serviço já fica parado até ser usado. Desligar só impede que ele seja iniciado.",
+        "risk": "Alto para quem joga pela Microsoft. Para de funcionar: Game Pass para PC, app Xbox, login e conquistas em jogos da Microsoft Store, salvamento na nuvem e a configuração e atualização de controles Xbox. Jogos da Steam, Epic e outras lojas não dependem desses serviços.",
+        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
+      },
+      "services": [
+        {
+          "name": "XblAuthManager",
+          "startup": "Disabled",
+          "default": "Manual"
+        },
+        {
+          "name": "XblGameSave",
+          "startup": "Disabled",
+          "default": "Manual"
+        },
+        {
+          "name": "XboxGipSvc",
+          "startup": "Disabled",
+          "default": "Manual"
+        },
+        {
+          "name": "XboxNetApiSvc",
+          "startup": "Disabled",
+          "default": "Manual"
+        }
+      ]
+    }
+  ]
+}

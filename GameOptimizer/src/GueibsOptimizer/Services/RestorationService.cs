@@ -1,4 +1,4 @@
-using GueibsOptimizer.Core;
+﻿using GueibsOptimizer.Core;
 using GueibsOptimizer.Models;
 
 namespace GueibsOptimizer.Services;
@@ -61,6 +61,31 @@ public sealed class RestorationService(
             logger.Error($"Falha ao desfazer {tweak?.Name ?? tweakId}", ex);
             return ex.Message;
         }
+    }
+
+    private const string ServicesKeyPrefix = @"SYSTEM\CurrentControlSet\Services\";
+
+    /// <summary>Ajustes que mudaram o tipo de inicialização de algum serviço (valor Start da chave do serviço).</summary>
+    public IReadOnlyList<string> ServiceTweakIds() =>
+        store.All
+            .Where(e => e.Kind == BackupKind.Registry && e.Hive == RegHive.LocalMachine &&
+                        e.KeyPath?.StartsWith(ServicesKeyPrefix, StringComparison.OrdinalIgnoreCase) == true &&
+                        string.Equals(e.ValueName, "Start", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(e => e.TweakId)
+            .OrderByDescending(g => g.Max(e => e.TimestampUtc))
+            .Select(g => g.Key)
+            .ToList();
+
+    /// <summary>13.2: "Restaurar serviços originais": desfaz só os ajustes que mudaram serviços, do mais recente ao mais antigo.</summary>
+    public async Task<IReadOnlyList<string>> UndoServicesAsync()
+    {
+        var errors = new List<string>();
+        foreach (var id in ServiceTweakIds())
+        {
+            var error = await UndoTweakAsync(id).ConfigureAwait(false);
+            if (error is not null) errors.Add($"{registry.Find(id)?.Name ?? NameFor(id)}: {error}");
+        }
+        return errors;
     }
 
     public async Task<IReadOnlyList<string>> UndoAllAsync()

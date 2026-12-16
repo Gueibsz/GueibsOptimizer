@@ -7,11 +7,12 @@
             <TextBlock Style="{StaticResource TitleText}" Text="{l:T 'Restauração'}" />
             <TextBlock Style="{StaticResource SubtitleText}"
                        Text="{l:T 'Histórico de tudo que o Gueibs Optimizer alterou, com o valor anterior. Desfazer devolve exatamente o valor (e o tipo) que existia antes.'}" />
-            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                <Button Content="{l:T 'Desfazer tudo'}" Style="{StaticResource DangerButton}" Command="{Binding UndoAllCommand}" />
-                <Button Content="{l:T 'Abrir Restaurar Sistema do Windows'}" Margin="10,0,0,0" Command="{Binding OpenSystemRestoreCommand}" />
-                <Button Content="{l:T 'Atualizar'}" Margin="10,0,0,0" Command="{Binding RefreshCommand}" />
-            </StackPanel>
+            <WrapPanel Margin="0,14,0,0">
+                <Button Content="{l:T 'Desfazer tudo'}" Style="{StaticResource DangerButton}" Command="{Binding UndoAllCommand}" Margin="0,0,10,8" />
+                <Button Content="{l:T 'Restaurar serviços originais'}" Command="{Binding UndoServicesCommand}" Margin="0,0,10,8" />
+                <Button Content="{l:T 'Abrir Restaurar Sistema do Windows'}" Margin="0,0,10,8" Command="{Binding OpenSystemRestoreCommand}" />
+                <Button Content="{l:T 'Atualizar'}" Margin="0,0,10,8" Command="{Binding RefreshCommand}" />
+            </WrapPanel>
         </StackPanel>
 
         <Grid>

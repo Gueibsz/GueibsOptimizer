@@ -136,7 +136,7 @@ public static partial class DeclarativeTweakLoader
         return file.Tweaks;
     }
 
-    private static void Validate(DeclarativeDefinition d, HashSet<string> ids, List<string> errors)
+    internal static void Validate(DeclarativeDefinition d, HashSet<string> ids, List<string> errors, ISet<string>? allowedProtected = null)
     {
         string who = string.IsNullOrWhiteSpace(d.Id) ? "(sem id)" : d.Id;
         void Err(string m) => errors.Add($"{who}: {m}");
@@ -168,7 +168,8 @@ public static partial class DeclarativeTweakLoader
         {
             if (!ServiceNameRegex().IsMatch(s.Name)) Err($"nome de serviço inválido '{s.Name}'");
             if (!StartupTypes.Contains(s.Startup) || !StartupTypes.Contains(s.Default)) Err($"tipo de inicialização inválido em {s.Name}");
-            if (ProtectedServices.Contains(s.Name)) Err($"o serviço {s.Name} é protegido e nunca pode ser alterado");
+            if (ProtectedServices.Contains(s.Name) && allowedProtected?.Contains(s.Name) != true) Err($"o serviço {s.Name} é protegido e nunca pode ser alterado");
+            if (ForbiddenServices.Contains(s.Name)) Err($"o serviço {s.Name} é de acesso remoto ou rede e nunca pode ser alterado");
         }
         foreach (var t in d.ScheduledTasks)
             if (!t.Path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase) || t.Path.EndsWith('\\')) Err($"tarefa inválida '{t.Path}' (só tarefas da Microsoft)");
@@ -177,6 +178,16 @@ public static partial class DeclarativeTweakLoader
     }
 
     /// <summary>Serviços que o app nunca altera (segurança, Windows Update, rede essencial, áudio, impressão).</summary>
+    /// <summary>
+    /// Acesso remoto e rede da sessão: nunca alterados, nem com exceção (proibidos pelo dono do PC; o acesso remoto
+    /// pode estar ligado). Nenhuma lista do app pode conter estes nomes.
+    /// </summary>
+    public static readonly HashSet<string> ForbiddenServices = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TermService", "UmRdpService", "SessionEnv", "Dnscache", "Dhcp", "NlaSvc", "LanmanWorkstation", "Netman", "wlansvc",
+        "Tcpip", "RemoteAccess"
+    };
+
     public static readonly HashSet<string> ProtectedServices = new(StringComparer.OrdinalIgnoreCase)
     {
         "WinDefend", "WdNisSvc", "SecurityHealthService", "Sense", "MpsSvc", "BFE", "wuauserv", "UsoSvc", "WaaSMedicSvc", "BITS",

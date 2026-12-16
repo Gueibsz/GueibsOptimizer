@@ -50,6 +50,7 @@ public sealed class TweakRegistry
         var native = CreateNative(ctx);
         var declarative = DeclarativeTweakLoader.LoadDefault(ctx, native.Select(t => t.Id)).Cast<ITweak>().ToList();
         if (ServicesManual.CreateDefault(ctx) is { } services) declarative.Add(services);
+        declarative.AddRange(ServicesUseless.CreateDefault(ctx, native.Select(t => t.Id).Concat(declarative.Select(t => t.Id))));
         return new TweakRegistry(native.Concat(declarative));
     }
 
