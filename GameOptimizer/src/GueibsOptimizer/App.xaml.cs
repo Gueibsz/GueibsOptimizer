@@ -171,6 +171,8 @@ public partial class App : Application
         windows.ConfigureMaintenance(new IntegrityToolRunner(logger, options.DryRun), restorePointsRaw, settings, ctx.Shell);
         var diskReader = new DiskDiagnosticsReader(logger);
         windows.MeasureDisk = diskReader.MeasureAsync;
+        windows.ComponentRunner = new ComponentStoreRunner(logger, options.DryRun);
+        windows.ComponentRestorePoints = restorePointsRaw;
         var restore = new RestoreViewModel(restoration, backup, dialogs, logger);
         var hardware = new HardwareViewModel(_hardware, systemInfo,
             new CheckupService(registry, systemInfo, ctx.Shell, logger), new WingetService(ctx.Shell, logger), dialogs, logger);

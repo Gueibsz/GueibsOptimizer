@@ -327,7 +327,9 @@ public sealed class IntegrityToolRunner(Logger logger, bool dryRun, ToolLauncher
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             StandardOutputEncoding = encoding,
-            StandardErrorEncoding = encoding
+            StandardErrorEncoding = encoding,
+            // 13.9: stdin fechado logo ao iniciar; uma pergunta "Y/N" (ex.: reiniciar agora?) recebe fim de arquivo, nunca "Y".
+            RedirectStandardInput = true
         };
         foreach (var a in arguments) psi.ArgumentList.Add(a);
 
@@ -345,6 +347,7 @@ public sealed class IntegrityToolRunner(Logger logger, bool dryRun, ToolLauncher
         process.OutputDataReceived += OnData;
         process.ErrorDataReceived += OnData;
         process.Start();
+        process.StandardInput.Close();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         try

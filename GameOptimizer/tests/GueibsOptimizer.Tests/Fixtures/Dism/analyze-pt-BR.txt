@@ -1,0 +1,23 @@
+Ferramenta de Gerenciamento e Manutenção de Imagens de Implantação
+Versão: 10.0.XXXX.0
+
+Versão da Imagem: 10.0.XXXX.0
+
+[==========================100.0%==========================]
+
+Informações do Repositório de Componentes (WinSxS):
+
+Tamanho relatado do Repositório de Componentes do Windows Explorer : 9,71 GB
+
+Tamanho real do repositório de componentes : 9,12 GB
+
+    Compartilhado com o Windows : 5,40 GB
+    Backups e recursos desabilitados : 3,15 GB
+    Cache e dados temporários : 588,30 MB
+
+Data da Última Limpeza : 2026-03-02 10:11:12
+
+Número de pacotes recuperáveis : 3
+Limpeza recomendada do repositório de componentes : Sim
+
+A operação foi concluída com êxito.
