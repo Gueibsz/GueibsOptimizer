@@ -32,11 +32,17 @@ public interface IGameModeSystem
 
     /// <summary>Troca a prioridade só se o processo ainda é o mesmo (mesmo PID e mesma hora de início).</summary>
     bool TrySetPriority(int pid, DateTime startTimeUtc, ProcessPriorityClass priority) => false;
+
+    /// <summary>3.5: memória livre e em espera (null quando não dá para ler).</summary>
+    MemoryLists? ReadMemoryLists() => null;
+
+    /// <summary>3.5: esvazia a lista em espera.</summary>
+    bool PurgeStandby() => false;
 }
 
 /// <summary>Opções do Modo Jogo (salvas em settings.json).</summary>
 public sealed record GameModeOptions(bool SwitchPowerPlan, IReadOnlyList<string> CloseApps, bool ReopenApps, bool FreeRam,
-    bool LowerBackground = false, IReadOnlyList<string>? NeverLower = null);
+    bool LowerBackground = false, IReadOnlyList<string>? NeverLower = null, bool PurgeStandby = false);
 
 /// <summary>O que foi feito ao abrir o jogo, para desfazer ao fechar (também gravado em disco, caso o app caia no meio).</summary>
 public sealed class GameModeSession
@@ -54,6 +60,9 @@ public sealed class GameModeSession
     public List<LoweredProcess> LoweredProcesses { get; set; } = [];
     public int LoweredCount { get; set; }
     public int PriorityRestoredCount { get; set; }
+
+    /// <summary>3.5: quantas vezes a memória em espera foi limpa nesta sessão.</summary>
+    public int StandbyPurges { get; set; }
 }
 
 public enum GameModeState
@@ -93,6 +102,7 @@ public sealed class GameModeService : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Timer? _timer;
     private BackgroundBalancer? _balancer;
+    private StandbyCleaner? _standby;
     private readonly Func<DateTime> _utcNow;
     private HashSet<string> _libraryGames = new(StringComparer.OrdinalIgnoreCase);
 
@@ -184,7 +194,11 @@ public sealed class GameModeService : IDisposable
             var game = running.FirstOrDefault(p => games.Contains(Normalize(p.ExeName)));
             if (Session is null && game is not null) await StartSessionAsync(Normalize(game.ExeName), running, games).ConfigureAwait(false);
             else if (Session is not null && game is null) await EndSessionAsync().ConfigureAwait(false);
-            else if (Session is not null) BalanceTick(games);
+            else if (Session is not null)
+            {
+                BalanceTick(games);
+                StandbyTick();
+            }
         }
         finally { _gate.Release(); }
     }
@@ -252,11 +266,24 @@ public sealed class GameModeService : IDisposable
         }
 
         if (opt.LowerBackground) _balancer = new BackgroundBalancer(_sys, _logger, _dryRun);
+        if (opt.PurgeStandby) _standby = new StandbyCleaner(_logger, _dryRun);
 
         Session = s;
         Persist(s);
         Changed?.Invoke();
         BalanceTick(games); // primeira leitura de CPU (base)
+    }
+
+    /// <summary>3.5: limpa a memória em espera quando falta memória livre (só se a opção estava ligada quando o jogo abriu).</summary>
+    private void StandbyTick()
+    {
+        if (_standby is null || Session is not { } s) return;
+        if (_standby.Tick(_utcNow(), _sys.ReadMemoryLists, _sys.PurgeStandby))
+        {
+            s.StandbyPurges = _standby.Purges;
+            Persist(s);
+            Changed?.Invoke();
+        }
     }
 
     /// <summary>3.0: abaixa ou devolve a prioridade dos programas em segundo plano (só se a opção estava ligada quando o jogo abriu).</summary>
@@ -277,6 +304,7 @@ public sealed class GameModeService : IDisposable
     {
         var s = Session!;
         _logger.Info($"Modo Jogo: {s.Game} fechou; desfazendo.");
+        _standby = null;
         if (_balancer is { } b)
         {
             b.RestoreAll();
@@ -470,6 +498,10 @@ public sealed class RealGameModeSystem(Shell shell, MemoryCleanerService memory,
         }
         return list;
     }
+
+    public MemoryLists? ReadMemoryLists() => StandbyMemoryNative.Read();
+
+    public bool PurgeStandby() => StandbyMemoryNative.Purge();
 
     public bool TrySetPriority(int pid, DateTime startTimeUtc, ProcessPriorityClass priority)
     {

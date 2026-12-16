@@ -140,6 +140,7 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 | Game Booster | Prioridade Alta para jogos da lista `games.json` (nunca Tempo Real) | Baixo | Restaura ao fechar o jogo |
 | Modo Jogo automático | Ao abrir um jogo: plano de energia de desempenho (não troca na bateria), fecha com educação os programas que você escolheu e, se pedido, libera RAM | Baixo | Ao fechar o jogo, volta o plano anterior e reabre os programas. Nunca encerra à força e nunca toca em Windows, segurança, anti-cheat ou lançadores |
 | Prioridade do segundo plano (Modo Jogo) | Durante o jogo, programa da sua sessão que use 10% ou mais de todo o processador por cerca de 10 s passa para a prioridade Abaixo do normal | Baixo | Volta para Normal quando se acalma ou quando o jogo fecha (e na próxima abertura do app, se ele cair no meio). Só mexe em prioridade Normal; nunca no jogo, em serviços, Windows, segurança, anti-cheat, lançadores ou na lista Nunca abaixar |
+| Memória em espera (Modo Jogo) | Durante o jogo, se a memória livre cair abaixo de 1 GB e a memória em espera passar de 1 GB, esvazia a lista em espera (no máximo uma vez por minuto, critério do ISLC) | Baixo | Opcional, desligado por padrão. Nada fica alterado; na maioria dos PCs não muda o FPS, ajuda quando a memória livre fica perto de zero e o jogo engasga |
 | Por jogo: GPU de alto desempenho e prioridade de CPU | `UserGpuPreferences` e `PerfOptions` (IFEO) | Baixo / Médio | Na tela Meus Jogos |
 | Desativar ou manter a hibernação | `powercfg /hibernate` | Médio / Baixo | Fora do Boost |
 

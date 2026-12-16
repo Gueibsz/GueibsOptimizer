@@ -77,6 +77,7 @@ public class SelfTestTests
         // 3.0: a suíte só troca prioridades de processos (nada persistente) e devolve tudo no fim.
         Assert.Contains("prioridade", SelfTestRunner.Suites);
         Assert.Contains("dpc", SelfTestRunner.Suites);
+        Assert.Contains("memoria", SelfTestRunner.Suites);
     }
 
     [Fact]

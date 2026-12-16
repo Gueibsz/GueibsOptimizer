@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool GameModeFreeRam { get; set; }
     /// <summary>3.0: abaixar a prioridade de programas pesados em segundo plano durante o jogo.</summary>
     public bool GameModeLowerBackground { get; set; }
+    public bool GameModePurgeStandby { get; set; }
     public List<string> GameModeNeverLower { get; set; } = [];
 
     /// <summary>Nome da saudação do Painel ("Olá, {nome}!"). Vazio = nome do usuário do Windows.</summary>

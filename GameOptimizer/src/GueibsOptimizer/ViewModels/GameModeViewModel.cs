@@ -32,6 +32,7 @@ public sealed partial class GameModeViewModel : ObservableObject
         ReopenApps = settings.GameModeReopenApps;
         FreeRam = settings.GameModeFreeRam;
         LowerBackground = settings.GameModeLowerBackground;
+        PurgeStandby = settings.GameModePurgeStandby;
         foreach (var a in settings.GameModeCloseApps.Select(GameModeService.Normalize).Distinct().Order()) CloseApps.Add(a);
         foreach (var a in settings.GameModeNeverLower.Select(GameModeService.Normalize).Distinct().Order()) NeverLower.Add(a);
         _loading = false;
@@ -47,7 +48,7 @@ public sealed partial class GameModeViewModel : ObservableObject
     /// <summary>Opções atuais (lidas pelo serviço a cada jogo que abre).</summary>
     public static GameModeOptions OptionsFrom(AppSettings s) =>
         new(s.GameModeSwitchPowerPlan, s.GameModeCloseApps, s.GameModeReopenApps, s.GameModeFreeRam,
-            s.GameModeLowerBackground, s.GameModeNeverLower);
+            s.GameModeLowerBackground, s.GameModeNeverLower, s.GameModePurgeStandby);
 
     public ObservableCollection<string> CloseApps { get; } = [];
     public bool HasNoApps => CloseApps.Count == 0;
@@ -60,6 +61,7 @@ public sealed partial class GameModeViewModel : ObservableObject
     [ObservableProperty] private bool _reopenApps;
     [ObservableProperty] private bool _freeRam;
     [ObservableProperty] private bool _lowerBackground;
+    [ObservableProperty] private bool _purgeStandby;
     [ObservableProperty] private string? _selectedChoice;
     [ObservableProperty] private string _statusText = string.Empty;
     [ObservableProperty] private string _lastSessionText = string.Empty;
@@ -79,6 +81,7 @@ public sealed partial class GameModeViewModel : ObservableObject
     partial void OnReopenAppsChanged(bool value) => Save(() => _settings.GameModeReopenApps = value);
     partial void OnFreeRamChanged(bool value) => Save(() => _settings.GameModeFreeRam = value);
     partial void OnLowerBackgroundChanged(bool value) => Save(() => _settings.GameModeLowerBackground = value);
+    partial void OnPurgeStandbyChanged(bool value) => Save(() => _settings.GameModePurgeStandby = value);
 
     private void Save(Action change)
     {
@@ -173,7 +176,11 @@ public sealed partial class GameModeViewModel : ObservableObject
                 : last.AppliedPlan is null
                     ? $"Última sessão: {last.Game}. Plano de energia não trocado; {last.ClosedCount} app(s) fechado(s), {last.ReopenedCount} reaberto(s)."
                     : $"Última sessão: {last.Game}. Plano de energia trocado e devolvido; {last.ClosedCount} app(s) fechado(s), {last.ReopenedCount} reaberto(s).";
-        if (last.Simulated || last.LoweredCount == 0) return main;
-        return main + "\n" + $"Prioridade abaixada em {last.LoweredCount} programa(s) em segundo plano; {last.PriorityRestoredCount} devolvida(s) pelo app (os outros fecharam ou foram trocados por outro programa).";
+        if (last.Simulated) return main;
+        if (last.LoweredCount > 0)
+            main += "\n" + $"Prioridade abaixada em {last.LoweredCount} programa(s) em segundo plano; {last.PriorityRestoredCount} devolvida(s) pelo app (os outros fecharam ou foram trocados por outro programa).";
+        if (last.StandbyPurges > 0)
+            main += "\n" + $"Memória em espera limpa {last.StandbyPurges} vez(es) porque faltou memória livre.";
+        return main;
     }
 }
