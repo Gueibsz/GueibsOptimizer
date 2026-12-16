@@ -240,7 +240,15 @@ public partial class App : Application
             ["Jogos"] = new("Jogos", "", games),
             ["Overlay"] = new("Overlay", "", overlayTests),
             ["Testes"] = new("Testes", "", new TestsPageViewModel(overlayTests)),
-            ["DNS"] = new("DNS", "\uE968", new DnsViewModel(dnsService, Category("DNS e rede", "IPv6.", "Ajustes de IPv6.", DnsViewModel.IsNetwork), dialogs, logger)),
+            ["DNS"] = new("DNS", "\uE968", new DnsViewModel(dnsService, Category("DNS e rede", "IPv6.", "Ajustes de IPv6.", DnsViewModel.IsNetwork), dialogs, logger)
+            {
+                AdapterTuning = new NetworkAdapterViewModel(new NetAdapterShell(ctx.Shell), new NetAdapterBackupStore(options.ScreenshotsDir is null
+                    ? NetAdapterBackupStore.DefaultPath
+                    : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gueibs-net-{Guid.NewGuid():N}.json")), dialogs, logger)
+                {
+                    Ping = async ct => await new NetworkTestService().PingAsync("1.1.1.1", 10, null, ct)
+                }
+            }),
             ["Recursos do Windows"] = new("Recursos do Windows", "\uE74C", new FeaturesViewModel(featureService, dialogs, logger)),
             ["Correções"] = new("Correções", "\uE90F", fixesVm),
             ["Windows Update"] = new("Windows Update", "\uE895", new WindowsUpdateViewModel(new WindowsUpdateModeService(ctx), dialogs, logger)),

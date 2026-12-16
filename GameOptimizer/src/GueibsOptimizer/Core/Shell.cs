@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -136,7 +136,22 @@ public sealed class Shell
     public static string EncodePowerShell(string script) => Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
 
     /// <summary>Literal de string PowerShell com aspas simples (sem expansão de variáveis).</summary>
-    public static string PsQuote(string value) => "'" + value.Replace("'", "''") + "'";
+    /// <summary>
+    /// String literal do PowerShell entre aspas simples. O PowerShell também trata ‘ ’ ‚ ‛ como aspas simples,
+    /// então todas são dobradas (BUG-053).
+    /// </summary>
+    public static string PsQuote(string value)
+    {
+        var sb = new StringBuilder(value.Length + 2).Append('\'');
+        foreach (char c in value)
+        {
+            sb.Append(c);
+            if (IsPsSingleQuote(c)) sb.Append(c);
+        }
+        return sb.Append('\'').ToString();
+    }
+
+    public static bool IsPsSingleQuote(char c) => c is '\'' or '\u2018' or '\u2019' or '\u201A' or '\u201B';
 
     private static Encoding OemEncoding()
     {

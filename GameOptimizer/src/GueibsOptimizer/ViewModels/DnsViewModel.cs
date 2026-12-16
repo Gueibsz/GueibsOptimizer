@@ -25,6 +25,10 @@ public sealed partial class DnsViewModel(DnsService dns, CategoryTweaksViewModel
     public static bool IsNetwork(ITweak t) => t.Id.StartsWith(Prefix, StringComparison.Ordinal);
 
     public CategoryTweaksViewModel Network { get; } = network;
+
+    /// <summary>13.6: propriedades do adaptador de rede (com proteção de 60 s).</summary>
+    public NetworkAdapterViewModel? AdapterTuning { get; init; }
+    public bool HasAdapterTuning => AdapterTuning is not null;
     public ObservableCollection<DnsAdapter> Adapters { get; } = [];
     public IReadOnlyList<string> ProviderNames { get; } = DnsService.Providers.Select(p => p.Name).Append(CustomName).ToList();
     public ObservableCollection<DnsLatencyRow> Latency { get; } = new(DnsService.Providers.Where(p => !p.IsAutomatic).Select(p => new DnsLatencyRow(p)));
