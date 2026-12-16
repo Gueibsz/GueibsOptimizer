@@ -146,5 +146,13 @@
   "Valores originais restaurados.": "Valores originales restaurados.",
   "Não foi possível restaurar. Os originais continuam guardados; tente de novo.": "No se pudo restaurar. Los originales siguen guardados; inténtalo de nuevo.",
   "Não foi possível concluir. Detalhes no log.": "No se pudo completar. Detalles en el registro.",
-  "Permitir que o computador desligue este dispositivo para economizar energia": "Permitir que el equipo apague este dispositivo para ahorrar energía"
+  "Permitir que o computador desligue este dispositivo para economizar energia": "Permitir que el equipo apague este dispositivo para ahorrar energía",
+  "Temperaturas e limites do fabricante": "Temperaturas y límites del fabricante",
+  "Compara a temperatura com o limite publicado pelo fabricante do modelo (AMD, Intel, NVIDIA, Samsung, WD, Seagate, folhas de dados de memória). Ideal: até 15 °C abaixo do limite. Atenção: até 5 °C abaixo. Perigo: mais perto que isso. As margens são escolha do app. Sem um limite confirmado para o modelo, aparece sem referência. Só compara com o PC sob carga (CPU acima de 50% por 10 segundos ou GPU acima de 50%), porque em repouso a temperatura não diz nada sobre o resfriamento. Sempre mostra qual sensor foi usado.": "Compara la temperatura con el límite publicado por el fabricante del modelo (AMD, Intel, NVIDIA, Samsung, WD, Seagate, hojas de datos de memoria). Ideal: hasta 15 °C por debajo del límite. Atención: hasta 5 °C por debajo. Peligro: más cerca que eso. Los márgenes son elección de la app. Sin un límite confirmado para el modelo, aparece sin referencia. Solo compara con el PC bajo carga (CPU por encima del 50% durante 10 segundos o GPU por encima del 50%), porque en reposo la temperatura no dice nada sobre la refrigeración. Siempre muestra qué sensor se usó.",
+  "Sem carga pesada agora: a comparação aparece quando a CPU passa de 50% por 10 s ou a GPU passa de 50%.": "Sin carga pesada ahora: la comparación aparece cuando la CPU supera el 50% durante 10 s o la GPU supera el 50%.",
+  "Sob carga: temperaturas comparadas com o limite do fabricante.": "Bajo carga: temperaturas comparadas con el límite del fabricante.",
+  "{0}: {1} °C · {2} (limite do fabricante {3} °C) · sensor: {4}": "{0}: {1} °C · {2} (límite del fabricante {3} °C) · sensor: {4}",
+  "{0}: {1} °C · sem referência do fabricante · sensor: {2}": "{0}: {1} °C · sin referencia del fabricante · sensor: {2}",
+  "Ideal": "Ideal",
+  "Perigo": "Peligro"
 }

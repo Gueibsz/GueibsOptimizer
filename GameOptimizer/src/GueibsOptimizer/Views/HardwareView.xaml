@@ -54,6 +54,24 @@
                     <StackPanel>
                         <TextBlock Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,6"
                                    Visibility="{Binding SensorNote, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SensorNote" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <!-- 13.7: temperaturas x limite do fabricante (só sob carga) -->
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Temperaturas e limites do fabricante'}" VerticalAlignment="Center" />
+                                    <c:InfoButton Title="{l:T 'Temperaturas e limites do fabricante'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                                  Text="{l:T 'Compara a temperatura com o limite publicado pelo fabricante do modelo (AMD, Intel, NVIDIA, Samsung, WD, Seagate, folhas de dados de memória). Ideal: até 15 °C abaixo do limite. Atenção: até 5 °C abaixo. Perigo: mais perto que isso. As margens são escolha do app. Sem um limite confirmado para o modelo, aparece sem referência. Só compara com o PC sob carga (CPU acima de 50% por 10 segundos ou GPU acima de 50%), porque em repouso a temperatura não diz nada sobre o resfriamento. Sempre mostra qual sensor foi usado.'}" />
+                                </WrapPanel>
+                                <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,4"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ThermalStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                <ItemsControl ItemsSource="{Binding ThermalLines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Margin="0,1"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="." Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10"
                                     Visibility="{Binding CpuSensorsMissing, Converter={StaticResource BoolToVisibility}}">
                             <Button Content="{l:T 'Instalar driver PawnIO (winget)'}" Command="{Binding InstallPawnIOCommand}"

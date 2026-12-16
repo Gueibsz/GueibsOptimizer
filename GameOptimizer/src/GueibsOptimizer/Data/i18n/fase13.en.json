@@ -146,5 +146,13 @@
   "Valores originais restaurados.": "Original values restored.",
   "Não foi possível restaurar. Os originais continuam guardados; tente de novo.": "Could not restore. The originals remain saved; try again.",
   "Não foi possível concluir. Detalhes no log.": "Could not finish. Details in the log.",
-  "Permitir que o computador desligue este dispositivo para economizar energia": "Allow the computer to turn off this device to save power"
+  "Permitir que o computador desligue este dispositivo para economizar energia": "Allow the computer to turn off this device to save power",
+  "Temperaturas e limites do fabricante": "Temperatures and manufacturer limits",
+  "Compara a temperatura com o limite publicado pelo fabricante do modelo (AMD, Intel, NVIDIA, Samsung, WD, Seagate, folhas de dados de memória). Ideal: até 15 °C abaixo do limite. Atenção: até 5 °C abaixo. Perigo: mais perto que isso. As margens são escolha do app. Sem um limite confirmado para o modelo, aparece sem referência. Só compara com o PC sob carga (CPU acima de 50% por 10 segundos ou GPU acima de 50%), porque em repouso a temperatura não diz nada sobre o resfriamento. Sempre mostra qual sensor foi usado.": "Compares the temperature with the limit published by the model's manufacturer (AMD, Intel, NVIDIA, Samsung, WD, Seagate, memory datasheets). Ideal: up to 15 °C below the limit. Attention: up to 5 °C below. Danger: closer than that. The margins are the app's choice. Without a confirmed limit for the model, it shows no reference. It only compares with the PC under load (CPU above 50% for 10 seconds or GPU above 50%), because at idle the temperature says nothing about cooling. It always shows which sensor was used.",
+  "Sem carga pesada agora: a comparação aparece quando a CPU passa de 50% por 10 s ou a GPU passa de 50%.": "No heavy load right now: the comparison appears when the CPU stays above 50% for 10 s or the GPU goes above 50%.",
+  "Sob carga: temperaturas comparadas com o limite do fabricante.": "Under load: temperatures compared with the manufacturer's limit.",
+  "{0}: {1} °C · {2} (limite do fabricante {3} °C) · sensor: {4}": "{0}: {1} °C · {2} (manufacturer limit {3} °C) · sensor: {4}",
+  "{0}: {1} °C · sem referência do fabricante · sensor: {2}": "{0}: {1} °C · no manufacturer reference · sensor: {2}",
+  "Ideal": "Ideal",
+  "Perigo": "Danger"
 }

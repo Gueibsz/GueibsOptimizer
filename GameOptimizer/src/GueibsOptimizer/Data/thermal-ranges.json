@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "notes": "13.7: limites dos fabricantes, com fonte. limitC nulo = sem referência confirmada. As faixas (Ideal até limite-15, Atenção até limite-5, Perigo acima) são escolha do app, não do fabricante. Os números de vídeos não são usados.",
+  "bands": { "idealMargin": 15, "attentionMargin": 5 },
+  "load": { "cpuPercent": 50, "cpuSeconds": 10, "gpuPercent": 50 },
+  "ranges": [
+    { "id": "amd-ryzen-7000-x3d", "kind": "cpu", "pattern": "Ryzen\\s+\\d\\s+7\\d{2}0X3D", "limitC": 89, "source": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7800x3d.html", "note": "Tjmax do Ryzen 7000 X3D (AMD)." },
+    { "id": "amd-ryzen-7000-9000", "kind": "cpu", "pattern": "Ryzen\\s+\\d\\s+[79]\\d{2}0(X3D|X|F)?\\b", "limitC": 95, "source": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html", "note": "Tjmax dos Ryzen 7000/9000 de mesa (AMD)." },
+    { "id": "intel-core-13-14", "kind": "cpu", "pattern": "i[3579]-1[34]\\d{3}", "limitC": 100, "source": "https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html", "note": "TJunction dos Intel Core 13ª e 14ª geração (Intel ARK)." },
+    { "id": "nvidia-rtx-40", "kind": "gpu", "pattern": "RTX\\s*40[5-9]0", "limitC": 90, "source": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/", "note": "Temperatura máxima da GPU nas especificações da NVIDIA." },
+    { "id": "amd-rx-7000", "kind": "gpu", "pattern": "RX\\s*7[6-9]00", "limitC": null, "source": null, "note": "Não confirmado numa página da AMD: sem referência." },
+    { "id": "samsung-990-pro", "kind": "storage", "pattern": "990\\s*PRO", "limitC": 70, "source": "https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0_10129514072296.pdf", "note": "Operação de 0 a 70 °C (folha de dados Samsung)." },
+    { "id": "wd-blue-hdd", "kind": "storage", "pattern": "WDC?\\s*WD\\d+EZ", "limitC": 60, "source": "https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/wd-blue-hdd/product-brief-western-digital-wd-blue-pc-hdd.pdf", "note": "Operação de 0 a 60 °C (WD Blue)." },
+    { "id": "seagate-barracuda-hdd", "kind": "storage", "pattern": "ST\\d+DM\\d", "limitC": 60, "source": "https://www.seagate.com/content/dam/seagate/en/content-fragments/products/datasheets/barracuda-3-5-hdd/barracuda-3-5-hdd-DS17-2-2603US-en_US.pdf", "note": "Operação de 0 a 60 °C (Seagate BarraCuda)." },
+    { "id": "ddr4-ddr5", "kind": "memory", "pattern": ".", "limitC": 85, "source": "https://www.micron.com/", "note": "Faixa normal até 85 °C (folhas de dados Micron citando o JEDEC)." },
+    { "id": "vrm", "kind": "vrm", "pattern": ".", "limitC": null, "source": null, "note": "O sensor da placa-mãe não mede a junção do componente: sem referência." }
+  ]
+}

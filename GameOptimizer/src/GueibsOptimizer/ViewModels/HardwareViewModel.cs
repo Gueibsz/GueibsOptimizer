@@ -105,9 +105,28 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
         _monitor.Release();
     }
 
+    /// <summary>13.7: temperaturas x limite do fabricante, só com o PC sob carga.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<string> ThermalLines { get; } = [];
+    [ObservableProperty] private string _thermalStatus = "Sem carga pesada agora: a comparação aparece quando a CPU passa de 50% por 10 s ou a GPU passa de 50%.";
+    private ThermalLoadGate? _thermalGate;
+
+    private IReadOnlyList<string> Thermal(HardwareSnapshot snapshot, HardwareSummary s, out bool loaded)
+    {
+        loaded = false;
+        try
+        {
+            var file = ThermalRanges.Default;
+            _thermalGate ??= new ThermalLoadGate(file.Load);
+            loaded = _thermalGate.Update(snapshot.Time, s.CpuLoad, s.GpuLoad);
+            return loaded ? ThermalRanges.Describe(file, snapshot) : [];
+        }
+        catch (System.IO.InvalidDataException) { return []; }
+    }
+
     private void OnSnapshot(HardwareSnapshot snapshot)
     {
         var s = HardwareSummary.From(snapshot);
+        var thermal = Thermal(snapshot, s, out bool loaded);
         var net = _network.Sample(snapshot.Time);
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
@@ -132,6 +151,14 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
                     ? "Temperatura da CPU indisponível: a leitura de sensores da CPU exige o driver PawnIO (pawnio.eu) instalado. GPU, RAM e discos funcionam sem ele."
                     : string.Empty;
             CpuSensorsMissing = s.CpuTemp is null;
+            ThermalStatus = loaded
+                ? "Sob carga: temperaturas comparadas com o limite do fabricante."
+                : "Sem carga pesada agora: a comparação aparece quando a CPU passa de 50% por 10 s ou a GPU passa de 50%.";
+            if (!ThermalLines.SequenceEqual(thermal))
+            {
+                ThermalLines.Clear();
+                foreach (var line in thermal) ThermalLines.Add(line);
+            }
         });
     }
 
