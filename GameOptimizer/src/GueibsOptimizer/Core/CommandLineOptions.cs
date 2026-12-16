@@ -17,6 +17,7 @@ public enum SetupCommand
 ///   --dry-run --report  sem janela: grava em log (e no console, se houver) o que o Boost alteraria
 ///   --weekly            revisão semanal silenciosa (Fase 2)
 ///   --autostart         aberto pela tarefa de logon: inicia minimizado
+///   --apply-profile &lt;nome ou arquivo.gopro&gt; [--dry-run] [--no-restore-point]  aplica um perfil sem janela
 ///   --autostart-off / --defender-add / --uninstall-cleanup / --migrate-legacy / --install-components &lt;lista&gt;  (instalador)
 /// </summary>
 public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, IReadOnlyList<string> Unknown)
@@ -42,13 +43,19 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
     public string? ReportPath { get; init; }
     public string? BaselinePath { get; init; }
 
+    /// <summary>--apply-profile &lt;nome ou arquivo.gopro&gt;: aplica um perfil sem janela ("" = não informado).</summary>
+    public string? ApplyProfile { get; init; }
+
+    /// <summary>--no-restore-point (com --apply-profile): segue sem criar ponto de restauração.</summary>
+    public bool NoRestorePoint { get; init; }
+
     /// <summary>--install-components: só nomes conhecidos (pawnio, presentmon); o resto é ignorado.</summary>
     public IReadOnlyList<string> Components { get; init; } = [];
 
     public static CommandLineOptions Parse(IEnumerable<string> args)
     {
-        bool dryRun = false, report = false, weekly = false, autoStart = false, elevated = false, selfTest = false, fullScreen = false;
-        string? screenshots = null, suite = null, reportPath = null, baseline = null, components = null;
+        bool dryRun = false, report = false, weekly = false, autoStart = false, elevated = false, selfTest = false, fullScreen = false, noRestorePoint = false;
+        string? screenshots = null, suite = null, reportPath = null, baseline = null, components = null, applyProfile = null;
         var setup = SetupCommand.None;
         var unknown = new List<string>();
         var list = args.ToList();
@@ -73,6 +80,10 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
                     else unknown.Add(raw);
                     break;
                 case "--fullscreen": fullScreen = true; break;
+                case "--apply-profile":
+                    applyProfile = HasValue() ? list[++i].Trim() : string.Empty;
+                    break;
+                case "--no-restore-point": noRestorePoint = true; break;
                 case "--dry-run" or "/dry-run" or "--simular": dryRun = true; break;
                 case "--report" or "/report":
                     report = true;
@@ -103,6 +114,7 @@ public sealed record CommandLineOptions(bool DryRun, bool Report, bool Weekly, I
         {
             AutoStart = autoStart, Setup = setup, Elevated = elevated, ScreenshotsDir = screenshots, FullScreen = fullScreen,
             SelfTest = selfTest, Suite = suite, ReportPath = reportPath, BaselinePath = baseline,
+            ApplyProfile = applyProfile, NoRestorePoint = noRestorePoint,
             Components = Services.AppComponentsInstaller.ParseList(components)
         };
     }

@@ -48,6 +48,12 @@ public partial class App : Application
             return;
         }
 
+        if (options.ApplyProfile is not null)
+        {
+            RunApplyProfile(options);
+            return;
+        }
+
         if (options.Weekly)
         {
             RunWeeklyReview(options.DryRun);
@@ -374,6 +380,43 @@ public partial class App : Application
             stdout.Write(Environment.NewLine + text);
         }
         Shutdown(0);
+    }
+
+    /// <summary>
+    /// --apply-profile: aplica um perfil sem janela. Precisa de administrador (fora da simulação): não pede elevação
+    /// sozinho, porque a saída no console da janela que chamou se perderia. Código de saída em SilentExit.
+    /// </summary>
+    private async void RunApplyProfile(CommandLineOptions options)
+    {
+        var logger = _logger!;
+        bool console = AttachConsole(AttachParentProcess);
+        using var stdout = console ? new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true } : null;
+        var output = stdout ?? TextWriter.Null;
+        int exit;
+        try
+        {
+            output.WriteLine();
+            if (!options.DryRun && !AdminCheck.IsAdministrator())
+            {
+                output.WriteLine("--apply-profile precisa ser executado como administrador (ou use --dry-run para só ver o plano).");
+                exit = SilentExit.NotAdmin;
+            }
+            else
+            {
+                var ctx = new TweakContext(logger, new BackupStore(AppPaths.BackupFile), options.DryRun);
+                var registry = TweakRegistry.CreateDefault(ctx);
+                var cli = new SilentProfileCli(new ProfileService(registry, logger), registry, new ScoreService(logger),
+                    new RestorePointService(ctx.Shell, logger), logger, output, options.DryRun);
+                exit = await cli.RunAsync(options.ApplyProfile!, createRestorePoint: !options.NoRestorePoint);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.Error("Falha no --apply-profile", ex);
+            output.WriteLine($"Erro: {ex.Message}");
+            exit = SilentExit.SomeFailed;
+        }
+        Shutdown(exit);
     }
 
     /// <summary>
