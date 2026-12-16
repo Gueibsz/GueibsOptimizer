@@ -265,5 +265,7 @@
   "O programa já não estava instalado.": "El programa ya no estaba instalado.",
   "Desinstalado; reinicie o PC para concluir.": "Desinstalado; reinicia el PC para terminar.",
   "Desinstalação cancelada.": "Desinstalación cancelada.",
-  "O desinstalador terminou com o código 0x{0}.": "El desinstalador terminó con el código 0x{0}."
+  "O desinstalador terminou com o código 0x{0}.": "El desinstalador terminó con el código 0x{0}.",
+  "Serviço (vale no próximo início do Windows)": "Servicio (vale en el próximo inicio de Windows)",
+  "Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas. Serviços de outros fabricantes que iniciam com o Windows também aparecem: desativar passa o serviço para Manual (o programa ainda consegue iniciá-lo quando precisar) e vale no próximo início do Windows. Serviços da Microsoft, de segurança, de anti-cheat, de rede e de acesso remoto nunca aparecem.": "No se borra nada: los elementos se desactivan como en el Administrador de tareas y se pueden reactivar aquí o en la pestaña Restauración. Las tareas internas de Windows no se muestran. También aparecen los servicios de otros fabricantes que se inician con Windows: desactivar pasa el servicio a Manual (el programa aún puede iniciarlo cuando lo necesite) y vale en el próximo inicio de Windows. Los servicios de Microsoft, de seguridad, de anti-cheat, de red y de acceso remoto nunca aparecen."
 }

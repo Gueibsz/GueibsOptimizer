@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using GueibsOptimizer.Core;
@@ -76,6 +76,7 @@ public sealed class StartupService(TweakContext ctx) : IUndoProvider
         AddFolder(items, StartupSource.FolderCommon, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup));
 
         // Tarefas do próprio Windows (\Microsoft\...) ficam de fora para evitar desativar componentes do sistema.
+        AddServices(items);
         foreach (var task in TaskSchedulerCom.ListLogonTasks()
                      .Where(t => !t.Path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase)))
         {
@@ -88,6 +89,13 @@ public sealed class StartupService(TweakContext ctx) : IUndoProvider
 
     public async Task DisableAsync(StartupItem item)
     {
+        if (item.Source == StartupSource.Service)
+        {
+            // Manual, nunca Desativado: o programa ainda consegue iniciar o serviço quando precisar.
+            ctx.Registry.Set(item.BackupId, RegHive.LocalMachine, ServicesKey + "\\" + item.Key, "Start", RegistryValueData.DWord(ServiceStartup.Manual));
+            ctx.Logger.Info($"Inicialização: serviço {item.Key} passou para Manual (vale no próximo início do Windows).");
+            return;
+        }
         if (item.Source == StartupSource.ScheduledTask)
         {
             if (ctx.DryRun) { ctx.Logger.Simulated($"Desativar tarefa de logon {item.Key}"); return; }
@@ -126,6 +134,11 @@ public sealed class StartupService(TweakContext ctx) : IUndoProvider
             if (!TaskSchedulerCom.SetEnabled(folder, name, true))
                 throw new InvalidOperationException($"Não foi possível reativar a tarefa {key}.");
         }
+        else if (source == StartupSource.Service)
+        {
+            if (ctx.Registry.Restore(id) == 0)
+                ctx.Registry.Set(id, RegHive.LocalMachine, ServicesKey + "\\" + key, "Start", RegistryValueData.DWord(ServiceStartup.Automatic));
+        }
         else if (ctx.Registry.Restore(id) == 0)
         {
             // Desativado fora do app: grava o estado "ativado".
@@ -136,6 +149,37 @@ public sealed class StartupService(TweakContext ctx) : IUndoProvider
         if (!ctx.DryRun) ctx.Backup.RemoveTweak(id);
         ctx.Logger.Info($"Inicialização: {Path.GetFileName(key)} reativado.");
         return Task.CompletedTask;
+    }
+
+    private const string ServicesKey = @"SYSTEM\CurrentControlSet\Services";
+
+    /// <summary>Serviços com início Automático que passam pelo filtro (outros fabricantes, nada de segurança ou anti-cheat).</summary>
+    private void AddServices(List<StartupItem> items)
+    {
+        try
+        {
+            using var baseKey = RegistryTweak.OpenBase(RegHive.LocalMachine);
+            using var services = baseKey.OpenSubKey(ServicesKey);
+            if (services is null) return;
+            foreach (var name in services.GetSubKeyNames())
+            {
+                using var svc = services.OpenSubKey(name);
+                if (svc?.GetValue("Start") is not int start || svc.GetValue("Type") is not int type) continue;
+                if (svc.GetValue("ImagePath")?.ToString() is not { Length: > 0 } image) continue;
+                string display = svc.GetValue("DisplayName")?.ToString() ?? name;
+                if (display.StartsWith('@')) display = name; // nome vindo de recurso de DLL: fica o nome curto
+                if (!ServiceStartup.IsKind(start, type) || ServiceStartup.Blocked(name, display)) continue;
+                string command = Environment.ExpandEnvironmentVariables(image);
+                string? publisher = PublisherOf(command);
+                if (!ServiceStartup.IsThirdParty(publisher, CommandLineTools.ExtractExecutable(command))) continue;
+                items.Add(new StartupItem(StartupSource.Service, name, display, command, $@"HKLM\{ServicesKey}\{name}", publisher,
+                    start == ServiceStartup.Automatic));
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            ctx.Logger.Warn($"Não foi possível ler os serviços: {ex.Message}");
+        }
     }
 
     private void AddRun(List<StartupItem> items, StartupSource source, RegHive hive, string keyPath)

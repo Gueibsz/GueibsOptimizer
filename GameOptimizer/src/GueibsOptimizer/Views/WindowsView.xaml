@@ -188,7 +188,7 @@
                         </StackPanel>
                     </DockPanel>
                     <TextBlock Style="{StaticResource SubtitleText}" Margin="0,0,0,10"
-                               Text="{l:T 'Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas.'}" />
+                               Text="{l:T 'Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas. Serviços de outros fabricantes que iniciam com o Windows também aparecem: desativar passa o serviço para Manual (o programa ainda consegue iniciá-lo quando precisar) e vale no próximo início do Windows. Serviços da Microsoft, de segurança, de anti-cheat, de rede e de acesso remoto nunca aparecem.'}" />
                     <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,0,0,6" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StartupStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     <ItemsControl ItemsSource="{Binding StartupItems}">
                         <ItemsControl.ItemTemplate>

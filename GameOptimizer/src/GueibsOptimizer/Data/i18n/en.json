@@ -133,7 +133,6 @@
   "Máximo": "Maximum",
   "Média (Hz)": "Average (Hz)",
   "Nada aqui injeta código em jogos: o FPS vem de eventos do Windows (ETW) lidos pelo PresentMon, e o overlay é uma janela transparente comum. Seguro para jogos com anti-cheat.": "Nothing here injects code into games: FPS comes from Windows events (ETW) read by PresentMon, and the overlay is an ordinary transparent window. Safe for games with anti-cheat.",
-  "Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas.": "Nothing is deleted: items are disabled as in Task Manager and can be re-enabled here or in the Restore tab. Internal Windows tasks are not listed.",
   "Nenhum ajuste nesta categoria nesta versão do Windows.": "No tweaks in this category for this Windows version.",
   "Nenhuma alteração registrada até agora.": "No changes recorded so far.",
   "Nome": "Name",

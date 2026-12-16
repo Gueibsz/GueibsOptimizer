@@ -1,4 +1,4 @@
-namespace GueibsOptimizer.Models;
+﻿namespace GueibsOptimizer.Models;
 
 public enum StartupSource
 {
@@ -7,7 +7,10 @@ public enum StartupSource
     RunMachine32,
     FolderUser,
     FolderCommon,
-    ScheduledTask
+    ScheduledTask,
+
+    /// <summary>Serviço de outro fabricante com início Automático (desativar = passar para Manual).</summary>
+    Service
 }
 
 public sealed record StartupItem(
@@ -29,6 +32,7 @@ public sealed record StartupItem(
         StartupSource.RunMachine32 => "Registro 32 bits (todos)",
         StartupSource.FolderUser => "Pasta Inicializar (usuário)",
         StartupSource.FolderCommon => "Pasta Inicializar (todos)",
+        StartupSource.Service => "Serviço (vale no próximo início do Windows)",
         _ => "Tarefa agendada (logon)"
     };
 
