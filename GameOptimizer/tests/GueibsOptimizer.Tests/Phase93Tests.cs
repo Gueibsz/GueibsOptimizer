@@ -1,4 +1,4 @@
-using GueibsOptimizer.Services;
+﻿using GueibsOptimizer.Services;
 using GueibsOptimizer.Services.Tweaks;
 using GueibsOptimizer.ViewModels;
 using Xunit;
@@ -15,7 +15,7 @@ public class Phase93Tests
         var prefs = reg.All.Where(PreferencesViewModel.IsPreference).ToList();
         string[] expected = ["pref.show-file-extensions", "pref.show-hidden-files", "pref.numlock-on", "pref.dark-theme", "pref.detailed-bsod",
             "pref.verbose-logon", "pref.taskbar-left", "pref.taskbar-search-hidden", "pref.taskbar-taskview-hidden", "pref.snap-off",
-            "pref.snap-assist-off", "pref.snap-layouts-off"];
+            "pref.snap-assist-off", "pref.snap-layouts-off", "pref.transparency-off"];
         Assert.Equal(expected.Order(), prefs.Select(p => p.Id).Order());
         Assert.All(prefs, p =>
         {

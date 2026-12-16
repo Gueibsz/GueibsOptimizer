@@ -111,7 +111,7 @@
       "category": "Windows",
       "risk": "High",
       "points": 0,
-      "level": "Alto",
+      "level": "Extremo",
       "inBoost": false,
       "windowsVersions": [
         10,
@@ -139,7 +139,7 @@
       "category": "Windows",
       "risk": "High",
       "points": 0,
-      "level": "Alto",
+      "level": "Extremo",
       "inBoost": false,
       "windowsVersions": [
         10,

@@ -68,6 +68,8 @@ public static class ServicesUseless
             if (d.Registry.Count + d.ScheduledTasks.Count + d.Commands.Count > 0 || d.Services.Count == 0)
                 errors.Add($"{d.Id}: só serviços");
             if (d.InBoost || d.Points != 0) errors.Add($"{d.Id}: fica fora do Boost e da pontuação");
+            // BUG-055: risco Alto só no nível Extremo, como todo o catálogo.
+            if (d.Risk == "High" && d.Level != "Extremo") errors.Add($"{d.Id}: risco High exige nível Extremo");
             foreach (var s in d.Services)
             {
                 if (!Candidates.Contains(s.Name)) errors.Add($"{d.Id}: {s.Name} não está na lista fechada");

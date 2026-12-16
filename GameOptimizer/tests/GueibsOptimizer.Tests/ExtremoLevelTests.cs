@@ -1,4 +1,4 @@
-using GueibsOptimizer.Core;
+﻿using GueibsOptimizer.Core;
 using GueibsOptimizer.Models;
 using GueibsOptimizer.Services;
 using GueibsOptimizer.Services.Tweaks;
@@ -88,7 +88,9 @@ public class ExtremoLevelTests
     [
         "extreme.search-indexing-off", "extreme.sysmain-off", "extreme.delivery-optimization-p2p-off",
         "extreme.power-throttling-off", "extreme.mmcss-games", "extreme.error-reporting-off",
-        "extreme.global-timer-resolution"
+        "extreme.global-timer-resolution",
+        // 13.2 (BUG-055): serviços que trocam uma função (impressão, Xbox) e pedem confirmação dupla.
+        "services.print-spooler-manual", "services.xbox-off"
     ];
 
     [Fact]
