@@ -517,6 +517,58 @@
           "default": "400"
         }
       ]
+    },
+    {
+      "id": "pref.transparency-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Maximo",
+      "inBoost": false,
+      "name": "Desligar a transparência das janelas",
+      "description": "Deixa a barra de tarefas, o Menu Iniciar e a Central de Ações opacos, como a chave \"Efeitos de transparência\" das Configurações.",
+      "info": {
+        "long": "Grava EnableTransparency = 0 em HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize. É o mesmo valor que a chave \"Efeitos de transparência\" em Configurações > Personalização > Cores muda. A Microsoft não documenta esse valor de registro; o app usa o que a própria tela das Configurações grava. As animações já são cobertas pelo ajuste de efeitos visuais.",
+        "benefit": "Preferência visual. Em PCs com vídeo integrado fraco pode aliviar um pouco a GPU na área de trabalho; em jogos não muda nada que se possa prometer.",
+        "risk": "Baixo. Só muda a aparência.",
+        "notes": "Desfazer devolve o valor exato de antes. Também pode ser desfeito pela chave nas Configurações."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "type": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "privacy.language-list-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Não enviar a lista de idiomas aos sites",
+      "description": "Impede que sites leiam a lista de idiomas do Windows para mostrar conteúdo local.",
+      "info": {
+        "long": "Grava HttpAcceptLanguageOptOut = 1 em HKCU\\Control Panel\\International\\User Profile. É a opção \"Permitir que os sites acessem minha lista de idiomas para fornecer conteúdo local\" em Configurações > Privacidade e segurança > Geral, documentada pela Microsoft na lista de conexões do Windows com serviços da Microsoft.",
+        "benefit": "Privacidade: sites deixam de receber a lista de idiomas do Windows. Não muda o desempenho.",
+        "risk": "Baixo. Alguns sites podem abrir no idioma errado até você escolher.",
+        "notes": "Desfazer apaga o valor se ele não existia antes, ou devolve o valor anterior."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\International\\User Profile",
+          "name": "HttpAcceptLanguageOptOut",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
     }
   ]
 }

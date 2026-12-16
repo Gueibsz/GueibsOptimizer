@@ -31,7 +31,7 @@ Fonte principal: o guia da Microsoft sobre serviços [F2]. Ele vale para o Windo
 | Fax | Manual (nem sempre instalado) | Enviar e receber fax pelo PC | Não: o serviço já fica parado até ser usado | **IMPLEMENTAR**, Desativado, risco Baixo |
 | RetailDemo | Manual | Modo de demonstração de loja | Não | **IMPLEMENTAR**, Desativado, risco Baixo |
 | MapsBroker | Automático (atrasado) | Mapas offline [F2: "Disabling this service stops apps from accessing maps"] | Não comprovado | **Já existia**: fica em Manual no ajuste `services.safe-manual` (Fase 9.2); só foi ligado à lista |
-| RemoteRegistry | Desativado em muitas instalações; o app lê o real | Administração remota do registro [F2, que diz "Do not disable" para o Server] | Não; o ganho é de segurança | **IMPLEMENTAR**, Desativado, risco Baixo. Se já estiver desativado, aparece como aplicado |
+| RemoteRegistry | Desativado em muitas instalações; o app lê o real | Administração remota do registro [F2, que diz "Do not disable" para o Server] | Não; o ganho é de segurança | **NÃO IMPLEMENTAR**: já vem Desativado no Windows 10/11, então o ajuste não mudaria nada (BUG-054) |
 | DiagTrack | Automático | Envio de diagnóstico | Não comprovado | **Já existia**: ligado ao `privacy.telemetry-services` |
 | SysMain | Automático | Pré-carregamento de apps | Pequeno em SSD | **Já existia**: `extreme.sysmain-off` (nível Extremo); ligado |
 | Spooler | Automático | Toda impressão, inclusive "Imprimir em PDF" [F2: "you can't print or see your printers"] | Não comprovado para jogos | **ADAPTAR**: Manual (não Desativado), risco Alto com confirmação dupla e aviso. É a única exceção à lista de serviços protegidos |

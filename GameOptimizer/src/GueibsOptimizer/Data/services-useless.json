@@ -79,33 +79,6 @@
       ]
     },
     {
-      "id": "services.remote-registry-off",
-      "category": "Windows",
-      "risk": "Low",
-      "points": 0,
-      "level": "Alto",
-      "inBoost": false,
-      "windowsVersions": [
-        10,
-        11
-      ],
-      "name": "Desativar o Registro Remoto",
-      "description": "Garante que o serviço Registro Remoto fique Desativado, para que ninguém pela rede altere o registro deste PC.",
-      "info": {
-        "long": "Serviço RemoteRegistry: tipo de inicialização Desativado. Ele permite alterar o registro deste PC por outro computador da rede. Em muitas instalações do Windows 10 e 11 ele já vem desativado; o app lê o tipo real e, se já estiver desativado, mostra como aplicado.",
-        "benefit": "Segurança: menos uma porta de administração remota. Não muda o desempenho.",
-        "risk": "Baixo em PC de casa. Para de funcionar: ferramentas de administração de empresas que leem o registro pela rede. Não afeta a Área de Trabalho Remota nem outros programas de acesso remoto.",
-        "notes": "Desfazer devolve o tipo de inicialização exato que o serviço tinha antes (inclusive início atrasado). Também há \"Restaurar serviços originais\" na aba Restauração."
-      },
-      "services": [
-        {
-          "name": "RemoteRegistry",
-          "startup": "Disabled",
-          "default": "Disabled"
-        }
-      ]
-    },
-    {
       "id": "services.smart-card-off",
       "category": "Windows",
       "risk": "Medium",

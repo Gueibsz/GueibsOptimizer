@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -33,7 +33,7 @@ public static class ServicesUseless
     /// <summary>Todos os serviços que esta lista pode conter (lista fechada).</summary>
     public static readonly HashSet<string> Candidates = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Fax", "RetailDemo", "RemoteRegistry", "SCardSvr", "Spooler",
+        "Fax", "RetailDemo", "SCardSvr", "Spooler",
         "XblAuthManager", "XblGameSave", "XboxGipSvc", "XboxNetApiSvc"
     };
 
@@ -72,6 +72,8 @@ public static class ServicesUseless
             {
                 if (!Candidates.Contains(s.Name)) errors.Add($"{d.Id}: {s.Name} não está na lista fechada");
                 if (!seen.Add(s.Name)) errors.Add($"{d.Id}: {s.Name} repetido");
+                // BUG-054: gravar o próprio padrão do Windows não muda nada e aparece "aplicado" num Windows padrão.
+                if (string.Equals(s.Startup, s.Default, StringComparison.OrdinalIgnoreCase)) errors.Add($"{d.Id}: {s.Name} já é {s.Default} por padrão");
                 if (NeedConfirmation.Contains(s.Name) && d.Risk != "High") errors.Add($"{d.Id}: {s.Name} exige risco High (confirmação dupla)");
             }
         }
