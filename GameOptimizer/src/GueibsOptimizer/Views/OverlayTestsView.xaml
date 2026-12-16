@@ -142,6 +142,48 @@
                 </StackPanel>
             </Border>
 
+            <!-- 13.5: App da NVIDIA (somente leitura) e guia de configurações globais -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0"
+                    Visibility="{Binding HasNvidia, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <StackPanel DataContext="{Binding Nvidia}">
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'App da NVIDIA'}" />
+                        <c:InfoButton Title="{l:T 'App da NVIDIA'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'Mostra quanto processador e memória os processos do app da NVIDIA usam, medidos por 5 segundos. Só lê: o app não fecha processos, não desinstala nada e não mexe no driver. O uso de GPU por processo não é medido. O G-Assist é o assistente de IA do app da NVIDIA; a NVIDIA não publica um passo a passo oficial para removê-lo, então o botão abre a página oficial dele.'}" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{l:T 'Medir o app da NVIDIA'}" Command="{Binding MeasureCommand}" Margin="0,0,8,8"
+                                IsEnabled="{Binding IsMeasuring, Converter={StaticResource InverseBool}}" />
+                        <Button Content="{l:T 'Página oficial do G-Assist'}" Command="{Binding OpenGAssistPageCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,3" FontSize="12.5"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="." Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Expander Header="{l:T 'Guia de configurações globais da NVIDIA'}" Margin="0,8,0,0" Foreground="{DynamicResource TextBrush}">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,6"
+                                       Text="{l:T 'Só orientação, com base na ajuda oficial do Painel de Controle NVIDIA. O app não aplica estas configurações: mude no Painel de Controle NVIDIA ou no app da NVIDIA. Nenhuma delas tem ganho garantido; meça antes e depois com Comparar FPS.'}" />
+                            <ItemsControl ItemsSource="{Binding Guide}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,8">
+                                            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Setting" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock TextWrapping="Wrap" FontSize="12.5"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="WhatItDoes" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="WhenItHelps" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Risk" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
             <!-- 3.2: Medidor de DPC/ISR -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0"
                     Visibility="{Binding HasDpc, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">

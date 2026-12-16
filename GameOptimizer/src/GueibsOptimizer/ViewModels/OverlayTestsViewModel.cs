@@ -47,6 +47,10 @@ public sealed partial class OverlayTestsViewModel : ObservableObject
     public DpcLatencyViewModel? Dpc { get; init; }
     public bool HasDpc => Dpc is not null;
 
+    /// <summary>13.5: app da NVIDIA (somente leitura) e guia de configurações globais.</summary>
+    public NvidiaAppViewModel? Nvidia { get; init; }
+    public bool HasNvidia => Nvidia is not null;
+
     /// <summary>Definido pelo App depois que a janela principal existe (o atalho global precisa de um HWND).</summary>
     public IOverlayController? Overlay { get; set; }
 

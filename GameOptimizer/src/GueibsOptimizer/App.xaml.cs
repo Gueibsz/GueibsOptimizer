@@ -184,7 +184,8 @@ public partial class App : Application
             Compare = new FpsCompareViewModel(_fps, new FpsMeasurementStore(options.ScreenshotsDir is null
                 ? FpsMeasurementStore.DefaultPath
                 : System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"gueibs-fps-{Guid.NewGuid():N}.json")), logger),
-            Dpc = new DpcLatencyViewModel(new DpcIsrMonitor(logger), logger)
+            Dpc = new DpcLatencyViewModel(new DpcIsrMonitor(logger), logger),
+            Nvidia = new NvidiaAppViewModel(logger)
         };
         var profileService = new ProfileService(registry, logger);
         var profiles = new ProfilesViewModel(profileService, registry, score, restorePoints, dialogs, logger);
