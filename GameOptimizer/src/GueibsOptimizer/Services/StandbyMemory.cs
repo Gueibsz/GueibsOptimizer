@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Management;
 using System.Runtime.InteropServices;
 using GueibsOptimizer.Core;
@@ -52,6 +52,39 @@ public sealed class StandbyCleaner(Logger logger, bool dryRun)
 }
 
 /// <summary>Leitura pelos contadores de desempenho do Windows (WMI) e limpeza pela mesma chamada do RAMMap.</summary>
+/// <summary>Resultado do botão manual (13.14): listas medidas antes e depois.</summary>
+public sealed record StandbyPurgeResult(bool Simulated, bool Success, MemoryLists? Before, MemoryLists? After);
+
+/// <summary>
+/// 13.14: "Limpar lista de espera" manual. Uma vez por clique, nunca em loop. A chamada usada
+/// (NtSetSystemInformation, SystemMemoryListInformation) não é documentada pela Microsoft; está dito na ajuda.
+/// </summary>
+public static class ManualStandbyPurge
+{
+    public static StandbyPurgeResult Run(Func<MemoryLists?> read, Func<bool> purge, bool dryRun, Logger logger)
+    {
+        var before = read();
+        if (dryRun)
+        {
+            logger.Simulated("Esvaziar a lista de memória em espera (uma vez)");
+            return new StandbyPurgeResult(true, true, before, before);
+        }
+        bool ok = purge();
+        logger.Info(ok ? "Lista de memória em espera esvaziada (manual)." : "Não foi possível esvaziar a lista de memória em espera.");
+        return new StandbyPurgeResult(false, ok, before, ok ? read() : before);
+    }
+
+    private static string Gb(ulong b) => $"{b / (1024d * 1024 * 1024):0.0} GB";
+
+    public static string Describe(StandbyPurgeResult r)
+    {
+        if (r.Simulated) return "Simulação: a lista em espera seria esvaziada uma vez.";
+        if (!r.Success) return "Não foi possível esvaziar a lista em espera (precisa do app aberto como administrador).";
+        if (r.Before is not { } b || r.After is not { } a) return "Lista em espera esvaziada. Não foi possível medir antes e depois.";
+        return $"Em espera: {Gb(b.StandbyBytes)} → {Gb(a.StandbyBytes)} · livre: {Gb(b.FreeBytes)} → {Gb(a.FreeBytes)} (medido). O Windows volta a encher essa lista com o uso; é normal.";
+    }
+}
+
 public static class StandbyMemoryNative
 {
     /// <summary>Contadores documentados "Memória": Free &amp; Zero Page List Bytes e Standby Cache (Core, Normal, Reserve).</summary>

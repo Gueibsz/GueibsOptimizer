@@ -203,6 +203,27 @@ public sealed partial class HomeViewModel
         }
     }
 
+    /// <summary>13.14: botão manual "Limpar lista de espera" (uma vez por clique). Definido pelo App.</summary>
+    public Func<StandbyPurgeResult>? PurgeStandby { get; set; }
+    [ObservableProperty] private bool _isPurgingStandby;
+
+    [RelayCommand]
+    private async Task PurgeStandbyAsync()
+    {
+        if (PurgeStandby is null || IsPurgingStandby) return;
+        IsPurgingStandby = true;
+        try
+        {
+            var r = await Task.Run(PurgeStandby);
+            MemoryStatus = ManualStandbyPurge.Describe(r);
+        }
+        finally
+        {
+            IsPurgingStandby = false;
+            SampleLive();
+        }
+    }
+
     [RelayCommand] private void OpenCleanup() => _dash?.OpenCleanup();
     [RelayCommand] private void OpenCheckup() => _dash?.OpenCheckup();
     [RelayCommand] private void OpenMaintenance() => _dash?.OpenCleanup();

@@ -217,8 +217,14 @@
                         </TextBlock>
                         <ProgressBar Value="{Binding MemoryPercent, Mode=OneWay}" Maximum="100" Margin="0,4,0,2" AutomationProperties.Name="Memória em uso" />
                         <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="MemoryText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                        <Button Content="{l:T 'Limpar memória'}" Command="{Binding CleanMemoryCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                IsEnabled="{Binding IsCleaningMemory, Converter={StaticResource InverseBool}}" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{l:T 'Limpar memória'}" Command="{Binding CleanMemoryCommand}" Margin="0,0,8,4"
+                                    IsEnabled="{Binding IsCleaningMemory, Converter={StaticResource InverseBool}}" />
+                            <Button Content="{l:T 'Limpar lista de espera'}" Command="{Binding PurgeStandbyCommand}" Margin="0,0,4,4"
+                                    IsEnabled="{Binding IsPurgingStandby, Converter={StaticResource InverseBool}}" />
+                            <c:InfoButton Title="{l:T 'Limpar lista de espera'}" VerticalAlignment="Center"
+                                          Text="{l:T 'Esvazia uma vez a lista de memória em espera: arquivos que o Windows guardou na RAM para abrir mais rápido. A memória livre sobe na hora, mas o Windows volta a encher a lista com o uso, e o que estava lá é lido do disco de novo. Só ajuda em casos raros de engasgo com a memória livre quase zerada. O app não repete isso sozinho (o modo automático fica no Modo Jogo). Usa uma função do Windows que a Microsoft não documenta. Precisa do app aberto como administrador.'}" />
+                        </WrapPanel>
                         <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"
                                    Visibility="{Binding MemoryStatus, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="MemoryStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     </StackPanel>
