@@ -490,6 +490,33 @@
       "registry": [
         { "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "type": "DWord", "value": 1, "default": null }
       ]
+    },
+    {
+      "id": "windows.menu-show-delay",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Maximo",
+      "inBoost": false,
+      "name": "Menus abrem mais rápido (200 ms)",
+      "description": "Diminui de 400 para 200 milissegundos a espera antes de um submenu abrir quando o mouse para sobre ele.",
+      "notice": "Vale depois de sair e entrar de novo na conta.",
+      "info": {
+        "long": "Grava MenuShowDelay = 200 em HKCU\\Control Panel\\Desktop. É o tempo, em milissegundos, que o Windows espera antes de abrir um submenu quando o mouse para sobre o item (documentado em SystemParametersInfo, SPI_SETMENUSHOWDELAY). O padrão do Windows é 400. O app usa 200 e não 0: com 0, qualquer passagem do mouse por cima abre submenus sem querer.",
+        "benefit": "Preferência: os submenus aparecem antes. Não muda o desempenho de jogos nem do PC.",
+        "risk": "Baixo. Só muda o tempo de espera dos submenus.",
+        "notes": "Desfazer devolve o valor exato de antes. O Windows lê esse valor ao entrar na conta, então a mudança vale depois de sair e entrar de novo."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "type": "String",
+          "value": "200",
+          "default": "400"
+        }
+      ]
     }
   ]
 }

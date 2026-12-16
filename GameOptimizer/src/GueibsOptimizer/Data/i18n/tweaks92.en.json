@@ -128,5 +128,13 @@
   "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableImageCreator = 1 (0x1)": "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableImageCreator = 1 (0x1)",
   "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableCocreator = 1 (0x1)": "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableCocreator = 1 (0x1)",
   "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableGenerativeFill = 1 (0x1)": "• HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint\\DisableGenerativeFill = 1 (0x1)",
-  "• HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableClickToDo = 1 (0x1)": "• HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableClickToDo = 1 (0x1)"
+  "• HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableClickToDo = 1 (0x1)": "• HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI\\DisableClickToDo = 1 (0x1)",
+  "Menus abrem mais rápido (200 ms)": "Menus open faster (200 ms)",
+  "Diminui de 400 para 200 milissegundos a espera antes de um submenu abrir quando o mouse para sobre ele.": "Lowers from 400 to 200 milliseconds the wait before a submenu opens when the mouse rests on it.",
+  "Vale depois de sair e entrar de novo na conta.": "Takes effect after you sign out and sign back in.",
+  "Grava MenuShowDelay = 200 em HKCU\\Control Panel\\Desktop. É o tempo, em milissegundos, que o Windows espera antes de abrir um submenu quando o mouse para sobre o item (documentado em SystemParametersInfo, SPI_SETMENUSHOWDELAY). O padrão do Windows é 400. O app usa 200 e não 0: com 0, qualquer passagem do mouse por cima abre submenus sem querer.": "Writes MenuShowDelay = 200 to HKCU\\Control Panel\\Desktop. It is the time, in milliseconds, Windows waits before opening a submenu when the mouse rests on the item (documented in SystemParametersInfo, SPI_SETMENUSHOWDELAY). The Windows default is 400. The app uses 200, not 0: with 0, any mouse pass over an item opens submenus by accident.",
+  "Preferência: os submenus aparecem antes. Não muda o desempenho de jogos nem do PC.": "Preference: submenus show up sooner. It does not change game or PC performance.",
+  "Baixo. Só muda o tempo de espera dos submenus.": "Low. It only changes how long submenus wait.",
+  "Desfazer devolve o valor exato de antes. O Windows lê esse valor ao entrar na conta, então a mudança vale depois de sair e entrar de novo.": "Undo restores the exact previous value. Windows reads this value at sign-in, so the change applies after you sign out and back in.",
+  "• HKCU\\Control Panel\\Desktop\\MenuShowDelay = \"200\"": "• HKCU\\Control Panel\\Desktop\\MenuShowDelay = \"200\""
 }
