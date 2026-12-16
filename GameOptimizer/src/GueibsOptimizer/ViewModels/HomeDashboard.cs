@@ -203,6 +203,28 @@ public sealed partial class HomeViewModel
         }
     }
 
+    /// <summary>13.15: diagnóstico rápido (só leitura). Definido pelo App; só roda quando a pessoa clica.</summary>
+    public Func<Task<IReadOnlyList<CheckItem>>>? QuickDiagnose { get; set; }
+    public System.Collections.ObjectModel.ObservableCollection<CheckItem> Needs { get; } = [];
+    [ObservableProperty] private bool _isDiagnosing;
+    [ObservableProperty] private string _needsSummary = "Clique em Verificar agora para um diagnóstico rápido.";
+
+    [RelayCommand]
+    private async Task RunQuickDiagnosisAsync()
+    {
+        if (QuickDiagnose is null || IsDiagnosing) return;
+        IsDiagnosing = true;
+        NeedsSummary = "Verificando...";
+        try
+        {
+            var needs = QuickDiagnosis.Needs(await QuickDiagnose());
+            Needs.Clear();
+            foreach (var n in needs) Needs.Add(n);
+            NeedsSummary = needs.Count == 0 ? "Nada pede atenção agora." : needs.Count == 1 ? "1 item pede atenção." : $"{needs.Count} itens pedem atenção.";
+        }
+        finally { IsDiagnosing = false; }
+    }
+
     /// <summary>13.14: botão manual "Limpar lista de espera" (uma vez por clique). Definido pelo App.</summary>
     public Func<StandbyPurgeResult>? PurgeStandby { get; set; }
     [ObservableProperty] private bool _isPurgingStandby;

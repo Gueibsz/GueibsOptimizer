@@ -248,6 +248,36 @@
                 </Border>
             </UniformGrid>
 
+            <!-- 13.15: O que seu PC precisa (diagnóstico rápido, só leitura) -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:T 'O que seu PC precisa'}" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'O que seu PC precisa'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'Diagnóstico rápido, só leitura: se o processador está sendo limitado por temperatura ou energia (medido agora), se o Windows registrou erros de hardware (WHEA) nos últimos 30 dias e a saúde que cada disco informa. Mostra só o que pede atenção, com o que fazer. Nada é alterado.'}" />
+                    </WrapPanel>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button Content="{l:T 'Verificar agora'}" Command="{Binding RunQuickDiagnosisCommand}" Margin="0,0,8,4"
+                                IsEnabled="{Binding IsDiagnosing, Converter={StaticResource InverseBool}}" />
+                        <TextBlock VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="NeedsSummary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Needs}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,4,0,0">
+                                    <WrapPanel>
+                                        <TextBlock FontWeight="SemiBold" Margin="0,0,6,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StatusText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    </WrapPanel>
+                                    <TextBlock TextWrapping="Wrap" FontSize="12.5"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Detail" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="HowToFix" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <!-- Fase 12: privacidade (telemetria) -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="18,12" DataContext="{Binding Telemetry}"
                     Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">

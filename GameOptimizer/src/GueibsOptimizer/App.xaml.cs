@@ -271,6 +271,7 @@ public partial class App : Application
         }
         home.ConfigureDashboard(new DashboardDeps(settings, restorePointsRaw, RestorePointReader.ReadAsync, cleanup, memory,
             OpenCleanup: () => GoTitle("Manutenção"), OpenCheckup: () => GoTitle("Hardware", 2), OpenWizard: () => GoTitle("Formatação")));
+        home.QuickDiagnose = () => QuickDiagnosis.RunAsync(ctx.Shell, logger);
         home.PurgeStandby = () => ManualStandbyPurge.Run(StandbyMemoryNative.Read, StandbyMemoryNative.Purge, options.DryRun, logger);
         home.ConfigurePerformance(new SystemSnapshotService(logger, () => startup.List().Count(i => i.Enabled)));
         fixesVm.OpenMaintenanceAction = () => GoTitle("Manutenção");
