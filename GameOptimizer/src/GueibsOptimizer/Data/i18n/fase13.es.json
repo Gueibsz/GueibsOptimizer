@@ -184,5 +184,18 @@
   "Pacotes que a limpeza pode remover: {0}": "Paquetes que la limpieza puede quitar: {0}",
   "O DISM recomenda a limpeza.": "DISM recomienda la limpieza.",
   "O DISM não recomenda a limpeza agora.": "DISM no recomienda la limpieza ahora.",
-  "O DISM não disse se recomenda a limpeza.": "DISM no dijo si recomienda la limpieza."
+  "O DISM não disse se recomenda a limpeza.": "DISM no dijo si recomienda la limpieza.",
+  "Para entrar na BIOS: Configurações > Sistema > Recuperação > Inicialização avançada > Reiniciar agora > Solucionar problemas > Opções avançadas > Configurações de Firmware UEFI. O app nunca altera a BIOS.": "Para entrar en la BIOS: Configuración > Sistema > Recuperación > Inicio avanzado > Reiniciar ahora > Solucionar problemas > Opciones avanzadas > Configuración de firmware UEFI. La app nunca cambia la BIOS.",
+  "Resizable BAR (estimativa)": "Resizable BAR (estimación)",
+  "Na BIOS, nesta ordem: desligue o CSM (inicialização só UEFI; o Windows precisa estar em disco GPT), ligue Above 4G Decoding e depois Re-Size BAR Support (na AMD também chamado Smart Access Memory).": "En la BIOS, en este orden: desactiva CSM (arranque solo UEFI; Windows debe estar en un disco GPT), activa Above 4G Decoding y después Re-Size BAR Support (en AMD también llamado Smart Access Memory).",
+  "Não foi possível determinar: o Windows não informa o ReBAR e só a ferramenta da NVIDIA (nvidia-smi) dá uma pista.": "No se pudo determinar: Windows no informa el ReBAR y solo la herramienta de NVIDIA (nvidia-smi) da una pista.",
+  "Depois confira no programa da placa de vídeo.": "Después compruébalo en el programa de la tarjeta gráfica.",
+  "Janela BAR1 de {0} MiB: o ReBAR provavelmente está ligado. Estimativa pela nvidia-smi.": "Ventana BAR1 de {0} MiB: el ReBAR probablemente está activado. Estimación por nvidia-smi.",
+  "Janela BAR1 de {0} MiB: o ReBAR provavelmente está desligado. Estimativa pela nvidia-smi. O ganho depende do jogo e pode ser nenhum.": "Ventana BAR1 de {0} MiB: el ReBAR probablemente está desactivado. Estimación por nvidia-smi. La mejora depende del juego y puede ser ninguna.",
+  "Turbo Boost / Precision Boost": "Turbo Boost / Precision Boost",
+  "Não foi possível ler o modo de boost do plano de energia.": "No se pudo leer el modo de boost del plan de energía.",
+  "Confira em Hardware > Monitor se o clock da CPU sobe acima do básico sob carga.": "Comprueba en Hardware > Monitor si el reloj de la CPU sube por encima del básico bajo carga.",
+  "O plano de energia atual desativa o boost do processador: a CPU fica no clock básico.": "El plan de energía actual desactiva el boost del procesador: la CPU se queda en el reloj básico.",
+  "Use um plano de energia Equilibrado ou de alto desempenho (Otimizações > Plano de energia). Se continuar, confira Turbo Boost (Intel) ou Precision Boost / Core Performance Boost (AMD) na BIOS.": "Usa un plan de energía Equilibrado o de alto rendimiento (Optimizaciones > Plan de energía). Si sigue igual, revisa Turbo Boost (Intel) o Precision Boost / Core Performance Boost (AMD) en la BIOS.",
+  "O plano de energia permite o boost do processador. Se ele também está ligado na BIOS, o Windows não informa.": "El plan de energía permite el boost del procesador. Si también está activado en la BIOS, Windows no lo informa."
 }

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using GueibsOptimizer.Core;
 using GueibsOptimizer.Models;
@@ -213,6 +213,61 @@ public static partial class CheckupRules
             $"Instale o AMD Chipset Software pela página oficial da AMD ({AmdDriversUrl}): escolha Chipsets e o soquete da sua placa-mãe.");
     }
 
+    public const string BiosEntry = "Para entrar na BIOS: Configurações > Sistema > Recuperação > Inicialização avançada > Reiniciar agora > Solucionar problemas > Opções avançadas > Configurações de Firmware UEFI. O app nunca altera a BIOS.";
+
+    /// <summary>BAR1 total (MiB) da saída de "nvidia-smi -q -d MEMORY", seção "BAR1 Memory Usage".</summary>
+    public static int? ParseBar1MiB(string output)
+    {
+        bool inBar1 = false;
+        foreach (var raw in output.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith("BAR1", StringComparison.OrdinalIgnoreCase)) { inBar1 = true; continue; }
+            if (!inBar1) continue;
+            var m = Regex.Match(line, @"^Total\s*:\s*(\d+)\s*MiB", RegexOptions.IgnoreCase);
+            if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v is > 0 and < 10_000_000) return v;
+            if (line.Length > 0 && !line.Contains(':')) inBar1 = false; // outra seção
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 13.11: Resizable BAR (estimativa). Com ReBAR ligado, o BAR1 da NVIDIA passa de 256 MiB (costuma ser do tamanho da VRAM).
+    /// Fora da NVIDIA (ou sem nvidia-smi) não há leitura confiável: "não foi possível determinar".
+    /// </summary>
+    public static CheckItem ResizableBar(int? bar1MiB)
+    {
+        const string title = "Resizable BAR (estimativa)";
+        const string order = "Na BIOS, nesta ordem: desligue o CSM (inicialização só UEFI; o Windows precisa estar em disco GPT), ligue Above 4G Decoding e depois Re-Size BAR Support (na AMD também chamado Smart Access Memory).";
+        if (bar1MiB is null)
+            return new(title, CheckStatus.Attention, "Não foi possível determinar: o Windows não informa o ReBAR e só a ferramenta da NVIDIA (nvidia-smi) dá uma pista.",
+                order + "\nDepois confira no programa da placa de vídeo.\n" + BiosEntry);
+        if (bar1MiB > 256)
+            return new(title, CheckStatus.Ok, $"Janela BAR1 de {bar1MiB} MiB: o ReBAR provavelmente está ligado. Estimativa pela nvidia-smi.", "Nada a fazer.");
+        return new(title, CheckStatus.Attention, $"Janela BAR1 de {bar1MiB} MiB: o ReBAR provavelmente está desligado. Estimativa pela nvidia-smi. O ganho depende do jogo e pode ser nenhum.",
+            order + "\n" + BiosEntry);
+    }
+
+    /// <summary>Valor AC de "powercfg /qh SCHEME_CURRENT SUB_PROCESSOR PERFBOOSTMODE" (primeiro 0x... da saída; independe do idioma).</summary>
+    public static int? ParsePowerIndex(string output)
+    {
+        var m = Regex.Match(output, @"0x([0-9a-fA-F]{1,8})");
+        return m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var v) ? v : null;
+    }
+
+    /// <summary>13.11: Turbo Boost / Precision Boost no plano de energia (0 = desativado). O que está na BIOS o Windows não informa.</summary>
+    public static CheckItem CpuBoost(int? perfBoostModeAc)
+    {
+        const string title = "Turbo Boost / Precision Boost";
+        if (perfBoostModeAc is null)
+            return new(title, CheckStatus.Attention, "Não foi possível ler o modo de boost do plano de energia.", "Confira em Hardware > Monitor se o clock da CPU sobe acima do básico sob carga.\n" + BiosEntry);
+        if (perfBoostModeAc == 0)
+            return new(title, CheckStatus.Attention, "O plano de energia atual desativa o boost do processador: a CPU fica no clock básico.",
+                "Use um plano de energia Equilibrado ou de alto desempenho (Otimizações > Plano de energia). Se continuar, confira Turbo Boost (Intel) ou Precision Boost / Core Performance Boost (AMD) na BIOS.\n" + BiosEntry);
+        return new(title, CheckStatus.Ok, "O plano de energia permite o boost do processador. Se ele também está ligado na BIOS, o Windows não informa.",
+            "Nada a fazer.");
+    }
+
     /// <summary>Converte o valor do DEVPKEY de velocidade de link (1 = 2.5 GT/s ... 5 = 32 GT/s) em geração.</summary>
     public static int GenFromLinkSpeed(int value) => value is >= 1 and <= 6 ? value : 0;
 }
@@ -259,8 +314,35 @@ public sealed class CheckupService(TweakRegistry registry, SystemInfoService inf
             CheckupRules.GpuDriver(gpus, DateTime.Today),
             .. (amdChipset is null ? Array.Empty<CheckItem>() : [amdChipset]),
             .. tweakChecks,
-            CheckupRules.RefreshRate(monitors)
+            CheckupRules.RefreshRate(monitors),
+            CheckupRules.ResizableBar(await ReadBar1Async(gpus)),
+            CheckupRules.CpuBoost(await ReadBoostAsync())
         ];
+    }
+
+    /// <summary>Só leitura: nvidia-smi -q -d MEMORY, e só se há GPU NVIDIA.</summary>
+    private async Task<int?> ReadBar1Async(IReadOnlyList<GpuInfo> gpus)
+    {
+        if (!gpus.Any(g => g.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase))) return null;
+        string exe = System.IO.Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
+        if (!System.IO.File.Exists(exe)) return null;
+        try
+        {
+            var r = await shell.RunAsync(exe, ["-q", "-d", "MEMORY"], TimeSpan.FromSeconds(20));
+            return r.Success ? CheckupRules.ParseBar1MiB(r.StdOut) : null;
+        }
+        catch (System.ComponentModel.Win32Exception ex) { logger.Warn($"nvidia-smi: {ex.Message}"); return null; }
+    }
+
+    /// <summary>Só leitura: powercfg /qh do plano atual.</summary>
+    private async Task<int?> ReadBoostAsync()
+    {
+        try
+        {
+            var r = await shell.RunAsync("powercfg.exe", ["/qh", "SCHEME_CURRENT", "SUB_PROCESSOR", "PERFBOOSTMODE"], TimeSpan.FromSeconds(15));
+            return r.Success ? CheckupRules.ParsePowerIndex(r.StdOut) : null;
+        }
+        catch (System.ComponentModel.Win32Exception ex) { logger.Warn($"powercfg: {ex.Message}"); return null; }
     }
 
     private async Task<IReadOnlyList<PcieLink>> ReadPcieAsync()
