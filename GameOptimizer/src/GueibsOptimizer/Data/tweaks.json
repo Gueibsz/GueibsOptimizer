@@ -400,7 +400,7 @@
         "long": "No serviço de agendamento multimídia (MMCSS): SystemResponsiveness = 10 (o padrão reserva 20% da CPU para tarefas de baixa prioridade; 10 é o mínimo aceito pelo Windows) e NetworkThrottlingIndex = 0xFFFFFFFF (desliga o limite de pacotes de rede aplicado durante a reprodução de mídia).",
         "benefit": "Mais tempo de CPU para os threads do jogo registrados no MMCSS e nenhum limite de rede vindo do agendador multimídia. O ganho é pequeno e depende do jogo; aparece mais em CPUs com poucos núcleos.",
         "risk": "Alto: programas em segundo plano (download, gravação, chamadas de voz) recebem menos CPU e podem engasgar. Não afeta a segurança do Windows.",
-        "notes": "Valores documentados pela Microsoft (Multimedia Class Scheduler Service). Desfazer volta os valores anteriores (padrão: 20 e 10)."
+        "notes": "SystemResponsiveness é documentado pela Microsoft (Multimedia Class Scheduler Service): valores abaixo de 10 ou acima de 100 viram 20, por isso o app usa 10 e não 0. NetworkThrottlingIndex não aparece na documentação atual da Microsoft; o efeito dele não é comprovado. Desfazer volta os valores anteriores (padrão: 20 e 10)."
       },
       "registry": [
         { "hive": "HKLM", "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "type": "DWord", "value": 10, "default": 20 },
