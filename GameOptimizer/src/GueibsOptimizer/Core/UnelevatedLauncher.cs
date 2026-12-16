@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 
@@ -39,7 +39,10 @@ public static class UnelevatedLauncher
     }
 
     /// <summary>Inicia <paramref name="path"/> sem elevação. Retorna o PID, ou null se nenhum processo doador serviu.</summary>
-    public static int? Start(string path, Action<string>? log = null)
+    public static int? Start(string path, Action<string>? log = null) => Start(path, null, log);
+
+    /// <summary>Igual, com argumentos (ex.: explorer.exe com um link, que abre o navegador padrão sem elevação).</summary>
+    public static int? Start(string path, string? arguments, Action<string>? log)
     {
         var me = WindowsIdentity.GetCurrent().User;
         int session = Process.GetCurrentProcess().SessionId;
@@ -51,7 +54,7 @@ public static class UnelevatedLauncher
                 foreach (var p in list)
                 {
                     if (p.SessionId != session || IsElevated(p.Id) != false) continue;
-                    if (TryStartWithTokenOf(p.Id, me, path, log) is { } pid) return pid;
+                    if (TryStartWithTokenOf(p.Id, me, path, arguments, log) is { } pid) return pid;
                 }
             }
             finally { foreach (var p in list) p.Dispose(); }
@@ -60,7 +63,7 @@ public static class UnelevatedLauncher
         return null;
     }
 
-    private static int? TryStartWithTokenOf(int donorPid, SecurityIdentifier? me, string path, Action<string>? log)
+    private static int? TryStartWithTokenOf(int donorPid, SecurityIdentifier? me, string path, string? arguments, Action<string>? log)
     {
         IntPtr process = OpenProcess(ProcessQueryLimitedInformation, false, donorPid);
         if (process == IntPtr.Zero) { log?.Invoke($"OpenProcess({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
@@ -73,7 +76,7 @@ public static class UnelevatedLauncher
                 if (me is null || id.User != me) { log?.Invoke($"Processo {donorPid} é de outra conta."); return null; }
             if (!DuplicateTokenEx(token, MaximumAllowed, IntPtr.Zero, SecurityImpersonation, TokenPrimary, out primary)) { log?.Invoke($"DuplicateTokenEx({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
             var si = new StartupInfo { cb = Marshal.SizeOf<StartupInfo>() };
-            if (!CreateProcessWithTokenW(primary, 0, path, null, CreateUnicodeEnvironment, IntPtr.Zero,
+            if (!CreateProcessWithTokenW(primary, 0, path, arguments is null ? null : $"\"{path}\" {arguments}", CreateUnicodeEnvironment, IntPtr.Zero,
                     System.IO.Path.GetDirectoryName(path), ref si, out var pi)) { log?.Invoke($"CreateProcessWithTokenW({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);

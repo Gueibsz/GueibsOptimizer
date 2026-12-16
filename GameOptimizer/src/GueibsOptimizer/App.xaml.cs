@@ -169,6 +169,8 @@ public partial class App : Application
         var windows = new WindowsViewModel(cleanup, startup, new RepairService(logger, options.DryRun),
             new WeeklyReviewService(ctx.Shell, logger), defender, dialogs, logger);
         windows.ConfigureMaintenance(new IntegrityToolRunner(logger, options.DryRun), restorePointsRaw, settings, ctx.Shell);
+        var diskReader = new DiskDiagnosticsReader(logger);
+        windows.MeasureDisk = diskReader.MeasureAsync;
         var restore = new RestoreViewModel(restoration, backup, dialogs, logger);
         var hardware = new HardwareViewModel(_hardware, systemInfo,
             new CheckupService(registry, systemInfo, ctx.Shell, logger), new WingetService(ctx.Shell, logger), dialogs, logger);

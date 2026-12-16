@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "notes": "Allowlist (Fase 13): o app só abre links https destes sites e estas telas exatas das Configurações. Nada é baixado.",
+  "hosts": [
+    "learn.microsoft.com",
+    "support.microsoft.com",
+    "www.nvidia.com",
+    "www.amd.com",
+    "www.intel.com",
+    "github.com",
+    "openmouse.app",
+    "control.openmouse.app"
+  ],
+  "settings": [
+    "ms-settings:cortana-windowssearch",
+    "ms-settings:display-advancedgraphics",
+    "ms-settings:recovery",
+    "ms-settings:gaming-gamemode"
+  ]
+}
