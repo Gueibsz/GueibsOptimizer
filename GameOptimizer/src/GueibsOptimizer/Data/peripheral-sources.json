@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": "13.16: software oficial por fabricante de mouse (VID USB). O app só abre estes links; não baixa nada e nunca grava no mouse.",
+  "hosts": [ "www.logitechg.com", "www.razer.com", "steelseries.com", "www.corsair.com" ],
+  "vendors": [
+    { "vid": "046D", "name": "Logitech", "software": "Logitech G HUB", "url": "https://www.logitechg.com/innovation/g-hub.html" },
+    { "vid": "1532", "name": "Razer", "software": "Razer Synapse", "url": "https://www.razer.com/synapse-4" },
+    { "vid": "1038", "name": "SteelSeries", "software": "SteelSeries GG", "url": "https://steelseries.com/gg" },
+    { "vid": "1B1C", "name": "Corsair", "software": "Corsair iCUE", "url": "https://www.corsair.com/us/en/s/icue" }
+  ],
+  "openMouse": {
+    "url": "https://github.com/OpenMouse-Project/openmouse",
+    "license": "AGPL-3.0",
+    "note": "Projeto de terceiros, de código aberto. Funciona no navegador (Chrome ou Edge) por WebHID; o Gueibs Optimizer não usa WebHID e não grava nada no mouse."
+  }
+}

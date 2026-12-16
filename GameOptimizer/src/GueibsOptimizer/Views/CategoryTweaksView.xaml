@@ -35,6 +35,38 @@
             <StackPanel>
                 <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Nenhum ajuste nesta categoria nesta versão do Windows.'}"
                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+                <!-- 13.16: mouse e software oficial -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12"
+                        Visibility="{Binding HasPeripherals, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                    <StackPanel DataContext="{Binding Peripherals}">
+                        <WrapPanel>
+                            <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Seu mouse'}" VerticalAlignment="Center" />
+                            <c:InfoButton Title="{l:T 'Seu mouse'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                          Text="{l:T 'Identifica o fabricante do mouse pelo código USB (VID e PID) que o Windows já conhece e mostra o link do software oficial dele, onde ficam DPI, taxa de polling e botões. Só abre sites de uma lista fixa; não baixa nada e nunca grava no mouse.'}" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{l:T 'Detectar mouse'}" Command="{Binding DetectCommand}" Margin="0,0,8,8"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                            <Button Content="{l:T 'OpenMouse (terceiros)'}" Command="{Binding OpenOpenMouseCommand}" Margin="0,0,8,8" />
+                        </WrapPanel>
+                        <TextBlock FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"
+                                   Visibility="{Binding Status, Converter={StaticResource NotEmptyToVisibility}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Status" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <ItemsControl ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <WrapPanel Margin="0,2">
+                                        <TextBlock FontWeight="SemiBold" Margin="0,0,6,0" VerticalAlignment="Center"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                        <TextBlock Margin="0,0,8,0" TextWrapping="Wrap" VerticalAlignment="Center"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Detail" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                        <Button CommandParameter="{Binding Url}" Visibility="{Binding HasUrl, Converter={StaticResource BoolToVisibility}}"
+                                                Command="{Binding DataContext.OpenVendorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                            <Button.Content><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ButtonText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Button.Content>
+                                        </Button>
+                                    </WrapPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
                 <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource TweakCard}" />
             </StackPanel>
         </ScrollViewer>

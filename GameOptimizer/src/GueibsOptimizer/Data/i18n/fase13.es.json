@@ -242,5 +242,16 @@
   "O Windows avisa sobre a saúde deste disco.": "Windows avisa sobre la salud de este disco.",
   "Mantenha cópia dos arquivos importantes e acompanhe; se piorar, troque o disco.": "Mantén una copia de los archivos importantes y vigílalo; si empeora, cambia el disco.",
   "Saudável segundo o Windows.": "Saludable según Windows.",
-  "O Windows não informou a saúde deste disco.": "Windows no informó la salud de este disco."
+  "O Windows não informou a saúde deste disco.": "Windows no informó la salud de este disco.",
+  "Seu mouse": "Tu ratón",
+  "Identifica o fabricante do mouse pelo código USB (VID e PID) que o Windows já conhece e mostra o link do software oficial dele, onde ficam DPI, taxa de polling e botões. Só abre sites de uma lista fixa; não baixa nada e nunca grava no mouse.": "Identifica el fabricante del ratón por el código USB (VID y PID) que Windows ya conoce y muestra el enlace a su software oficial, donde se configuran DPI, tasa de sondeo y botones. Solo abre sitios de una lista fija; no descarga nada y nunca escribe en el ratón.",
+  "Detectar mouse": "Detectar ratón",
+  "OpenMouse (terceiros)": "OpenMouse (terceros)",
+  "Fabricante não reconhecido": "Fabricante no reconocido",
+  "VID {0} · PID {1}": "VID {0} · PID {1}",
+  "VID {0} · PID {1}: procure o software no site do fabricante.": "VID {0} · PID {1}: busca el software en el sitio del fabricante.",
+  "Abrir o site oficial do {0}": "Abrir el sitio oficial de {0}",
+  "Nenhum mouse USB com identificação foi encontrado.": "No se encontró ningún ratón USB con identificación.",
+  "OpenMouse": "OpenMouse",
+  "O OpenMouse é um projeto de terceiros, de código aberto (AGPL-3.0), que configura alguns mouses pelo navegador (Chrome ou Edge) usando WebHID. Ele não é do Gueibs Optimizer: o app só abre a página oficial do projeto, não instala nada e nunca grava no mouse. Mudar a configuração do mouse por ferramentas de terceiros é por sua conta. Abrir a página?": "OpenMouse es un proyecto de terceros, de código abierto (AGPL-3.0), que configura algunos ratones desde el navegador (Chrome o Edge) usando WebHID. No es parte de Gueibs Optimizer: la app solo abre la página oficial del proyecto, no instala nada y nunca escribe en el ratón. Cambiar la configuración del ratón con herramientas de terceros es bajo tu responsabilidad. ¿Abrir la página?"
 }

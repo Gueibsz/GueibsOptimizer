@@ -40,6 +40,10 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
     public IReadOnlyList<SettingsShortcut> Shortcuts { get; init; } = [];
     public bool HasShortcuts => Shortcuts.Count > 0;
 
+    /// <summary>13.16: mouse detectado e software oficial (só na página de mouse).</summary>
+    public MousePeripheralsViewModel? Peripherals { get; init; }
+    public bool HasPeripherals => Peripherals is not null;
+
     [RelayCommand]
     private void OpenShortcut(string? uri)
     {

@@ -216,8 +216,8 @@ public partial class App : Application
         var telemetry = new TelemetryToggleViewModel(new TelemetryToggleService(registry, restorePoints, logger, options.DryRun), dialogs, logger);
         home.Telemetry = telemetry;
         CategoryTweaksViewModel Category(string title, string subtitle, string info, Func<Models.ITweak, bool> filter,
-            IReadOnlyList<SettingsShortcut>? shortcuts = null) =>
-            new(title, subtitle, info, registry, score, dialogs, logger, filter) { Shortcuts = shortcuts ?? [] };
+            IReadOnlyList<SettingsShortcut>? shortcuts = null, MousePeripheralsViewModel? peripherals = null) =>
+            new(title, subtitle, info, registry, score, dialogs, logger, filter) { Shortcuts = shortcuts ?? [], Peripherals = peripherals };
         var pages = new Dictionary<string, NavItem>
         {
             ["Painel"] = new("Painel", "", home),
@@ -237,7 +237,7 @@ public partial class App : Application
                 [
                     new("Abrir Elementos gráficos do Windows", "ms-settings:display-advancedgraphics"),
                     new("Abrir Modo de Jogo do Windows", "ms-settings:gaming-gamemode")
-                ])),
+                ], new MousePeripheralsViewModel(dialogs, logger))),
             ["Perfis"] = new("Perfis", "", profiles),
             ["Jogos"] = new("Jogos", "", games),
             ["Overlay"] = new("Overlay", "", overlayTests),

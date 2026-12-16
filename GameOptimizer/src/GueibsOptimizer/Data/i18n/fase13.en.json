@@ -242,5 +242,16 @@
   "O Windows avisa sobre a saúde deste disco.": "Windows warns about this disk's health.",
   "Mantenha cópia dos arquivos importantes e acompanhe; se piorar, troque o disco.": "Keep a backup of important files and keep an eye on it; if it gets worse, replace the disk.",
   "Saudável segundo o Windows.": "Healthy according to Windows.",
-  "O Windows não informou a saúde deste disco.": "Windows did not report this disk's health."
+  "O Windows não informou a saúde deste disco.": "Windows did not report this disk's health.",
+  "Seu mouse": "Your mouse",
+  "Identifica o fabricante do mouse pelo código USB (VID e PID) que o Windows já conhece e mostra o link do software oficial dele, onde ficam DPI, taxa de polling e botões. Só abre sites de uma lista fixa; não baixa nada e nunca grava no mouse.": "Identifies the mouse maker by the USB code (VID and PID) Windows already knows and shows the link to its official software, where DPI, polling rate and buttons are set. It only opens sites from a fixed list; it downloads nothing and never writes to the mouse.",
+  "Detectar mouse": "Detect mouse",
+  "OpenMouse (terceiros)": "OpenMouse (third party)",
+  "Fabricante não reconhecido": "Unrecognized maker",
+  "VID {0} · PID {1}": "VID {0} · PID {1}",
+  "VID {0} · PID {1}: procure o software no site do fabricante.": "VID {0} · PID {1}: look for the software on the maker's website.",
+  "Abrir o site oficial do {0}": "Open the official {0} website",
+  "Nenhum mouse USB com identificação foi encontrado.": "No USB mouse with identification was found.",
+  "OpenMouse": "OpenMouse",
+  "O OpenMouse é um projeto de terceiros, de código aberto (AGPL-3.0), que configura alguns mouses pelo navegador (Chrome ou Edge) usando WebHID. Ele não é do Gueibs Optimizer: o app só abre a página oficial do projeto, não instala nada e nunca grava no mouse. Mudar a configuração do mouse por ferramentas de terceiros é por sua conta. Abrir a página?": "OpenMouse is a third-party, open-source project (AGPL-3.0) that configures some mice from the browser (Chrome or Edge) using WebHID. It is not part of Gueibs Optimizer: the app only opens the project's official page, installs nothing and never writes to the mouse. Changing the mouse configuration with third-party tools is at your own risk. Open the page?"
 }
