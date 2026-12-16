@@ -71,7 +71,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 > O instalador **não tem assinatura de código** (o certificado é pago). Na primeira execução, o SmartScreen mostra "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**. Alguns antivírus podem acusar um **falso positivo**, comum em otimizadores porque eles alteram registro e serviços. Para conferir o arquivo, compare o SHA-256 com o `.sha256` publicado no release:
 >
 > ```powershell
-> Get-FileHash .\GueibsOptimizer-Setup-3.0.exe -Algorithm SHA256
+> Get-FileHash .\GueibsOptimizer-Setup-3.1.exe -Algorithm SHA256
 > ```
 >
 > Se preferir, compile você mesmo (veja abaixo).
@@ -88,7 +88,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 | **Intel, AMD e NVIDIA** | Reconhece processadores Intel (Core, Core Ultra) e AMD (Ryzen, Ryzen X3D, Ryzen AI, Ryzen Z de portáteis, Threadripper, Athlon), placas NVIDIA GeForce, AMD Radeon (RX, Vega, VII, Pro e integradas) e Intel Arc. Os sensores mostram a placa de vídeo dedicada mesmo com vídeo integrado, e o Check-up indica a página oficial de drivers de cada fabricante |
 | **Meu PC** | Processador, caches, placa-mãe, slots de memória, GPU e discos, com diagrama e exportação em .txt, .html e .json (sem números de série por padrão) |
 | **Meus Jogos** | Detecção de jogos da Steam, Epic e outros launchers, GPU de alto desempenho e prioridade por jogo, presets gráficos por nível do PC e o Modo Jogo automático, que também abaixa a prioridade de programas pesados em segundo plano durante o jogo |
-| **Instalar Apps** | Catálogo de 264 programas com IDs do winget validados, instalação em fila, atualização em 1 clique e assistente para Windows recém-formatado |
+| **Instalar Apps** | Catálogo de 264 programas com IDs do winget validados, instalação em fila, atualização em 1 clique e assistente para Windows recém-formatado, que também pode copiar os ajustes de usuário para as contas criadas depois |
 | **Perfis e Restauração** | Perfis `.gopro` validados por schema, histórico de ajustes, desfazer um, desfazer tudo e atalho para o Restaurar Sistema |
 | **Interface** | Português do Brasil, inglês e espanhol, temas escuro e claro e cor de destaque personalizável |
 
@@ -216,6 +216,8 @@ A chave exata de cada ajuste aparece no botão **i** de cada cartão e em [`Data
 | `--dry-run` | **Modo simulação**: abre a interface, mas nada é alterado. Tudo o que seria feito aparece em *Atividade* e no log. |
 | `--report` | Sem janela: grava em `%AppData%\GueibsOptimizer\logs\` o estado de cada ajuste e o que o Boost alteraria. |
 | `--weekly` | Limpeza semanal silenciosa, usada pela tarefa agendada se você a ativar. |
+| `--apply-profile <nome ou arquivo.gopro>` | Sem janela, como administrador: aplica um perfil (o mesmo plano da tela Perfis: aplica o que falta e desfaz o que não faz parte dele). Cria um ponto de restauração antes e para se ele falhar. Com `--dry-run`, só mostra o plano. Códigos de saída: 0 ok, 1 alguma falha, 2 perfil não encontrado ou arquivo recusado, 3 sem administrador, 4 ponto de restauração falhou. |
+| `--apply-profile ... --no-restore-point` | Igual, sem criar o ponto de restauração. |
 | `--screenshots <pasta>` | Em simulação, salva um PNG de cada página e fecha. |
 | `--screenshots <pasta> --fullscreen` | Igual, mas no tamanho da tela inteira (mais informação em cada captura). |
 | `--selftest --suite <nome> --report <arquivo.json>` | **Altera o sistema de verdade**: bateria de testes de desenvolvimento que aplica e reverte cada ajuste. Não use no seu PC principal. |
