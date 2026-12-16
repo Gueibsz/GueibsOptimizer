@@ -154,5 +154,9 @@
   "{0}: {1} °C · {2} (limite do fabricante {3} °C) · sensor: {4}": "{0}: {1} °C · {2} (manufacturer limit {3} °C) · sensor: {4}",
   "{0}: {1} °C · sem referência do fabricante · sensor: {2}": "{0}: {1} °C · no manufacturer reference · sensor: {2}",
   "Ideal": "Ideal",
-  "Perigo": "Danger"
+  "Perigo": "Danger",
+  "Verificar com a Ferramenta de Remoção de Software Mal-Intencionado": "Scan with the Malicious Software Removal Tool",
+  "Roda a verificação rápida da ferramenta oficial da Microsoft (MRT), que o Windows Update entrega todo mês, só no modo de detecção: ela não apaga nada. O resultado fica no relatório %WINDIR%\\debug\\mrt.log, mostrado no fim. Não substitui o antivírus. Pode levar alguns minutos.": "Runs the quick scan of Microsoft's official tool (MRT), which Windows Update delivers every month, in detection-only mode: it deletes nothing. The result goes to the %WINDIR%\\debug\\mrt.log report, shown at the end. It does not replace the antivirus. It can take a few minutes.",
+  "A ferramenta MRT não está neste PC. Ela chega pelo Windows Update.": "The MRT tool is not on this PC. It comes through Windows Update.",
+  "Recusado: este PC está numa sessão de Área de Trabalho Remota e esta correção derruba a conexão.": "Refused: this PC is in a Remote Desktop session and this fix drops the connection."
 }

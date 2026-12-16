@@ -154,5 +154,9 @@
   "{0}: {1} °C · {2} (limite do fabricante {3} °C) · sensor: {4}": "{0}: {1} °C · {2} (límite del fabricante {3} °C) · sensor: {4}",
   "{0}: {1} °C · sem referência do fabricante · sensor: {2}": "{0}: {1} °C · sin referencia del fabricante · sensor: {2}",
   "Ideal": "Ideal",
-  "Perigo": "Peligro"
+  "Perigo": "Peligro",
+  "Verificar com a Ferramenta de Remoção de Software Mal-Intencionado": "Analizar con la Herramienta de eliminación de software malintencionado",
+  "Roda a verificação rápida da ferramenta oficial da Microsoft (MRT), que o Windows Update entrega todo mês, só no modo de detecção: ela não apaga nada. O resultado fica no relatório %WINDIR%\\debug\\mrt.log, mostrado no fim. Não substitui o antivírus. Pode levar alguns minutos.": "Ejecuta el análisis rápido de la herramienta oficial de Microsoft (MRT), que Windows Update entrega cada mes, solo en modo de detección: no borra nada. El resultado queda en el informe %WINDIR%\\debug\\mrt.log, que se muestra al final. No sustituye al antivirus. Puede tardar unos minutos.",
+  "A ferramenta MRT não está neste PC. Ela chega pelo Windows Update.": "La herramienta MRT no está en este PC. Llega por Windows Update.",
+  "Recusado: este PC está numa sessão de Área de Trabalho Remota e esta correção derruba a conexão.": "Rechazado: este PC está en una sesión de Escritorio remoto y esta corrección corta la conexión."
 }

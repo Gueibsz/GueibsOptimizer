@@ -20,6 +20,9 @@ public sealed partial class FixesViewModel(FixesService fixes, IRestorePointServ
 {
     private CancellationTokenSource? _cts;
 
+    /// <summary>13.8: sessão de Área de Trabalho Remota (os testes trocam).</summary>
+    public Func<bool> IsRemoteSession { get; init; } = NetworkAdapterTuning.IsRemoteSession;
+
     public ObservableCollection<FixCard> Cards { get; } = new(FixesService.Actions.Select(a => new FixCard(a)));
 
     [ObservableProperty] private bool _isRunning;
@@ -53,6 +56,11 @@ public sealed partial class FixesViewModel(FixesService fixes, IRestorePointServ
     {
         if (card is null) return;
         var action = card.Action;
+        if (FixesService.DropsConnection.Contains(action.Key) && IsRemoteSession())
+        {
+            Status = "Recusado: este PC está numa sessão de Área de Trabalho Remota e esta correção derruba a conexão.";
+            return;
+        }
         string rp = action.Risk >= TweakRisk.Medium ? "\n\nUm ponto de restauração é criado antes." : string.Empty;
         string reboot = action.NeedsReboot ? "\nDepois será preciso reiniciar o PC." : string.Empty;
         if (!dialogs.Confirm(action.Title, $"Comandos que serão executados:\n\n{card.CommandText}{rp}{reboot}\n\nContinuar?")) return;

@@ -42,6 +42,15 @@ public sealed class FixesService(TweakContext ctx)
 
     public const string VideoDriverShortcut = "Win+Ctrl+Shift+B";
 
+    /// <summary>13.8: MRT em verificação rápida, silenciosa e só de detecção (/N: não remove nada).</summary>
+    public static readonly string[] MrtArgs = ["/Q", "/N"];
+    public static string MrtDisplay => Display("mrt.exe", MrtArgs);
+    public static string MrtPath => Path.Combine(WindowsDir, "System32", "MRT.exe");
+    public static string MrtLog => Path.Combine(WindowsDir, "debug", "mrt.log");
+
+    /// <summary>Correções que derrubam a conexão: recusadas numa sessão de Área de Trabalho Remota (13.8).</summary>
+    public static readonly IReadOnlySet<string> DropsConnection = new HashSet<string> { "network", "ip-renew" };
+
     public static string Display(string file, IEnumerable<string> args) => $"{Path.GetFileNameWithoutExtension(file)} {string.Join(" ", args)}";
 
     /// <summary>Nome do backup renomeado, com data, ex.: SoftwareDistribution.bak-20261119-0130.</summary>
@@ -71,7 +80,9 @@ public sealed class FixesService(TweakContext ctx)
         new("explorer", "Reiniciar o Explorer", "Fecha e abre de novo o Explorador do Windows (barra de tarefas, área de trabalho e pastas). As janelas de pastas abertas fecham. Use quando a barra de tarefas ou o Menu Iniciar travam.",
             TweakRisk.Low, false, ["taskkill /f /im explorer.exe", "explorer"]),
         new("video-driver", "Reiniciar o driver de vídeo", "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.",
-            TweakRisk.Low, false, [VideoDriverShortcut])
+            TweakRisk.Low, false, [VideoDriverShortcut]),
+        new("mrt", "Verificar com a Ferramenta de Remoção de Software Mal-Intencionado", "Roda a verificação rápida da ferramenta oficial da Microsoft (MRT), que o Windows Update entrega todo mês, só no modo de detecção: ela não apaga nada. O resultado fica no relatório %WINDIR%\\debug\\mrt.log, mostrado no fim. Não substitui o antivírus. Pode levar alguns minutos.",
+            TweakRisk.Low, false, [MrtDisplay])
     ];
 
     public async Task<IReadOnlyList<FixStepResult>> RunAsync(FixAction action, IProgress<string>? progress, CancellationToken ct) => action.Key switch
@@ -87,6 +98,7 @@ public sealed class FixesService(TweakContext ctx)
         "bluetooth" => await RestartServicesAsync(["bthserv"], null, progress, ct).ConfigureAwait(false),
         "explorer" => await RestartExplorerAsync(progress, ct).ConfigureAwait(false),
         "video-driver" => [ResetVideoDriver(progress)],
+        "mrt" => await RunMrtAsync(progress, ct).ConfigureAwait(false),
         _ => [new FixStepResult(action.Key, false, "Correção desconhecida.")]
     };
 
@@ -104,6 +116,21 @@ public sealed class FixesService(TweakContext ctx)
             results.Add(new FixStepResult(display, r.Success, output));
         }
         return results;
+    }
+
+    private async Task<List<FixStepResult>> RunMrtAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        if (!ctx.DryRun && !File.Exists(MrtPath))
+            return [new FixStepResult(MrtDisplay, false, "A ferramenta MRT não está neste PC. Ela chega pelo Windows Update.")];
+        progress?.Report($"> {MrtDisplay}");
+        var r = await ctx.Shell.RunMutatingAsync(MrtDisplay, MrtPath, MrtArgs, TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
+        if (r.Simulated) return [new FixStepResult(MrtDisplay, true, "[simulação]")];
+        string log = string.Empty;
+        try { if (File.Exists(MrtLog)) log = Summarize(File.ReadAllText(MrtLog), 6); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        if (log.Length > 0) progress?.Report(log);
+        return [new FixStepResult(MrtDisplay, r.Success, log)];
     }
 
     /// <summary>Últimas linhas não vazias da saída (o resumo mostrado na tela).</summary>
