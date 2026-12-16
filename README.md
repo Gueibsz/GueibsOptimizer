@@ -81,7 +81,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 | Área | O que tem |
 |---|---|
 | **Painel** | Pontuação de 0 a 100 lida do sistema, **Boost em 1 clique** com resumo "antes → depois" medido, níveis Baixo/Médio/Alto/Máximo e **Extremo** (opcional, só desempenho), cartões de RAM, CPU, limpeza e pontos de restauração |
-| **Otimizações** | Plano de energia, Modo de Jogo, GPU (HAGS, Game DVR, otimizações para jogos em janela), mouse e teclado, privacidade e IA (telemetria, Copilot, Recall, anúncios), preferências do Explorer, DNS, recursos opcionais e modos seguros do Windows Update |
+| **Otimizações** | Plano de energia, Modo de Jogo, GPU (HAGS, Game DVR, otimizações para jogos em janela), mouse e teclado, privacidade e IA (telemetria, Copilot, Recall, Click to Do, IA do Paint, anúncios), preferências do Explorer, DNS, recursos opcionais e modos seguros do Windows Update |
 | **Windows** | Limpeza com prévia do tamanho, inicialização limpa (desativa sem apagar; inclui tarefas de logon e serviços de outros fabricantes, que passam para Manual), manutenção (CHKDSK /scan com reparo, DISM, SFC), correções de rede, Windows Update, Store e cache de ícones |
 | **Debloat** | Remoção dos apps da Store que você marcar, com lista de protegidos que nunca entram e predefinições Leve/Equilibrado/Agressivo |
 | **Ferramentas** | Overlay de FPS e 1% low sem injeção, gravar e comparar o FPS antes e depois dos ajustes (só diz que melhorou quando a diferença passa da variação normal da medição), medidor de latência de DPC/ISR que aponta o driver que trava o processador (rastreamento de eventos do kernel, só leitura), ping e teste de velocidade, polling rate do mouse (Raw Input), teste do monitor (UFO, ghosting), Hardware Monitor e Check-up (dual channel, XMP/EXPO, PCIe, driver de vídeo e driver de chipset AMD) |
@@ -157,6 +157,8 @@ Os ajustes que contam pontos somam 100. Os que não se aplicam à sua versão do
 | Desativar o Copilot (política e botão da barra) | Baixo | Windows 11 22H2+ |
 | Bloquear capturas do Recall (`DisableAIDataAnalysis`) | Baixo | Windows 11 24H2+ |
 | Recurso opcional Recall | Médio | Requer reinício |
+| Desligar a IA do Paint (Image Creator, Cocreator, preenchimento generativo) | Baixo | Windows 11 22H2+ atualizado; políticas do Policy CSP WindowsAI |
+| Desligar o Click to Do (`DisableClickToDo`) | Baixo | Windows 11 24H2+; a Microsoft ainda lista a política como prévia |
 | Sugestões, anúncios e ID de publicidade | Baixo | |
 | Sugestões no Iniciar e na tela de bloqueio, Widgets, Bing na pesquisa | Baixo | Widgets só no Windows 11 |
 | Histórico de atividades, recursos para consumidores, telemetria do PowerShell 7 | Baixo | |

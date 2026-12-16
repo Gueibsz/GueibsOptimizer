@@ -445,6 +445,51 @@
       "registry": [
         { "hive": "HKLM", "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel", "name": "GlobalTimerResolutionRequests", "type": "DWord", "value": 1, "default": null }
       ]
+    },
+    {
+      "id": "privacy.paint-ai-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Medio",
+      "inBoost": false,
+      "windowsVersions": [ 11 ],
+      "minBuild": 22621,
+      "name": "Desligar a IA do Paint",
+      "description": "Desliga o Image Creator, o Cocreator e o preenchimento generativo do Paint pelas políticas oficiais da Microsoft.",
+      "info": {
+        "long": "Políticas oficiais do Windows (Policy CSP WindowsAI, Diretiva de Grupo \"Componentes do Windows > Paint\"): DisableImageCreator, DisableCocreator e DisableGenerativeFill. O Paint deixa de mostrar e de usar esses recursos de IA, que geram ou editam imagens.",
+        "benefit": "Menos recursos de IA no Paint e menos chamadas a serviços de IA ao usá-lo. Não muda o desempenho em jogos.",
+        "risk": "Baixo. Os recursos de IA do Paint somem; desenhar e editar normalmente continua igual.",
+        "notes": "Valores documentados pela Microsoft no Policy CSP WindowsAI. Exigem Windows 11 22H2 (build 22621.4870) ou 24H2 (build 26100.3360) atualizado; em versões sem esses recursos, os valores ficam gravados sem efeito."
+      },
+      "registry": [
+        { "hive": "HKLM", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableImageCreator", "type": "DWord", "value": 1, "default": null },
+        { "hive": "HKLM", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableCocreator", "type": "DWord", "value": 1, "default": null },
+        { "hive": "HKLM", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableGenerativeFill", "type": "DWord", "value": 1, "default": null }
+      ]
+    },
+    {
+      "id": "privacy.click-to-do-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Medio",
+      "inBoost": false,
+      "windowsVersions": [ 11 ],
+      "minBuild": 26100,
+      "name": "Desligar o Click to Do",
+      "description": "Desliga o Click to Do, que analisa o que está na tela para sugerir ações com IA (Windows 11 24H2 em PCs Copilot+).",
+      "notice": "A Microsoft ainda lista esta política como prévia (Windows Insider); onde o Click to Do não existe, o valor fica gravado sem efeito.",
+      "info": {
+        "long": "Política oficial do Windows (Policy CSP WindowsAI, DisableClickToDo = 1): desliga o Click to Do e os atalhos dele. Não afeta o Click to Do de dentro do Recall, que é controlado pelos ajustes do Recall.",
+        "benefit": "Menos análise de tela por IA em segundo plano e menos dados de tela processados.",
+        "risk": "Baixo. A tecla/atalho do Click to Do deixa de funcionar.",
+        "notes": "Valor documentado pela Microsoft no Policy CSP WindowsAI e no artigo \"Manage Click to Do\". Só existe em Windows 11 24H2 ou mais novo."
+      },
+      "registry": [
+        { "hive": "HKLM", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "type": "DWord", "value": 1, "default": null }
+      ]
     }
   ]
 }
