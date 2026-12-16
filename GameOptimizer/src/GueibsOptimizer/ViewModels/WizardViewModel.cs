@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.IO;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -308,5 +309,77 @@ public sealed partial class WizardViewModel : ObservableObject
         var r = await _shell.RunMutatingAsync("Reiniciar o computador", "shutdown.exe", ["/r", "/t", "15", "/c", "Gueibs Optimizer: reinício após a formatação guiada"]);
         Add(r.Simulated ? "Reinício simulado." : r.Success ? "Reinício agendado em 15 s." : "Não foi possível agendar o reinício.");
         if (r.Success && !r.Simulated) WizardState.Delete();
+    }
+
+    // --- Formatação para novos usuários ---
+    /// <summary>Onde fica o backup do perfil padrão (os testes trocam).</summary>
+    public string? DefaultProfileBackupPath { get; set; }
+
+    /// <summary>
+    /// Copia para o perfil padrão do Windows (de onde nascem as contas criadas depois) os valores de usuário dos
+    /// ajustes aplicados agora. Contas que já existem não mudam.
+    /// </summary>
+    [RelayCommand]
+    private async Task ApplyToNewUsersAsync()
+    {
+        var plan = DefaultProfileService.Plan(_registry.All, (k, n) => DefaultProfileService.Read(Microsoft.Win32.Registry.CurrentUser, k, n));
+        if (plan.Count == 0)
+        {
+            Add("Nenhum ajuste de usuário aplicado para copiar aos novos usuários.");
+            return;
+        }
+        if (!_dialogs.Confirm("Novos usuários",
+                $"Copiar {plan.Count} valor(es) de ajustes de usuário para as contas criadas depois neste PC? Contas que já existem não mudam, e dá para desfazer aqui.")) return;
+        var svc = new DefaultProfileService(_logger, _shell.DryRun, DefaultProfileBackupPath);
+        if (_shell.DryRun)
+        {
+            svc.Copy(plan, Microsoft.Win32.Registry.Users);
+            Add($"Simulação: {plan.Count} valor(es) seriam copiados para novos usuários.");
+            return;
+        }
+        IsRunning = true;
+        try
+        {
+            await using var hive = await DefaultUserHive.MountAsync(_shell);
+            int n = await Task.Run(() => svc.Copy(plan, hive.Root));
+            Add($"Novos usuários: {n} valor(es) copiado(s) para o perfil padrão.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException)
+        {
+            _logger.Error("Perfil padrão", ex);
+            Add("Não foi possível gravar no perfil padrão. Detalhes no log.");
+        }
+        finally { IsRunning = false; }
+    }
+
+    /// <summary>Devolve o perfil padrão ao estado de antes da primeira cópia.</summary>
+    [RelayCommand]
+    private async Task UndoNewUsersAsync()
+    {
+        var svc = new DefaultProfileService(_logger, _shell.DryRun, DefaultProfileBackupPath);
+        if (!svc.HasBackup)
+        {
+            Add("Nada a desfazer para novos usuários.");
+            return;
+        }
+        if (_shell.DryRun)
+        {
+            svc.Undo(Microsoft.Win32.Registry.Users);
+            Add("Simulação: o perfil padrão voltaria ao estado de antes.");
+            return;
+        }
+        IsRunning = true;
+        try
+        {
+            await using var hive = await DefaultUserHive.MountAsync(_shell);
+            int n = await Task.Run(() => svc.Undo(hive.Root));
+            Add($"Novos usuários: {n} valor(es) voltaram ao estado de antes.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException)
+        {
+            _logger.Error("Perfil padrão", ex);
+            Add("Não foi possível desfazer no perfil padrão. Detalhes no log.");
+        }
+        finally { IsRunning = false; }
     }
 }

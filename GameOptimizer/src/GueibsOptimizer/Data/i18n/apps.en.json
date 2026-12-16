@@ -267,5 +267,18 @@
   "Desinstalação cancelada.": "Uninstall cancelled.",
   "O desinstalador terminou com o código 0x{0}.": "The uninstaller ended with code 0x{0}.",
   "Serviço (vale no próximo início do Windows)": "Service (takes effect the next time Windows starts)",
-  "Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas. Serviços de outros fabricantes que iniciam com o Windows também aparecem: desativar passa o serviço para Manual (o programa ainda consegue iniciá-lo quando precisar) e vale no próximo início do Windows. Serviços da Microsoft, de segurança, de anti-cheat, de rede e de acesso remoto nunca aparecem.": "Nothing is deleted: items are disabled like in Task Manager and can be re-enabled here or in the Restore tab. Internal Windows tasks are not listed. Services from other vendors that start with Windows also show up: disabling sets the service to Manual (the program can still start it when it needs to) and takes effect the next time Windows starts. Microsoft, security, anti-cheat, network and remote access services never show up."
+  "Nada é apagado: os itens são desativados como no Gerenciador de Tarefas e podem ser reativados aqui ou na aba Restauração. Tarefas internas do Windows não são listadas. Serviços de outros fabricantes que iniciam com o Windows também aparecem: desativar passa o serviço para Manual (o programa ainda consegue iniciá-lo quando precisar) e vale no próximo início do Windows. Serviços da Microsoft, de segurança, de anti-cheat, de rede e de acesso remoto nunca aparecem.": "Nothing is deleted: items are disabled like in Task Manager and can be re-enabled here or in the Restore tab. Internal Windows tasks are not listed. Services from other vendors that start with Windows also show up: disabling sets the service to Manual (the program can still start it when it needs to) and takes effect the next time Windows starts. Microsoft, security, anti-cheat, network and remote access services never show up.",
+  "Novos usuários": "New users",
+  "Copia os ajustes de usuário aplicados agora (privacidade, mouse, preferências) para as contas criadas depois neste PC. Contas que já existem não mudam. O estado anterior fica guardado e pode ser desfeito aqui.": "Copies the user settings applied now (privacy, mouse, preferences) to accounts created later on this PC. Existing accounts do not change. The previous state is saved and can be undone here.",
+  "Aplicar para novos usuários": "Apply to new users",
+  "Desfazer para novos usuários": "Undo for new users",
+  "Nenhum ajuste de usuário aplicado para copiar aos novos usuários.": "No applied user setting to copy to new users.",
+  "Copiar {0} valor(es) de ajustes de usuário para as contas criadas depois neste PC? Contas que já existem não mudam, e dá para desfazer aqui.": "Copy {0} user setting value(s) to accounts created later on this PC? Existing accounts do not change, and you can undo it here.",
+  "Simulação: {0} valor(es) seriam copiados para novos usuários.": "Simulation: {0} value(s) would be copied to new users.",
+  "Novos usuários: {0} valor(es) copiado(s) para o perfil padrão.": "New users: {0} value(s) copied to the default profile.",
+  "Não foi possível gravar no perfil padrão. Detalhes no log.": "Could not write to the default profile. Details in the log.",
+  "Nada a desfazer para novos usuários.": "Nothing to undo for new users.",
+  "Simulação: o perfil padrão voltaria ao estado de antes.": "Simulation: the default profile would go back to its previous state.",
+  "Novos usuários: {0} valor(es) voltaram ao estado de antes.": "New users: {0} value(s) went back to their previous state.",
+  "Não foi possível desfazer no perfil padrão. Detalhes no log.": "Could not undo in the default profile. Details in the log."
 }
