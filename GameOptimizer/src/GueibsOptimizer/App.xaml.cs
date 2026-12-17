@@ -534,12 +534,14 @@ public partial class App : Application
             _logger?.Error("Exceção fatal", args.ExceptionObject as Exception);
     }
 
+    private readonly UiErrorGate _errorGate = new();
+
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _logger?.Error("Erro inesperado na interface", e.Exception);
-        MessageBox.Show($"Ocorreu um erro inesperado, mas o app continua aberto.\n\n{e.Exception.Message}",
-            "Gueibs Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
+        _errorGate.TryShow(() => MessageBox.Show($"Ocorreu um erro inesperado, mas o app continua aberto.\n\n{e.Exception.Message}",
+            "Gueibs Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning));
     }
 
     protected override void OnExit(ExitEventArgs e)

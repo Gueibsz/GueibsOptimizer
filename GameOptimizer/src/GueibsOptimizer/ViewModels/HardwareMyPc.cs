@@ -54,20 +54,79 @@ public sealed partial class HardwareViewModel
         foreach (var s in PcSections) s.Refresh(value);
     }
 
+    /// <summary>Fase 15: os cards ao vivo do Meu PC.</summary>
+    public MyPcViewModel MyPc { get; } = new();
+    private CancellationTokenSource? _myPcCts;
+
+    /// <summary>Lê os dados extras do Meu PC em segundo plano (cancelável) e monta os cards; cada card trata o seu erro.</summary>
+    private async Task LoadMyPcAsync()
+    {
+        _myPcCts?.Cancel();
+        var cts = _myPcCts = new CancellationTokenSource();
+        if (_summary is null)
+        {
+            MyPc.FailAll("não foi possível ler o hardware");
+            return;
+        }
+        try
+        {
+            var extras = await MyPcReader.ReadAsync(_summary.Monitors, cts.Token);
+            if (cts.IsCancellationRequested) return;
+            _extras = extras;
+            MyPc.Load(_summary, _details, extras);
+            if (_details is not null) FillPcSections(MyPcReport.Augment(PcDetailsLogic.Sections(_details), extras));
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            _logger.Error("Falha ao ler os dados do Meu PC", ex);
+            MyPc.Load(_summary, _details, MyPcExtras.Empty);
+        }
+    }
+
+    private void CancelMyPc() => _myPcCts?.Cancel();
+
+    private MyPcExtras? _extras;
+
+    private void FillPcSections(IReadOnlyList<PcSection> sections)
+    {
+        PcSections.Clear();
+        foreach (var section in sections)
+        {
+            var vm = new PcSectionViewModel(section);
+            vm.Refresh(IncludeSerials);
+            PcSections.Add(vm);
+        }
+        RaisePcTabs();
+    }
+
+    /// <summary>15.10: copia "rótulo: valor" de uma linha, no idioma da tela.</summary>
+    [RelayCommand]
+    private void CopyPcRow(PcFieldRow? row)
+    {
+        if (row is null) return;
+        _dialogs.CopyText($"{Core.LocalizationService.Tr(row.Label)}: {Core.LocalizationService.Tr(row.Value)}");
+    }
+
+    /// <summary>15.10: copia a aba inteira (identificadores seguem a caixa "Incluir identificadores").</summary>
+    [RelayCommand]
+    private void CopyPcSection(PcSectionViewModel? section)
+    {
+        if (section is null) return;
+        _dialogs.CopyText(PcSectionText(section));
+    }
+
+    public static string PcSectionText(PcSectionViewModel section) =>
+        Core.LocalizationService.Tr(section.Title) + Environment.NewLine +
+        string.Join(Environment.NewLine, section.Rows.Select(r => $"{Core.LocalizationService.Tr(r.Label)}: {Core.LocalizationService.Tr(r.Value)}"));
+
     private async Task LoadDetailsAsync()
     {
         try
         {
             _details = await _info.CollectDetailsAsync(_summary);
             var d = _details;
-            PcSections.Clear();
-            foreach (var section in PcDetailsLogic.Sections(d))
-            {
-                var vm = new PcSectionViewModel(section);
-                vm.Refresh(IncludeSerials);
-                PcSections.Add(vm);
-            }
-            RaisePcTabs();
+            FillPcSections(PcDetailsLogic.Sections(d));
             DiagramCpu = d.Summary.Cpu is { } c ? $"{c.Name}\n{c.Cores} núcleos / {c.Threads} threads" : "CPU não identificada";
             DiagramChipset = d.Chipset;
             DiagramMemory = d.Summary.Memory.Count > 0
@@ -81,39 +140,33 @@ public sealed partial class HardwareViewModel
             DiagramDisks.Clear();
             foreach (var disk in d.Disks) DiagramDisks.Add($"{disk.Model}\n{GueibsOptimizer.Core.LocalizationService.Tr(disk.Kind)} · {SystemSummary.Gb(disk.SizeBytes)} · {GueibsOptimizer.Core.LocalizationService.Tr(disk.Health)}");
             if (DiagramDisks.Count == 0) DiagramDisks.Add("Disco não identificado");
+            await LoadMyPcAsync();
         }
         catch (Exception ex)
         {
             _logger.Error("Falha ao coletar os detalhes do PC", ex);
+            await LoadMyPcAsync(); // sem os detalhes, os cards que não dependem deles ainda aparecem
         }
     }
 
+    /// <summary>
+    /// 15.11: um botão só; o formato sai da extensão escolhida no "Salvar como" (.txt, .html ou .json). Identificadores
+    /// (números de série) ficam de fora por padrão; nome do usuário, do computador, MAC e IP nunca entram. Nada vai para a rede.
+    /// </summary>
     [RelayCommand]
-    private void ExportReport(string? format)
+    private void ExportReport()
     {
         if (_details is null) { _dialogs.Info("Exportar relatório", "Aguarde a leitura das informações do PC."); return; }
-        format = (format ?? "txt").ToLowerInvariant();
-        string filter = format switch
-        {
-            "html" => "Página HTML (*.html)|*.html",
-            "json" => "JSON (*.json)|*.json",
-            _ => "Texto (*.txt)|*.txt"
-        };
-        var path = _dialogs.PickSaveFile(filter, $"Relatorio-PC-{DateTime.Now:yyyyMMdd}.{format}");
+        var path = _dialogs.PickSaveFile(MyPcReport.SaveFilter, $"Relatorio-PC-{DateTime.Now:yyyyMMdd}.txt");
         if (path is null) return;
-        var sections = PcDetailsLogic.Sections(_details);
-        var now = DateTime.Now;
-        string content = format switch
-        {
-            "html" => PcDetailsLogic.ToHtml(sections, IncludeSerials, now),
-            "json" => PcDetailsLogic.ToJson(sections, IncludeSerials, now),
-            _ => PcDetailsLogic.ToText(sections, IncludeSerials, now)
-        };
+        string format = MyPcReport.FormatOf(path);
+        var sections = _extras is { } x ? MyPcReport.Augment(PcDetailsLogic.Sections(_details), x) : PcDetailsLogic.Sections(_details);
+        string content = MyPcReport.Render(sections, format, IncludeSerials, DateTime.Now);
         try
         {
             File.WriteAllText(path, content, new System.Text.UTF8Encoding(true));
             ExportStatus = $"Relatório salvo em {path}";
-            _logger.Info($"Relatório do PC exportado ({format}, seriais {(IncludeSerials ? "incluídos" : "omitidos")}): {path}");
+            _logger.Info($"Relatório do PC exportado ({format}, identificadores {(IncludeSerials ? "incluídos" : "omitidos")}).");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

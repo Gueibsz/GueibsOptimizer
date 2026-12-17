@@ -95,6 +95,7 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
         _active = true;
         _monitor.Acquire();
         if (_summary is null) _ = LoadInfoAsync();
+        else if (MyPc.Cpu.IsLoading && !IsLoadingInfo) _ = LoadMyPcAsync(); // leitura cancelada ao sair da página
         if (CheckItems.Count == 0) _ = RunCheckupAsync();
     }
 
@@ -103,6 +104,7 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
         if (!_active) return;
         _active = false;
         _monitor.Release();
+        CancelMyPc();
     }
 
     /// <summary>13.7: temperaturas x limite do fabricante, só com o PC sob carga.</summary>
@@ -146,6 +148,7 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
             GpuDetail = $"Clock: {Fmt(s.GpuClock, "MHz")} · Ventoinha: {Fmt(s.GpuFan, "RPM")} · VRAM: {Fmt(s.GpuMemUsedMb, "MB")} / {Fmt(s.GpuMemTotalMb, "MB")}";
             RamDetail = $"Em uso: {Fmt(s.RamUsedGb, "GB")} · Disponível: {Fmt(s.RamAvailableGb, "GB")}";
             Groups = snapshot.Groups;
+            MyPc.OnSnapshot(snapshot);
             if (!IsInstallingDriver)
                 SensorNote = s.CpuTemp is null
                     ? "Temperatura da CPU indisponível: a leitura de sensores da CPU exige o driver PawnIO (pawnio.eu) instalado. GPU, RAM e discos funcionam sem ele."
@@ -220,6 +223,7 @@ public sealed partial class HardwareViewModel : ObservableObject, ITabbedPage
         {
             _logger.Error("Falha ao coletar informações do PC", ex);
             PcSummary = "Não foi possível coletar as informações do PC.";
+            MyPc.FailAll("não foi possível ler o hardware");
         }
         finally
         {

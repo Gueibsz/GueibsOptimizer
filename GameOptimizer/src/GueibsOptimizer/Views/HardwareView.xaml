@@ -22,23 +22,123 @@
         <!-- Uma aba do Meu PC: rótulo e valor -->
         <DataTemplate x:Key="PcSectionTemplate">
             <Border Style="{StaticResource Card}" Margin="0,8,0,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Rows}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Top" HorizontalAlignment="Right" Content="{l:T 'Copiar tudo'}" Margin="0,0,0,6"
+                            Command="{Binding DataContext.CopyPcSectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,4">
+                                <Grid Margin="0,3">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="260" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Label" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                                    <TextBlock Grid.Column="1" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Value" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    <TextBlock Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Label" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Value" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                    <Button Grid.Column="2" Content="&#xE8C8;" FontFamily="Segoe MDL2 Assets" Padding="6,2" Margin="8,0,0,0"
+                                            ToolTip="{l:T 'Copiar valor'}" AutomationProperties.Name="{l:T 'Copiar valor'}"
+                                            Command="{Binding DataContext.CopyPcRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </ScrollViewer>
+                </DockPanel>
             </Border>
+        </DataTemplate>
+        <!-- Fase 15: uma página de card (uma GPU, um disco, um monitor...) -->
+        <DataTemplate x:Key="MyPcPageTemplate">
+            <StackPanel>
+                <TextBlock FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Name" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,1,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Subtitle" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                <ItemsControl ItemsSource="{Binding Rings}" Margin="0,10,0,0" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:ReadingRing Width="68" Height="84" Margin="0,0,4,0" Fraction="{Binding Fraction}" Text="{Binding Text}" Level="{Binding Level}" HasValue="{Binding HasValue}"
+                                           TrackBrush="{DynamicResource SurfaceAltBrush}" AccentBrush="{DynamicResource AccentBrush}" IdealBrush="{DynamicResource SuccessBrush}"
+                                           AttentionBrush="{DynamicResource WarningBrush}" DangerBrush="{DynamicResource DangerBrush}" Foreground="{DynamicResource TextBrush}"
+                                           MutedBrush="{DynamicResource TextMutedBrush}" Focusable="True">
+                                <c:ReadingRing.Label><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Label" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></c:ReadingRing.Label>
+                                <c:ReadingRing.ToolTip><TextBlock ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Hint" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock></c:ReadingRing.ToolTip>
+                                <AutomationProperties.Name><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="AccessibleText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></AutomationProperties.Name>
+                            </c:ReadingRing>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Margin="0,6,0,0" Visibility="{Binding HasHistory, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="HistoryLabel" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <c:Sparkline Height="34" Margin="0,2,0,0" Values="{Binding HistoryValues}" Maximum="100" Stroke="{DynamicResource AccentBrush}" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding StickList}" Margin="0,10,0,0" Focusable="False" Visibility="{Binding HasSticks, Converter={StaticResource BoolToVisibility}}"
+                              AutomationProperties.Name="{Binding Subtitle}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Path Width="14" Height="40" Margin="0,0,6,0" Stretch="Uniform" StrokeThickness="1.5" Stroke="{DynamicResource AccentTextBrush}"
+                                  Fill="{DynamicResource SurfaceAltBrush}" Data="{StaticResource IconStick}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Lines}" Margin="0,8,0,0" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,8,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Label" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Value" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Notice, Converter={StaticResource NotEmptyToVisibility}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Notice" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+            </StackPanel>
+        </DataTemplate>
+        <!-- Fase 15.1: card da grade. Focável pelo teclado (Tab); destaque ao passar o mouse ou com foco. -->
+        <DataTemplate x:Key="MyPcCardTemplate">
+            <ContentControl Focusable="True" IsTabStop="True" Margin="0,0,14,14" Width="340">
+                <AutomationProperties.Name><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></AutomationProperties.Name>
+                <Border x:Name="Frame" Style="{StaticResource Card}" Padding="16,14" MinHeight="250">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <Path DockPanel.Dock="Left" Width="30" Height="30" Stretch="Uniform" StrokeThickness="2.2" StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource AccentTextBrush}" Margin="0,0,10,0"
+                                  Data="{Binding IconKey, Converter={StaticResource ResourceKey}}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                        Visibility="{Binding HasMany, Converter={StaticResource BoolToVisibility}}">
+                                <Button Content="&#xE76B;" FontFamily="Segoe MDL2 Assets" Padding="6,2" Command="{Binding PreviousCommand}"
+                                        AutomationProperties.Name="{l:T 'Anterior'}" ToolTip="{l:T 'Anterior'}" />
+                                <TextBlock Text="{Binding Position}" VerticalAlignment="Center" Margin="6,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <Button Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" Padding="6,2" Command="{Binding NextCommand}"
+                                        AutomationProperties.Name="{l:T 'Próximo'}" ToolTip="{l:T 'Próximo'}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource SectionText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        </DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                            <!-- esqueleto enquanto lê -->
+                            <Rectangle Height="14" Width="200" HorizontalAlignment="Left" RadiusX="4" RadiusY="4" Fill="{DynamicResource SurfaceAltBrush}" />
+                            <Rectangle Height="10" Width="140" HorizontalAlignment="Left" RadiusX="4" RadiusY="4" Fill="{DynamicResource SurfaceAltBrush}" Margin="0,8,0,0" />
+                            <Rectangle Height="10" Width="240" HorizontalAlignment="Left" RadiusX="4" RadiusY="4" Fill="{DynamicResource SurfaceAltBrush}" Margin="0,8,0,0" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StatusText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVisibility}}"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="StatusText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <ContentControl Content="{Binding Current}" ContentTemplate="{StaticResource MyPcPageTemplate}" Focusable="False"
+                                        Visibility="{Binding IsReady, Converter={StaticResource BoolToVisibility}}" />
+                    </DockPanel>
+                </Border>
+            </ContentControl>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Frame" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                </Trigger>
+                <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ContentControl}}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="Frame" Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -128,24 +228,35 @@
             </TabItem>
 
             <TabItem Header="{l:T 'Meu PC'}">
-                <DockPanel>
-                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,4,8,0">
+                        <!-- 15.1: cabeçalho e grade de cards -->
+                        <TextBlock Style="{StaticResource SectionText}" FontSize="20" Text="{l:T 'Meu PC'}" />
+                        <WrapPanel>
+                            <TextBlock Style="{StaticResource SubtitleText}" VerticalAlignment="Center" Text="{l:T 'Hardware lido direto do Windows. Esta página só lê: nada é alterado.'}" />
+                            <c:InfoButton Title="{l:T 'Meu PC'}" VerticalAlignment="Center"
+                                          Text="{l:T 'Cada card mostra um componente com os dados que o Windows e os sensores informam agora. Os anéis atualizam a cada segundo só enquanto esta página está aberta. Quando um sensor não existe neste PC, aparece um traço (—) em vez de um número inventado. O que é estimativa diz estimado.'}" />
+                        </WrapPanel>
+                    <WrapPanel Margin="0,10,0,12">
                         <Button Content="{l:T 'Copiar resumo'}" Style="{StaticResource PrimaryButton}" Command="{Binding CopySummaryCommand}" Margin="0,0,0,6" />
                         <c:InfoButton Title="{l:T 'Copiar resumo'}" Text="{x:Static m:UiHelp.CopySummary}" Margin="0,0,0,6" />
                         <Button Content="{l:T 'Atualizar'}" Margin="4,0,0,6" Command="{Binding LoadInfoCommand}" />
                         <c:InfoButton Title="{l:T 'Atualizar informações'}" Text="{x:Static m:UiHelp.RefreshInfo}" Margin="0,0,16,6" />
-                        <TextBlock Text="{l:T 'Exportar relatório:'}" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource TextMutedBrush}" />
-                        <Button Content="{l:T 'Texto (.txt)'}" Command="{Binding ExportReportCommand}" CommandParameter="txt" Margin="0,0,6,6" AutomationProperties.Name="Exportar relatório em texto" />
-                        <Button Content="{l:T 'Página (.html)'}" Command="{Binding ExportReportCommand}" CommandParameter="html" Margin="0,0,6,6" AutomationProperties.Name="Exportar relatório em HTML" />
-                        <Button Content="{l:T 'Dados (.json)'}" Command="{Binding ExportReportCommand}" CommandParameter="json" Margin="0,0,10,6" AutomationProperties.Name="Exportar relatório em JSON" />
-                        <CheckBox Content="{l:T 'Incluir números de série'}" IsChecked="{Binding IncludeSerials}" VerticalAlignment="Center" Margin="0,0,0,6"
-                                  Foreground="{DynamicResource TextBrush}" AutomationProperties.Name="Incluir números de série" />
+                        <Button Content="{l:T 'Exportar relatório…'}" Command="{Binding ExportReportCommand}" Margin="0,0,10,6" />
+                        <CheckBox Content="{l:T 'Incluir identificadores'}" IsChecked="{Binding IncludeSerials}" VerticalAlignment="Center" Margin="0,0,0,6"
+                                  Foreground="{DynamicResource TextBrush}" AutomationProperties.Name="{l:T 'Incluir identificadores'}" />
                         <c:InfoButton Title="{l:T 'Exportar relatório'}" Margin="0,0,0,6"
-                                      Text="{l:T 'Salva todas as abas do Meu PC em .txt, .html ou .json. Os números de série (placa-mãe, BIOS, discos e pentes de memória) ficam de fora por padrão, porque identificam o seu PC; marque Incluir números de série só se precisar deles (por exemplo, para garantia). Nada é enviado pela internet.'}" />
+                                      Text="{l:T 'Salva as abas do Meu PC em .txt, .html ou .json: o formato sai da extensão escolhida na janela Salvar como. Por padrão o relatório não leva identificadores (números de série da placa-mãe, BIOS, discos e pentes). Nome do usuário, nome do computador, endereço MAC e IP nunca entram. O arquivo fica só onde você salvar: nada é enviado pela internet.'}" />
                     </WrapPanel>
-                    <TextBlock DockPanel.Dock="Bottom" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"
+                        <ItemsControl ItemsSource="{Binding MyPc.Cards}" ItemTemplate="{StaticResource MyPcCardTemplate}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"
                                Visibility="{Binding ExportStatus, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ExportStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                    <TabControl>
+                        <TextBlock Style="{StaticResource SectionText}" Margin="0,8,0,0" Text="{l:T 'Detalhes'}" />
+                    <TabControl Margin="0,6,0,0" MinHeight="360">
                         <TabItem Header="{l:T 'Visão geral'}">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
@@ -255,11 +366,11 @@
                             </ScrollViewer>
                         </TabItem>
                         <TabItem Header="{l:T 'Processador'}" Content="{Binding PcTab0}" ContentTemplate="{StaticResource PcSectionTemplate}" />
-                        <TabItem Header="{l:T 'Caches'}" Content="{Binding PcTab1}" ContentTemplate="{StaticResource PcSectionTemplate}" />
+                        <TabItem Header="{l:T 'Cache'}" Content="{Binding PcTab1}" ContentTemplate="{StaticResource PcSectionTemplate}" />
                         <TabItem Header="{l:T 'Placa-mãe'}" Content="{Binding PcTab2}" ContentTemplate="{StaticResource PcSectionTemplate}" />
                         <TabItem Header="{l:T 'Memória'}" Content="{Binding PcTab3}" ContentTemplate="{StaticResource PcSectionTemplate}" />
                         <TabItem Header="{l:T 'Slots de memória'}" Content="{Binding PcTab4}" ContentTemplate="{StaticResource PcSectionTemplate}" />
-                        <TabItem Header="{l:T 'Gráficos'}" Content="{Binding PcTab5}" ContentTemplate="{StaticResource PcSectionTemplate}" />
+                        <TabItem Header="{l:T 'Placa de vídeo'}" Content="{Binding PcTab5}" ContentTemplate="{StaticResource PcSectionTemplate}" />
                         <TabItem Header="{l:T 'Armazenamento'}" Content="{Binding PcTab6}" ContentTemplate="{StaticResource PcSectionTemplate}" />
                         <TabItem Header="{l:T 'Check-up'}">
                             <StackPanel Margin="0,8,0,0">
@@ -269,7 +380,8 @@
                             </StackPanel>
                         </TabItem>
                     </TabControl>
-                </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
 
             <TabItem Header="{l:T 'Check-up'}">
