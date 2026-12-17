@@ -1,0 +1,7 @@
+target/
+baseline-wpf/bin/
+baseline-wpf/obj/
+# Restos de antes do workspace; o Cargo.lock que vale é o da raiz.
+/core/Cargo.lock
+/ui-egui/Cargo.lock
+/ui-slint/Cargo.lock

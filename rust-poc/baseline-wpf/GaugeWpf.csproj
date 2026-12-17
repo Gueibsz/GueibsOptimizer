@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PoC 14.5: a mesma janela mínima em WPF (a tecnologia atual do app), medida do mesmo jeito que as duas em Rust.
+       Fora da solução do app; não muda nada no código C# do Gueibs Optimizer. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <StartupObject>GaugeWpf.Program</StartupObject>
+  </PropertyGroup>
+</Project>

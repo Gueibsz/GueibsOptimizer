@@ -1,0 +1,23 @@
+GUID do Esquema de Energia: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)
+  GUID do Subgrupo: 54533251-82be-4824-96c1-47b60b740d00  (Gerenciamento de energia do processador)
+    Alias do GUID: SUB_PROCESSOR
+    GUID da Configuração de Energia: 893dee8e-2bef-41e0-89c6-b55d0929964c  (Estado mínimo do processador)
+      Alias do GUID: PROCTHROTTLEMIN
+      Configuração Mínima Possível: 0x00000000
+      Configuração Máxima Possível: 0x00000064
+      Incremento de Configurações Possíveis: 0x00000001
+      Unidades de Configurações Possíveis: %
+    Índice de Configuração de Energia CA Atual: 0x00000005
+    Índice de Configuração de Energia CC Atual: 0x00000005
+
+    GUID da Configuração de Energia: be337238-0d82-4146-a960-4f3749d470c7  (Modo de aumento de desempenho do processador)
+      Alias do GUID: PERFBOOSTMODE
+      Índice de Configuração Possível: 000
+      Nome Amigável da Configuração Possível: Desabilitado
+      Índice de Configuração Possível: 001
+      Nome Amigável da Configuração Possível: Habilitado
+      Índice de Configuração Possível: 002
+      Nome Amigável da Configuração Possível: Agressivo
+    Índice de Configuração de Energia CA Atual: 0x00000002
+    Índice de Configuração de Energia CC Atual: 0x00000001
+
