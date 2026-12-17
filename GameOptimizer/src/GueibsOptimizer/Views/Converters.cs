@@ -49,3 +49,13 @@ public sealed class EqualityConverter : IMultiValueConverter
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>Chave de recurso (string) → o recurso (ex.: ícone vetorial "IconCpu" do Meu PC).</summary>
+public sealed class ResourceKeyConverter : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is string key ? Application.Current?.TryFindResource(key) : null;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

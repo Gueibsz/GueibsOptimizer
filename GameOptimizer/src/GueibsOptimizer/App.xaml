@@ -12,12 +12,14 @@
                 <!-- Índice 0: paleta do tema (trocada em tempo de execução pelo ThemeService). -->
                 <ResourceDictionary Source="Resources/Palette.Dark.xaml" />
                 <ResourceDictionary Source="Resources/Theme.xaml" />
+                <ResourceDictionary Source="Resources/MyPcIcons.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <v:BoolToVisibilityConverter x:Key="BoolToVisibility" />
             <v:InverseBoolConverter x:Key="InverseBool" />
             <v:NotEmptyToVisibilityConverter x:Key="NotEmptyToVisibility" />
             <v:ExeIconConverter x:Key="ExeIcon" />
             <l:TranslateConverter x:Key="Tr" />
+            <v:ResourceKeyConverter x:Key="ResourceKey" />
             <!-- Cartão de um ajuste (ITweak): Otimização Completa e páginas por categoria. Fica aqui (e não num dicionário separado) para enxergar os estilos e conversores com StaticResource. -->
             <DataTemplate x:Key="TweakCard">
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="16,14">

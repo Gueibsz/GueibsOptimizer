@@ -1,0 +1,19 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Fase 15: ícones próprios do Meu PC, só traços simples numa grade de 48×48. Nenhum logotipo nem foto de produto;
+         a cor vem do tema (destaque) no lugar onde são usados. -->
+    <!-- Placa de vídeo: placa com duas ventoinhas, conectores embaixo e suporte à direita. -->
+    <Geometry x:Key="IconGpu">M4,12 H42 V34 H4 Z M42,10 H46 V36 H42 M8,34 V39 H26 V34 M17,23 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M32,23 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M17,21 V25 M32,21 V25</Geometry>
+    <!-- Processador: chip quadrado com núcleo e pinos nos quatro lados. -->
+    <Geometry x:Key="IconCpu">M12,12 H36 V36 H12 Z M18,18 H30 V30 H18 Z M17,5 V12 M24,5 V12 M31,5 V12 M17,36 V43 M24,36 V43 M31,36 V43 M5,17 H12 M5,24 H12 M5,31 H12 M36,17 H43 M36,24 H43 M36,31 H43</Geometry>
+    <!-- Memória: pente com chips e contatos, com o entalhe fora do centro. -->
+    <Geometry x:Key="IconRam">M3,15 H45 V31 H3 Z M7,19 H13 V27 H7 Z M16,19 H22 V27 H16 Z M26,19 H32 V27 H26 Z M35,19 H41 V27 H35 Z M6,31 V35 M10,31 V35 M14,31 V35 M18,31 V35 M27,31 V35 M31,31 V35 M35,31 V35 M39,31 V35 M43,31 V35</Geometry>
+    <!-- Armazenamento: unidade com etiqueta e luz de atividade. -->
+    <Geometry x:Key="IconDisk">M8,7 H40 V41 H8 Z M13,12 H35 V25 H13 Z M13,33 H23 M33,34 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0</Geometry>
+    <!-- Placa-mãe: placa com soquete, slots de memória, trilhas e bateria. -->
+    <Geometry x:Key="IconBoard">M5,5 H43 V43 H5 Z M10,10 H22 V22 H10 Z M27,9 V24 M31,9 V24 M35,9 V24 M39,9 V24 M10,29 H38 M10,34 H30 M10,38 H24 M36,38 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0</Geometry>
+    <!-- Monitor: tela com borda e pé. -->
+    <Geometry x:Key="IconMonitor">M4,8 H44 V34 H4 Z M8,12 H40 V30 H8 Z M21,34 L19,41 M27,34 L29,41 M14,41 H34</Geometry>
+    <!-- Um pente na ilustração da memória (vertical). -->
+    <Geometry x:Key="IconStick">M1,0 H15 V44 H1 Z M4,4 H12 V11 H4 Z M4,14 H12 V21 H4 Z M4,26 H12 V33 H4 Z M1,23 H3 M13,23 H15</Geometry>
+</ResourceDictionary>
