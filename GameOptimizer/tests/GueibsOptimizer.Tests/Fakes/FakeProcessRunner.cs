@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Globalization;
 using System.Text;
 using GueibsOptimizer.Core;
@@ -68,9 +68,34 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
         {
             "powercfg.exe" or "powercfg" => PowerCfg(arguments),
             "sc.exe" or "sc" => Ok(),
+            "bcdedit.exe" or "bcdedit" => BcdEdit(arguments),
             "powershell.exe" or "powershell" => PowerShell(arguments),
             _ => UnexpectedCall(fileName, arguments)
         });
+    }
+
+    /// <summary>16.6: bcdedit na entrada padrão, gravando no BCD do registro em memória como o Windows faria.</summary>
+    private ShellResult BcdEdit(IReadOnlyList<string> a)
+    {
+        var entry = registry.GetValue(RegHive.LocalMachine, BootMenuTweak.BootManager, "Element")?.Text;
+        if (entry is null || a.Count < 3 || a[1] != "{default}" || a[2] != "bootmenupolicy") return UnexpectedCall("bcdedit.exe", a);
+        string path = $@"BCD00000000\Objects\{entry}\Elements\{BootMenuTweak.PolicyElement}";
+        if (a[0] == "/deletevalue")
+        {
+            // O bcdedit apaga o elemento inteiro; a entrada some do registro montado quando fica vazia.
+            registry.DeleteValue(RegHive.LocalMachine, path, "Element");
+            foreach (var k in new[] { path, $@"BCD00000000\Objects\{entry}\Elements", $@"BCD00000000\Objects\{entry}" })
+                if (registry.KeyExists(RegHive.LocalMachine, k) && registry.IsKeyEmpty(RegHive.LocalMachine, k)) registry.DeleteEmptyKey(RegHive.LocalMachine, k);
+            return Ok();
+        }
+        if (a[0] == "/set" && a.Count == 4 && a[3] is "legacy" or "standard")
+        {
+            byte[] bytes = new byte[8];
+            if (a[3] == "standard") bytes[0] = 1;
+            registry.Seed(RegHive.LocalMachine, path, "Element", RegistryValueData.FromObject(bytes, Microsoft.Win32.RegistryValueKind.Binary));
+            return Ok();
+        }
+        return UnexpectedCall("bcdedit.exe", a);
     }
 
     private ShellResult UnexpectedCall(string fileName, IReadOnlyList<string> args)

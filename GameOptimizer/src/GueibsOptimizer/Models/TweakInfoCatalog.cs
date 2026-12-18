@@ -161,6 +161,14 @@ public static class TweakInfoCatalog
             "Botão Desfazer, ou Gerenciador de Tarefas > Aplicativos de inicialização > OneDrive > Habilitar.",
             "Só aparece quando o OneDrive está configurado para iniciar com o Windows."),
 
+        ["windows.boot-menu-f8"] = new(
+            "Faz o F8, apertado logo que o PC liga, abrir de novo o menu de opções avançadas de inicialização, como no Windows 7.",
+            "Executa bcdedit /set {default} bootmenupolicy legacy na entrada padrão de inicialização. O estado é lido da cópia do BCD que o Windows mantém no registro.",
+            "Chega ao Modo de Segurança e às ferramentas de reparo sem precisar do Windows funcionando nem de um pendrive.",
+            "Médio: altera a configuração de inicialização e deixa o boot uns instantes mais lento. Fora do Boost e dos níveis.",
+            "Botão Desfazer: volta ao valor anterior (standard) ou apaga o valor se ele não existia antes.",
+            "Documentado pela Microsoft (BCDEdit /set, opção bootmenupolicy). Pede administrador."),
+
         ["windows.classic-context-menu"] = new(
             "Faz o botão direito do mouse mostrar direto o menu completo, como no Windows 10, sem a etapa \"Mostrar mais opções\".",
             "Cria a chave listada abaixo com o valor padrão vazio, que desativa o menu novo do Windows 11.",

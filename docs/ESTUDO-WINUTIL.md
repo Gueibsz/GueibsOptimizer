@@ -1,6 +1,6 @@
 # Estudo: funções do WinUtil (Chris Titus Tech) para o Gueibs Optimizer
 
-Data: 2026-12-17. Situação: só estudo; nada foi implementado.
+Data: 2026-12-17. Situação: implementado na Fase 16, exceto três preferências (página Início das Configurações, Recomendados do Iniciar e tela de bloqueio), deixadas de fora porque não teriam efeito garantido no Home/Pro ou exigiriam mesclar um valor compartilhado.
 
 ## 1. Fontes e limites
 

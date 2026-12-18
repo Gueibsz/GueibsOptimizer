@@ -56,6 +56,17 @@ public sealed class FixesService(TweakContext ctx)
     /// <summary>Nome do backup renomeado, com data, ex.: SoftwareDistribution.bak-20261119-0130.</summary>
     public static string BackupName(string folder, DateTime when) => $"{folder}.bak-{when:yyyyMMdd-HHmm}";
 
+    /// <summary>16.7: sincroniza a hora com o servidor já configurado (não troca o servidor).</summary>
+    public static readonly string[] TimeSyncArgs = ["/resync"];
+    public static readonly IReadOnlyList<(string File, string[] Args)> WingetRepair =
+    [
+        ("winget.exe", ["source", "reset", "--force"]),
+        ("winget.exe", ["source", "update"])
+    ];
+
+    /// <summary>Erro do w32tm quando o serviço Horário do Windows está parado.</summary>
+    public const string TimeServiceStopped = "0x80070426";
+
     public static IReadOnlyList<FixAction> Actions { get; } =
     [
         new("network", "Resetar a rede", "Reinicia a pilha de rede do Windows (Winsock e TCP/IP), limpa o cache de DNS e renova o endereço IP. Use quando a internet some, cai sozinha ou só alguns sites não abrem.",
@@ -82,7 +93,11 @@ public sealed class FixesService(TweakContext ctx)
         new("video-driver", "Reiniciar o driver de vídeo", "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.",
             TweakRisk.Low, false, [VideoDriverShortcut]),
         new("mrt", "Verificar com a Ferramenta de Remoção de Software Mal-Intencionado", "Roda a verificação rápida da ferramenta oficial da Microsoft (MRT), que o Windows Update entrega todo mês, só no modo de detecção: ela não apaga nada. O resultado fica no relatório %WINDIR%\\debug\\mrt.log, mostrado no fim. Não substitui o antivírus. Pode levar alguns minutos.",
-            TweakRisk.Low, false, [MrtDisplay])
+            TweakRisk.Low, false, [MrtDisplay]),
+        new("time-sync", "Sincronizar o relógio agora", "Pede ao Windows para acertar a hora agora com o servidor de hora já configurado (w32tm). Se o serviço Horário do Windows estiver parado, ele é iniciado só desta vez. Não troca o servidor nem o fuso. Use quando a hora está errada, o que quebra logins, lojas de jogos e sites seguros.",
+            TweakRisk.Low, false, [Display("w32tm.exe", TimeSyncArgs)]),
+        new("winget-repair", "Reparar o winget", "Volta as fontes do winget (o instalador de programas do Windows) ao padrão oficial e baixa a lista de novo. Use quando a aba Instalar Apps não encontra nada ou dá erro de fonte. Se o winget não estiver instalado, o resumo indica o Instalador de Aplicativo na Microsoft Store.",
+            TweakRisk.Low, false, WingetRepair.Select(c => Display(c.File, c.Args)).ToList())
     ];
 
     public async Task<IReadOnlyList<FixStepResult>> RunAsync(FixAction action, IProgress<string>? progress, CancellationToken ct) => action.Key switch
@@ -99,6 +114,8 @@ public sealed class FixesService(TweakContext ctx)
         "explorer" => await RestartExplorerAsync(progress, ct).ConfigureAwait(false),
         "video-driver" => [ResetVideoDriver(progress)],
         "mrt" => await RunMrtAsync(progress, ct).ConfigureAwait(false),
+        "time-sync" => await SyncTimeAsync(progress, ct).ConfigureAwait(false),
+        "winget-repair" => await RepairWingetAsync(progress, ct).ConfigureAwait(false),
         _ => [new FixStepResult(action.Key, false, "Correção desconhecida.")]
     };
 
@@ -114,6 +131,27 @@ public sealed class FixesService(TweakContext ctx)
             var output = r.Simulated ? "[simulação]" : Summarize(r.StdOut + "\n" + r.StdErr);
             if (output.Length > 0) progress?.Report(output);
             results.Add(new FixStepResult(display, r.Success, output));
+        }
+        return results;
+    }
+
+    private async Task<List<FixStepResult>> SyncTimeAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        var results = await RunCommandsAsync([("w32tm.exe", TimeSyncArgs)], progress, ct).ConfigureAwait(false);
+        if (results[0].Success || !results[0].Output.Contains(TimeServiceStopped, StringComparison.OrdinalIgnoreCase)) return results;
+        progress?.Report("O serviço Horário do Windows estava parado: iniciando só desta vez.");
+        results.AddRange(await RunCommandsAsync([("net.exe", ["start", "w32time"]), ("w32tm.exe", TimeSyncArgs)], progress, ct).ConfigureAwait(false));
+        return results;
+    }
+
+    private async Task<List<FixStepResult>> RepairWingetAsync(IProgress<string>? progress, CancellationToken ct)
+    {
+        var results = await RunCommandsAsync(WingetRepair, progress, ct).ConfigureAwait(false);
+        if (!ctx.DryRun && results.All(r => !r.Success))
+        {
+            const string hint = "O winget não respondeu. Se ele não estiver instalado, instale o \"Instalador de Aplicativo\" pela Microsoft Store.";
+            progress?.Report(hint);
+            results.Add(new FixStepResult("winget", false, hint));
         }
         return results;
     }

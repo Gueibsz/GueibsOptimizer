@@ -33,11 +33,11 @@ public class Phase92Tests
     {
         using var key = new TestRegistryKey();
         var edge = Registry(key).All.OfType<DeclarativeTweak>().Where(t => t.Id.StartsWith("edge.")).ToList();
-        Assert.Equal(5, edge.Count);
+        Assert.Equal(8, edge.Count);
         Assert.All(edge, t =>
         {
             Assert.Empty(t.Definition.Commands);
-            Assert.All(t.Definition.Registry, r => Assert.StartsWith(@"SOFTWARE\Policies\Microsoft\Edge", r.Path));
+            Assert.All(t.Definition.Registry, r => Assert.Matches(@"^SOFTWARE\\Policies\\Microsoft\\Edge(Update)?$", r.Path));
         });
     }
 

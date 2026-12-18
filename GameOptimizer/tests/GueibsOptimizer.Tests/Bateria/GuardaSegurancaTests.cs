@@ -58,7 +58,8 @@ public class GuardaSegurancaTests
             foreach (var svc in EdgeServices)
                 if (loc.Equals($@"HKLM\SYSTEM\CurrentControlSet\Services\{svc}\Start", StringComparison.OrdinalIgnoreCase) && w.Value?.Number == 4)
                     yield return $"Serviço do Edge desativado: {loc}";
-            if (loc.Contains(@"\Microsoft\Edge", StringComparison.OrdinalIgnoreCase) && !loc.Contains(@"\Policies\Microsoft\Edge\", StringComparison.OrdinalIgnoreCase))
+            if (loc.Contains(@"\Microsoft\Edge", StringComparison.OrdinalIgnoreCase) && !loc.Contains(@"\Policies\Microsoft\Edge\", StringComparison.OrdinalIgnoreCase)
+                && !loc.Contains(@"\Policies\Microsoft\EdgeUpdate\", StringComparison.OrdinalIgnoreCase))
                 yield return $"Edge fora das políticas: {loc}";
         }
 

@@ -1,4 +1,4 @@
-using GueibsOptimizer.Services;
+﻿using GueibsOptimizer.Services;
 using Xunit;
 
 namespace GueibsOptimizer.Tests;
@@ -9,7 +9,7 @@ public class Phase95Tests
     public void KnownFeaturesMatchTheSpec()
     {
         Assert.Equal(["NetFx3", "Microsoft-Hyper-V-All", "VirtualMachinePlatform", "Microsoft-Windows-Subsystem-Linux",
-            "Containers-DisposableClientVM", "Recall", "WindowsMediaPlayer", "TelnetClient"], WindowsFeatureService.Known.Select(k => k.FeatureName));
+            "Containers-DisposableClientVM", "Recall", "WindowsMediaPlayer", "TelnetClient", "DirectPlay", "ServicesForNFS-ClientOnly"], WindowsFeatureService.Known.Select(k => k.FeatureName));
         // Recursos que ligam o hipervisor avisam sobre jogos e anti-cheat.
         foreach (var id in new[] { "Microsoft-Hyper-V-All", "VirtualMachinePlatform", "Containers-DisposableClientVM" })
             Assert.Contains("anti-cheat", WindowsFeatureService.Known.Single(k => k.FeatureName == id).Warning);

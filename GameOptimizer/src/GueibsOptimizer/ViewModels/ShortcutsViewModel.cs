@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GueibsOptimizer.Core;
@@ -24,7 +24,15 @@ public sealed partial class ShortcutsViewModel(Logger logger) : ObservableObject
         new("Propriedades do Sistema", "sysdm.cpl", "Nome do PC, memória virtual, efeitos visuais e Proteção do Sistema.", ""),
         new("Visualizador de Eventos", "eventvwr.msc", "Logs de erros e avisos do Windows.", ""),
         new("Mouse", "main.cpl", "Propriedades clássicas do mouse.", ""),
-        new("Configurações do Windows", "ms-settings:", "O app Configurações.", "")
+        new("Configurações do Windows", "ms-settings:", "O app Configurações.", ""),
+        new("Gerenciamento do Computador", "compmgmt.msc", "Tarefas agendadas, logs, usuários, discos e serviços numa só janela.", "\uE7F4"),
+        new("Impressoras", "ms-settings:printers", "Impressoras e scanners instalados.", "\uE749"),
+        new("Região", "intl.cpl", "Formato de data, hora, números e moeda.", "\uE774"),
+        new("Data e Hora", "timedate.cpl", "Fuso horário, relógios adicionais e sincronização da hora.", "\uE823"),
+        new("Segurança e Manutenção", "wscui.cpl", "Mensagens de segurança, histórico de confiabilidade e manutenção automática.", "\uEA18"),
+        new("Firewall do Windows", "firewall.cpl", "Ver o estado do firewall e liberar programas (o app nunca muda o firewall sozinho).", "\uE83D"),
+        new("Contas de Usuário", "netplwiz", "Usuários do PC e opções avançadas de conta.", "\uE77B"),
+        new("Restauração do Sistema", "rstrui.exe", "Voltar o Windows a um ponto de restauração.", "\uE777")
     ];
 
     public IReadOnlyList<ClassicShortcut> Items => All;

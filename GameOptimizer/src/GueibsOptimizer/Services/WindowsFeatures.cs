@@ -1,4 +1,4 @@
-using System.Management;
+﻿using System.Management;
 using GueibsOptimizer.Core;
 
 namespace GueibsOptimizer.Services;
@@ -34,7 +34,9 @@ public sealed class WindowsFeatureService(TweakContext ctx) : IUndoProvider
             "Usa o hipervisor do Windows: pode reduzir um pouco o desempenho em jogos e conflitar com alguns anti-cheats."),
         new("Recall", "Recall", "Recurso de IA que guarda capturas da tela (Windows 11 24H2 em PCs Copilot+).", "Veja também o ajuste \"Bloquear capturas do Recall\"."),
         new("WindowsMediaPlayer", "Windows Media Player legado", "Player antigo do Windows (o novo Media Player não é afetado).", string.Empty),
-        new("TelnetClient", "Cliente Telnet", "Ferramenta de linha de comando para testar conexões de rede.", string.Empty)
+        new("TelnetClient", "Cliente Telnet", "Ferramenta de linha de comando para testar conexões de rede.", string.Empty),
+        new("DirectPlay", "DirectPlay (jogos antigos)", "Componente antigo do DirectX que jogos dos anos 2000 pedem para abrir ou para jogar em rede local. Ativa junto os Componentes Herdados.", string.Empty),
+        new("ServicesForNFS-ClientOnly", "Cliente NFS", "Acessa pastas compartilhadas por NAS e servidores Linux pelo protocolo NFS (Windows Pro/Enterprise).", string.Empty)
     ];
 
     public static FeatureState MapInstallState(int? installState) => installState switch

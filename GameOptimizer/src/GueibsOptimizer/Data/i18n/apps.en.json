@@ -192,7 +192,7 @@
   "Ponto de restauração simulado (modo simulação).": "Restore point simulated (simulation mode).",
   "A criação do ponto de restauração demorou demais.": "Creating the restore point took too long.",
   "Não foi possível criar o ponto de restauração. Verifique se a Proteção do Sistema está ativa.": "Could not create the restore point. Check that System Protection is on.",
-  "O Windows recusou criar um novo ponto (ele permite apenas um a cada 24 horas por padrão).": "Windows refused to create a new point (by default it allows only one every 24 hours).",
+  "O Windows recusou criar um novo ponto agora. Tente de novo em alguns minutos.": "Windows refused to create a new point right now. Try again in a few minutes.",
   "Continuar mesmo assim?": "Continue anyway?",
   "Continuar sem ponto de restauração?": "Continue without a restore point?",
   "Um ponto de restauração será criado antes. Continuar?": "A restore point will be created first. Continue?",

@@ -1,5 +1,7 @@
 ﻿using System.Diagnostics;
 using GueibsOptimizer.Core;
+using System.IO;
+using Microsoft.Win32;
 
 namespace GueibsOptimizer.Services;
 
@@ -31,8 +33,11 @@ public sealed class RestorePointService(Shell shell, Logger logger) : IRestorePo
             }
             """;
 
-        var result = await shell.RunPowerShellMutatingAsync("Criar ponto de restauração", script,
-            TimeSpan.FromMinutes(5), ct).ConfigureAwait(false);
+        // 16.5: o Windows recusa um segundo ponto em 24 h; o limite é zerado só durante a criação e volta ao valor exato de antes.
+        ShellResult result;
+        using (shell.DryRun ? null : RestoreFrequencyOverride.Begin(Registry.LocalMachine, RestoreFrequencyOverride.KeyPath, logger))
+            result = await shell.RunPowerShellMutatingAsync("Criar ponto de restauração", script,
+                TimeSpan.FromMinutes(5), ct).ConfigureAwait(false);
 
         if (result.Simulated)
             return new RestorePointResult(true, "Ponto de restauração simulado (modo simulação).", Simulated: true);
@@ -46,7 +51,7 @@ public sealed class RestorePointService(Shell shell, Logger logger) : IRestorePo
 
         string reason;
         if (output.Contains("WARN:", StringComparison.Ordinal))
-            reason = "O Windows recusou criar um novo ponto (ele permite apenas um a cada 24 horas por padrão).";
+            reason = "O Windows recusou criar um novo ponto agora. Tente de novo em alguns minutos.";
         else if (result.TimedOut)
             reason = "A criação do ponto de restauração demorou demais.";
         else
@@ -85,5 +90,66 @@ public sealed class OptionalRestorePointService(IRestorePointService inner, Func
         if (enabled()) return inner.CreateAsync(description, ct);
         logger.Info($"{SkippedMessage} ({description})");
         return Task.FromResult(new RestorePointResult(true, SkippedMessage));
+    }
+}
+
+/// <summary>
+/// 16.5: zera SystemRestorePointCreationFrequency enquanto o ponto é criado (o padrão do Windows é um ponto a cada
+/// 24 h) e, no Dispose, devolve o valor exato de antes com o tipo, ou apaga o valor se ele não existia.
+/// Já em 0, ou sem acesso à chave, não mexe em nada.
+/// </summary>
+public sealed class RestoreFrequencyOverride : IDisposable
+{
+    public const string KeyPath = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore";
+    public const string ValueName = "SystemRestorePointCreationFrequency";
+
+    private readonly RegistryKey? _key;
+    private readonly object? _old;
+    private readonly RegistryValueKind _kind;
+
+    private RestoreFrequencyOverride(RegistryKey? key, object? old, RegistryValueKind kind)
+    {
+        _key = key;
+        _old = old;
+        _kind = kind;
+    }
+
+    /// <summary>True quando o valor foi trocado e será devolvido no Dispose.</summary>
+    public bool Active => _key is not null;
+
+    public static RestoreFrequencyOverride Begin(RegistryKey root, string path, Logger? logger)
+    {
+        RegistryKey? key = null;
+        try
+        {
+            key = root.OpenSubKey(path, writable: true);
+            if (key is null) return new(null, null, RegistryValueKind.Unknown);
+            var old = key.GetValue(ValueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            var kind = old is null ? RegistryValueKind.Unknown : key.GetValueKind(ValueName);
+            if (old is int n && n == 0 && kind == RegistryValueKind.DWord)
+            {
+                key.Dispose();
+                return new(null, null, RegistryValueKind.Unknown);
+            }
+            key.SetValue(ValueName, 0, RegistryValueKind.DWord);
+            return new(key, old, kind);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            key?.Dispose();
+            logger?.Warn($"Ponto de restauração: não foi possível suspender o limite de 24 h ({ex.Message}).");
+            return new(null, null, RegistryValueKind.Unknown);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_key is null) return;
+        try
+        {
+            if (_old is null) _key.DeleteValue(ValueName, throwOnMissingValue: false);
+            else _key.SetValue(ValueName, _old, _kind);
+        }
+        finally { _key.Dispose(); }
     }
 }

@@ -202,6 +202,28 @@
                 </StackPanel>
             </Border>
 
+            <!-- 16.5: Armazenamento reservado -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Armazenamento reservado'}" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'Armazenamento reservado'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'O Windows pode separar alguns GB do disco para que as atualizações sempre tenham espaço. Ver estado só lê a configuração pelo DISM. Desligar devolve esse espaço ao uso comum; o Windows Update continua funcionando, mas com o disco quase cheio uma atualização pode falhar. O estado anterior fica guardado e Desfazer na Restauração volta a ele. O DISM recusa a mudança enquanto há uma atualização em andamento.'}" />
+                    </WrapPanel>
+                    <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0" Text="{Binding ReservedGetCommand, Mode=OneWay}" />
+                    <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{Binding ReservedDisableCommand, Mode=OneWay}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{l:T 'Ver estado'}" Command="{Binding CheckReservedStorageCommand}" Margin="0,0,8,8"
+                                IsEnabled="{Binding IsReservedRunning, Converter={StaticResource InverseBool}}" />
+                        <Button Content="{l:T 'Desligar'}" Command="{Binding DisableReservedStorageCommand}" Margin="0,0,8,8"
+                                IsEnabled="{Binding IsReservedRunning, Converter={StaticResource InverseBool}}" />
+                        <Button Content="{l:T 'Religar'}" Command="{Binding EnableReservedStorageCommand}" Margin="0,0,8,8"
+                                IsEnabled="{Binding IsReservedRunning, Converter={StaticResource InverseBool}}" />
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ReservedStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                </StackPanel>
+            </Border>
+
             <!-- 13.3: Diagnóstico de disco (somente leitura) -->
             <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                 <StackPanel>

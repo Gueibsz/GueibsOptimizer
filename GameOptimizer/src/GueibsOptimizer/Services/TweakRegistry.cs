@@ -77,6 +77,7 @@ public sealed class TweakRegistry
         new WidgetsOffTweak(ctx),
         new BingSearchOffTweak(ctx),
         new OneDriveStartupTweak(ctx),
-        new ClassicContextMenuTweak(ctx)
+        new ClassicContextMenuTweak(ctx),
+        new BootMenuTweak(ctx)
     ];
 }

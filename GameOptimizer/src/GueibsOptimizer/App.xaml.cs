@@ -157,8 +157,9 @@ public partial class App : Application
         var dnsService = new DnsService(ctx);
         var extraActions = new ExtraActionsService(ctx);
         var featureService = new WindowsFeatureService(ctx);
+        var reservedStorage = new ReservedStorageService(ctx);
         var fixesVm = new FixesViewModel(new FixesService(ctx), restorePoints, dialogs, logger);
-        var restoration = new RestorationService(registry, backup, ctx.Registry, logger, [startup, defender, debloat, gameProfiles, dnsService, featureService, extraActions]);
+        var restoration = new RestorationService(registry, backup, ctx.Registry, logger, [startup, defender, debloat, gameProfiles, dnsService, featureService, extraActions, reservedStorage]);
         var cleanup = new CleanupService(ctx.Shell, logger, options.DryRun);
 
         _hardware = new HardwareMonitorService(logger);
@@ -173,6 +174,7 @@ public partial class App : Application
         windows.MeasureDisk = diskReader.MeasureAsync;
         windows.ComponentRunner = new ComponentStoreRunner(logger, options.DryRun);
         windows.ComponentRestorePoints = restorePointsRaw;
+        windows.ReservedStorage = reservedStorage;
         var restore = new RestoreViewModel(restoration, backup, dialogs, logger);
         var hardware = new HardwareViewModel(_hardware, systemInfo,
             new CheckupService(registry, systemInfo, ctx.Shell, logger), new WingetService(ctx.Shell, logger), dialogs, logger);

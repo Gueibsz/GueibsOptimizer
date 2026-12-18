@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using GueibsOptimizer.Core;
 using GueibsOptimizer.Services;
 using GueibsOptimizer.Services.Tweaks;
@@ -14,6 +14,7 @@ public sealed class FakeSystem : IDisposable
     private const string ServicesRoot = @"SYSTEM\CurrentControlSet\Services\";
     private readonly string _backupFile = Path.Combine(Path.GetTempPath(), $"gueibs-fake-{Guid.NewGuid():N}.json");
 
+    public const string FakeBootEntry = "{11111111-2222-3333-4444-555555555555}";
     public InMemoryRegistry Registry { get; } = new();
     public FakeProcessRunner Processes { get; }
     public FakeTaskScheduler Tasks { get; } = new();
@@ -28,6 +29,8 @@ public sealed class FakeSystem : IDisposable
         Context = new TweakContext(logger, new BackupStore(_backupFile), dryRun, Registry, Processes, Tasks);
         Tweaks = TweakRegistry.CreateDefault(Context);
         SeedServices();
+        // BCD como o Windows monta no registro: entrada padrão sem bootmenupolicy (o Windows usa standard).
+        Registry.Seed(RegHive.LocalMachine, BootMenuTweak.BootManager, "Element", RegistryValueData.String(FakeBootEntry));
         Registry.Seed(RegHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", "OneDrive",
             RegistryValueData.String(@"""C:\Users\teste\AppData\Local\Microsoft\OneDrive\OneDrive.exe"" /background"));
     }

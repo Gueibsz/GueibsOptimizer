@@ -48,6 +48,7 @@
     { "id": "Microsoft.SecHealthUI", "name": "Segurança do Windows", "category": "Protected", "reason": "Interface do Microsoft Defender. O Gueibs Optimizer nunca mexe na proteção do Windows." },
     { "id": "Microsoft.Windows.ShellExperienceHost", "name": "Shell Experience Host", "category": "Protected", "reason": "Componente da barra de tarefas, central de ações e relógio." },
     { "id": "Microsoft.Windows.StartMenuExperienceHost", "name": "Menu Iniciar", "category": "Protected", "reason": "O próprio Menu Iniciar." },
+    { "id": "Microsoft.StartExperiencesApp", "name": "Experiências do Menu Iniciar", "category": "Protected", "reason": "Componente do novo Menu Iniciar do Windows 11 (painel do celular e recomendações); removê-lo pode deixar o Iniciar com erro." },
     { "id": "Microsoft.NET.Native.*", "name": ".NET Native (framework)", "category": "Protected", "reason": "Biblioteca usada por vários apps; removê-la quebra outros apps." },
     { "id": "Microsoft.VCLibs.*", "name": "VCLibs (framework)", "category": "Protected", "reason": "Biblioteca C++ usada por vários apps; removê-la quebra outros apps." },
     { "id": "Microsoft.UI.Xaml.*", "name": "UI Xaml (framework)", "category": "Protected", "reason": "Biblioteca de interface usada por apps do Windows." },

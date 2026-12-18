@@ -569,6 +569,521 @@
           "default": null
         }
       ]
+    },
+    {
+      "id": "windows.registry-backup",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Backup automático do registro",
+      "description": "Volta a ligar a cópia automática do registro que o próprio Windows faz na pasta RegBack.",
+      "notice": "Vale depois de reiniciar. As cópias ocupam algumas dezenas de MB em C:\\Windows\\System32\\config\\RegBack.",
+      "info": {
+        "long": "Desde o Windows 10 1803 a Microsoft deixou de copiar o registro para a pasta RegBack por padrão. Este ajuste grava EnablePeriodicBackup = 1 em Configuration Manager, o valor documentado pela Microsoft para religar a cópia; depois de reiniciar, a tarefa RegIdleBackup do Windows passa a manter as cópias atualizadas.",
+        "benefit": "Uma cópia recente do registro para recuperar o Windows se ele for corrompido. Não muda o desempenho.",
+        "risk": "Baixo. Usa um pouco de espaço em disco.",
+        "notes": "Documentado pela Microsoft (artigo sobre o registro não ser mais copiado para RegBack). Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager",
+          "name": "EnablePeriodicBackup",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "gpu.mpo-off",
+      "category": "Gpu",
+      "risk": "Medium",
+      "points": 0,
+      "level": "Maximo",
+      "inBoost": false,
+      "name": "Corrigir tela piscando (desligar o Multiplane Overlay)",
+      "description": "Desliga o Multiplane Overlay (MPO) do Windows, causa comum de tela piscando, tremendo ou travando em jogos e vídeos com mais de um monitor.",
+      "notice": "Use só se a tela pisca ou trava. Exige reiniciar. Sem o problema, não há ganho: o MPO economiza um pouco de energia e de GPU.",
+      "info": {
+        "long": "Grava OverlayTestMode = 5 em HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm, o valor que a NVIDIA indica no artigo de suporte sobre cintilação e travamentos ligados ao Multiplane Overlay. O Windows passa a compor a tela sem as camadas extras do MPO.",
+        "benefit": "Acaba com piscadas, tela preta rápida e travadas causadas pelo MPO, comuns com dois monitores ou taxas de atualização diferentes.",
+        "risk": "Médio: sem o problema, o uso de GPU e de energia pode subir um pouco em vídeos e janelas. Fora do Boost e dos níveis.",
+        "notes": "Valor publicado pela NVIDIA. Desfazer apaga o valor e o MPO volta depois de reiniciar."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Microsoft\\Windows\\Dwm",
+          "name": "OverlayTestMode",
+          "type": "DWord",
+          "value": 5,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "privacy.device-metadata-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Não baixar apps de fabricante junto com drivers",
+      "description": "Impede o Windows de baixar sozinho apps e ícones de fabricante (metadados de dispositivo) quando você conecta um periférico.",
+      "info": {
+        "long": "Grava a política PreventDeviceMetadataFromNetwork = 1 (\"Impedir que o Windows recupere metadados de dispositivo da Internet\"). Os drivers continuam vindo pelo Windows Update; só os apps e informações extras do fabricante deixam de ser baixados automaticamente.",
+        "benefit": "Menos programas de fabricante instalados sem pedir ao ligar mouse, teclado ou fone.",
+        "risk": "Baixo. Ícones e nomes bonitos de alguns dispositivos podem não aparecer em Dispositivos e Impressoras.",
+        "notes": "Política documentada pela Microsoft (DeviceInstallation). Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
+          "name": "PreventDeviceMetadataFromNetwork",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "windows.wpbt-off",
+      "category": "Windows",
+      "risk": "Medium",
+      "points": 0,
+      "level": "Maximo",
+      "inBoost": false,
+      "name": "Não rodar programas instalados pela BIOS (WPBT)",
+      "description": "Impede que o Windows execute o programa que alguns fabricantes gravam no firmware (tabela WPBT) para reinstalar utilitários a cada formatação.",
+      "notice": "Exige reiniciar. Alguns PCs usam o WPBT para antifurto ou para instalar o utilitário de drivers do fabricante; com o ajuste, eles deixam de ser instalados sozinhos.",
+      "info": {
+        "long": "A WPBT (Windows Platform Binary Table) é uma tabela do firmware, documentada pela Microsoft, que entrega um executável para o Windows rodar ao iniciar. Este ajuste grava DisableWpbtExecution = 1 em Session Manager para o Windows não executar esse programa. O valor não tem documentação pública da Microsoft: é o usado por ferramentas conhecidas de otimização, e o efeito pode mudar em versões futuras do Windows.",
+        "benefit": "O PC para de reinstalar sozinho utilitários do fabricante depois de uma formatação.",
+        "risk": "Médio: antifurto ou suporte do fabricante que dependam do WPBT deixam de ser instalados. Fora do Boost e dos níveis.",
+        "notes": "Valor não documentado oficialmente. Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+          "name": "DisableWpbtExecution",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "windows.long-paths",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "minBuild": 14393,
+      "name": "Permitir caminhos longos (mais de 260 caracteres)",
+      "description": "Libera caminhos de arquivo com mais de 260 caracteres para os programas preparados para isso.",
+      "info": {
+        "long": "Grava LongPathsEnabled = 1 em HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem, o valor documentado pela Microsoft (Windows 10 1607 ou mais novo). Só programas que declaram suporte a caminhos longos passam a usá-los.",
+        "benefit": "Evita erros de \"caminho muito longo\" ao extrair arquivos, instalar mods ou usar ferramentas de desenvolvimento.",
+        "risk": "Baixo. Programas antigos continuam com o limite de 260 caracteres.",
+        "notes": "Documentado pela Microsoft (Maximum Path Length Limitation). Desfazer volta ao valor anterior."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "type": "DWord",
+          "value": 1,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "id": "pref.notifications-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Desligar notificações e a central de notificações",
+      "description": "Desliga os avisos que aparecem no canto da tela e remove a central de notificações (e o calendário da bandeja no Windows 11).",
+      "notice": "Lembretes, alarmes e avisos de apps também deixam de aparecer. Vale depois de reiniciar o Explorer.",
+      "info": {
+        "long": "Grava ToastEnabled = 0 (a chave geral de notificações em Configurações > Sistema > Notificações) e a política DisableNotificationCenter = 1 (\"Remover Notificações e Central de Ações\") para o seu usuário.",
+        "benefit": "Nenhum aviso aparece por cima do jogo ou durante o trabalho.",
+        "risk": "Baixo, mas você perde avisos úteis (lembretes, chamadas, mensagens).",
+        "notes": "Política documentada pela Microsoft. Desfazer devolve os dois valores ao que estavam."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+          "name": "ToastEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": 1
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableNotificationCenter",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "pref.battery-percent",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        11
+      ],
+      "minBuild": 26100,
+      "name": "Porcentagem da bateria na barra de tarefas",
+      "description": "Mostra a porcentagem ao lado do ícone da bateria (notebooks com Windows 11 24H2 atualizado).",
+      "notice": "Só tem efeito em notebooks e nas versões do Windows 11 que já trazem essa opção em Configurações > Energia e bateria.",
+      "info": {
+        "long": "Grava IsBatteryPercentageEnabled = 1 em Explorer\\Advanced, a mesma opção \"Porcentagem da bateria\" das Configurações do Windows 11.",
+        "benefit": "Preferência pessoal: não muda o desempenho.",
+        "risk": "Baixo.",
+        "notes": "Somente Windows 11 24H2 ou mais novo. Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "IsBatteryPercentageEnabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "pref.scrollbars-visible",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Barras de rolagem sempre visíveis",
+      "description": "As barras de rolagem dos apps do Windows ficam sempre na tela, em vez de sumirem quando o mouse sai.",
+      "info": {
+        "long": "Grava DynamicScrollbars = 0 em Control Panel\\Accessibility, a opção \"Sempre mostrar barras de rolagem\" de Configurações > Acessibilidade > Efeitos visuais.",
+        "benefit": "Preferência pessoal: não muda o desempenho.",
+        "risk": "Baixo.",
+        "notes": "Alguns apps só mudam depois de reabertos. Desfazer volta ao valor anterior."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Control Panel\\Accessibility",
+          "name": "DynamicScrollbars",
+          "type": "DWord",
+          "value": 0,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "pref.explorer-this-pc",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Explorador abre em \"Este Computador\"",
+      "description": "O Explorador de Arquivos abre mostrando os discos (Este Computador) em vez do Início ou Acesso rápido.",
+      "info": {
+        "long": "Grava LaunchTo = 1 em Explorer\\Advanced, a opção \"Abrir o Explorador de Arquivos em: Este Computador\" das Opções de Pasta.",
+        "benefit": "Preferência pessoal: não muda o desempenho.",
+        "risk": "Baixo.",
+        "notes": "Vale para as próximas janelas do Explorador. Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "pref.explorer-home-gallery-hidden",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "windowsVersions": [
+        11
+      ],
+      "minBuild": 22631,
+      "name": "Ocultar Início e Galeria no Explorador",
+      "description": "Tira os itens Início e Galeria do painel esquerdo do Explorador de Arquivos (Windows 11).",
+      "notice": "Use junto com \"Explorador abre em Este Computador\": com Início oculto, abrir no Início deixa a janela vazia. Vale depois de reiniciar o Explorer.",
+      "info": {
+        "long": "Grava System.IsPinnedToNameSpaceTree = 0 nas entradas do Início e da Galeria (em HKCU\\Software\\Classes\\CLSID), só para o seu usuário. As pastas continuam existindo; só saem do painel de navegação.",
+        "benefit": "Preferência pessoal: um painel lateral mais limpo. Não muda o desempenho.",
+        "risk": "Baixo.",
+        "notes": "Somente Windows 11 23H2 ou mais novo. Desfazer apaga os valores e as chaves criadas."
+      },
+      "registry": [
+        {
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+          "name": "System.IsPinnedToNameSpaceTree",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        },
+        {
+          "hive": "HKCU",
+          "path": "Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+          "name": "System.IsPinnedToNameSpaceTree",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "pref.logon-blur-off",
+      "category": "Windows",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "minBuild": 18362,
+      "name": "Tela de entrada sem desfoque",
+      "description": "Mostra a imagem de fundo da tela de entrada nítida, sem o efeito de vidro fosco.",
+      "info": {
+        "long": "Grava a política DisableAcrylicBackgroundOnLogon = 1 (\"Mostrar fundo de logon nítido\"), documentada pela Microsoft para o Windows 10 1903 ou mais novo.",
+        "benefit": "Preferência pessoal: não muda o desempenho.",
+        "risk": "Baixo.",
+        "notes": "Política documentada pela Microsoft (Logon). Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "DisableAcrylicBackgroundOnLogon",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "edge.shopping-rewards-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Edge: desligar compras e Microsoft Rewards",
+      "description": "Desliga o assistente de compras (cupons e comparação de preços) e as ofertas do Microsoft Rewards no Edge.",
+      "info": {
+        "long": "Grava as políticas oficiais do Edge EdgeShoppingAssistantEnabled = 0 e ShowMicrosoftRewards = 0 em HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge.",
+        "benefit": "Menos pop-ups promocionais e menos dados de navegação enviados para ofertas.",
+        "risk": "Baixo. O Edge mostra \"gerenciado pela organização\" nas configurações, como em toda política.",
+        "notes": "Políticas documentadas pela Microsoft. Valem depois de reabrir o Edge. Desfazer apaga os valores."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "EdgeShoppingAssistantEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowMicrosoftRewards",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "edge.search-suggest-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Edge: desligar sugestões de pesquisa",
+      "description": "O Edge para de enviar o que você digita na barra de endereço para o buscador sugerir termos.",
+      "info": {
+        "long": "Grava a política oficial do Edge SearchSuggestEnabled = 0 em HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge.",
+        "benefit": "Privacidade: o texto digitado só vai para o buscador quando você pressiona Enter.",
+        "risk": "Baixo. A barra de endereço deixa de completar pesquisas.",
+        "notes": "Política documentada pela Microsoft. Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "SearchSuggestEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "edge.desktop-shortcut-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Edge: não criar atalho na área de trabalho",
+      "description": "Impede que o instalador do Edge crie de novo o atalho na área de trabalho ao reinstalar o Edge.",
+      "notice": "Não remove um atalho que já existe e não vale se o Edge já está instalado: só para uma reinstalação futura.",
+      "info": {
+        "long": "Grava a política oficial do Edge Update CreateDesktopShortcutDefault = 0 em HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate.",
+        "benefit": "Área de trabalho sem atalhos colocados sem pedir.",
+        "risk": "Baixo.",
+        "notes": "Política documentada pela Microsoft (Edge Update 1.3.128.0 ou mais novo). Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+          "name": "CreateDesktopShortcutDefault",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "brave.extras-off",
+      "category": "Privacy",
+      "risk": "Low",
+      "points": 0,
+      "level": "Alto",
+      "inBoost": false,
+      "name": "Brave: desligar Rewards, Wallet, VPN, News, Talk, IA e métricas",
+      "description": "Desliga os recursos extras do navegador Brave e o envio de estatísticas de uso, deixando só o navegador.",
+      "notice": "Só tem efeito se o Brave estiver instalado. Os bloqueios do Brave Shields continuam ligados.",
+      "info": {
+        "long": "Grava políticas do Brave em HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave: BraveRewardsDisabled, BraveWalletDisabled, BraveVPNDisabled, BraveNewsDisabled e BraveTalkDisabled = 1; BraveAIChatEnabled, BraveStatsPingEnabled e BraveP3AEnabled = 0.",
+        "benefit": "Navegador mais leve, sem carteira de criptomoedas, anúncios do Rewards nem envio de métricas.",
+        "risk": "Baixo. Quem usa o Rewards ou a Wallet perde o acesso até desfazer.",
+        "notes": "Nomes das políticas conferidos no código aberto do Brave (brave-core); o caminho segue o padrão de políticas do Chromium. Desfazer apaga os valores."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveRewardsDisabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveWalletDisabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveVPNDisabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveNewsDisabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveTalkDisabled",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveAIChatEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveStatsPingEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        },
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveP3AEnabled",
+          "type": "DWord",
+          "value": 0,
+          "default": null
+        }
+      ]
+    },
+    {
+      "id": "windows.wu-drivers-off",
+      "category": "Windows",
+      "risk": "Medium",
+      "points": 0,
+      "level": "Maximo",
+      "inBoost": false,
+      "name": "Não instalar drivers pelo Windows Update",
+      "description": "O Windows Update deixa de trocar sozinho os drivers (vídeo, áudio, rede). As atualizações de segurança continuam normais.",
+      "notice": "Use se você instala o driver de vídeo pelo site da NVIDIA, AMD ou Intel. Drivers novos de periféricos passam a ser instalados por você.",
+      "info": {
+        "long": "Grava a política oficial ExcludeWUDriversInQualityUpdate = 1 (\"Não incluir drivers nas Atualizações do Windows\") em HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate. Não pausa nem desliga o Windows Update.",
+        "benefit": "O driver de vídeo que você escolheu não é trocado por uma versão mais antiga ou genérica.",
+        "risk": "Médio: dispositivos novos podem ficar sem driver até você instalar pelo fabricante. Fora do Boost e dos níveis.",
+        "notes": "Política documentada pela Microsoft (Update CSP). Desfazer apaga o valor."
+      },
+      "registry": [
+        {
+          "hive": "HKLM",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "type": "DWord",
+          "value": 1,
+          "default": null
+        }
+      ]
     }
   ]
 }
