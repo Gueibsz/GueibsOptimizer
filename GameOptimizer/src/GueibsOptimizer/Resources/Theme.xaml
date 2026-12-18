@@ -27,9 +27,13 @@
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
     <CornerRadius x:Key="Radius">10</CornerRadius>
+    <!-- Trocados pelo ThemeService conforme o tema (no Gamer: fonte Bahnschrift, botões em degradê e brilho). -->
+    <FontFamily x:Key="TitleFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="PrimaryFillBrush" Color="#FF22D3EE" />
 
     <!-- Textos -->
     <Style x:Key="TitleText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource TitleFont}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -41,6 +45,7 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style x:Key="SectionText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource TitleFont}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
@@ -54,7 +59,7 @@
 
     <!-- Card -->
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource Radius}" />
@@ -109,7 +114,8 @@
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}" />
 
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryFillBrush}" />
+        <Setter Property="Effect" Value="{DynamicResource GlowEffect}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -144,7 +150,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border x:Name="Indicator" Width="3" CornerRadius="2" Margin="-12,2,0,2"
-                                    Background="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                                    Background="{DynamicResource AccentBrush}" Visibility="Collapsed" Effect="{DynamicResource GlowEffect}" />
                             <ContentPresenter Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
@@ -289,7 +295,7 @@
                     <Grid Margin="0,0,22,0">
                         <ContentPresenter ContentSource="Header" Margin="2,6,2,10" />
                         <Border x:Name="Underline" Height="2" VerticalAlignment="Bottom" CornerRadius="1"
-                                Background="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                                Background="{DynamicResource AccentBrush}" Visibility="Collapsed" Effect="{DynamicResource GlowEffect}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">

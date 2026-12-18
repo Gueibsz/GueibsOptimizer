@@ -72,6 +72,20 @@ public static class PerformanceLevels
         return current;
     }
 
+    /// <summary>
+    /// Progresso do nível em que o PC está: o nível completo mais alto (100%), ou, sem nenhum completo, o Baixo parcial.
+    /// É isso que o Painel mostra em porcentagem. O total de ajustes do app inclui os opcionais e os do Extremo, que ninguém
+    /// precisa aplicar, por isso ele não serve de "100%".
+    /// </summary>
+    public static (PerformanceLevel? Level, int Applied, int Total) Progress(IEnumerable<TweakState> states)
+    {
+        var list = states.ToList();
+        var current = Current(list);
+        var target = current ?? PerformanceLevel.Baixo;
+        var inLevel = list.Where(s => s.Applicable && Includes(target, s.Tweak)).ToList();
+        return (current, inLevel.Count(s => s.Applied), inLevel.Count);
+    }
+
     /// <summary>Ajuste exclusivo do nível Extremo (só entra quando esse nível é escolhido de propósito).</summary>
     public static bool IsExtreme(ITweak tweak) => tweak is ILeveledTweak { Level: PerformanceLevel.Extremo };
 

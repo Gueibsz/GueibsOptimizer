@@ -26,7 +26,10 @@ public sealed partial class HomeViewModel
     private readonly CpuUsageSampler _cpu = new();
     private readonly List<double> _cpuHistory = [];
     private CancellationTokenSource? _live;
-    private int _applied, _applicable;
+    private int _applied, _applicable, _levelApplied, _levelTotal;
+    private PerformanceLevel? _level;
+    [ObservableProperty] private string _levelLine = string.Empty;
+    [ObservableProperty] private bool _levelComplete;
 
     [ObservableProperty] private string _greeting = "Olá!";
     [ObservableProperty] private string _badgeText = string.Empty;
@@ -74,13 +77,18 @@ public sealed partial class HomeViewModel
         UpdateSummaryLine();
     }
 
-    private void UpdateSummaryLine() =>
+    private void UpdateSummaryLine()
+    {
+        LevelLine = DashboardText.LevelLine(_level, _levelApplied, _levelTotal);
+        LevelComplete = _level is not null;
         SummaryLine = DashboardText.SummaryLine(_applied, _applicable, MemoryPercent, CleanupBytes);
+    }
 
-    internal void SetAppliedCounts(int applied, int applicable)
+    internal void SetAppliedCounts(int applied, int applicable, (PerformanceLevel? Level, int Applied, int Total) level)
     {
         _applied = applied;
         _applicable = applicable;
+        (_level, _levelApplied, _levelTotal) = level;
         UpdateSummaryLine();
     }
 

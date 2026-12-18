@@ -1,4 +1,4 @@
-using System.Management;
+﻿using System.Management;
 using System.Runtime.InteropServices;
 using GueibsOptimizer.Core;
 
@@ -99,8 +99,18 @@ public static class DashboardText
         return string.IsNullOrWhiteSpace(name) ? "Olá!" : $"Olá, {name}!";
     }
 
+    /// <summary>Progresso do nível de desempenho: chega a 100% quando o nível está completo.</summary>
+    public static string LevelLine(PerformanceLevel? level, int levelApplied, int levelTotal)
+    {
+        int pct = levelTotal == 0 ? 0 : (int)Math.Floor(levelApplied * 100.0 / levelTotal);
+        return level is { } l
+            ? $"Nível {PerformanceLevels.Text(l)} completo: {levelApplied}/{levelTotal} ({pct}%)"
+            : $"Nível Baixo: {levelApplied}/{levelTotal} ({pct}%)";
+    }
+
+    /// <summary>Total de ajustes do app (inclui opcionais e o Extremo, por isso não é meta), memória e limpeza.</summary>
     public static string SummaryLine(int applied, int applicable, int memoryPercent, long? cleanupBytes) =>
-        $"Otimizações {applied}/{applicable} · memória {memoryPercent}% em uso · limpeza " +
+        $"{applied} de {applicable} ajustes do app · memória {memoryPercent}% em uso · limpeza " +
         (cleanupBytes is { } b ? FormatGb(b) : "calculando...");
 
     public static string FormatGb(long bytes) =>

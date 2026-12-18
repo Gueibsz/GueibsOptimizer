@@ -20,10 +20,10 @@ namespace GueibsOptimizer.Views;
 public static class ScreenshotRunner
 {
     public static readonly string[] Languages = [LocalizationService.Portuguese, LocalizationService.English, LocalizationService.Spanish];
-    public static readonly AppTheme[] Themes = [AppTheme.Dark, AppTheme.Light];
+    public static readonly AppTheme[] Themes = [AppTheme.Dark, AppTheme.Light, AppTheme.Gamer];
 
     public static string FileName(string language, AppTheme theme, int index, string title) =>
-        $"{language}-{(theme == AppTheme.Dark ? "escuro" : "claro")}-{index:00}-{Slug(title)}.png";
+        $"{language}-{(theme switch { AppTheme.Dark => "escuro", AppTheme.Gamer => "gamer", _ => "claro" })}-{index:00}-{Slug(title)}.png";
 
     public static string Slug(string title)
     {

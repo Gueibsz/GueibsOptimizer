@@ -1,0 +1,9 @@
+{
+  "Nível {0} completo: {1}/{2} ({3}%)": "{0} level complete: {1}/{2} ({3}%)",
+  "Nível Baixo: {0}/{1} ({2}%)": "Low level: {0}/{1} ({2}%)",
+  "{0} de {1} ajustes do app · memória {2}% em uso · limpeza {3}": "{0} of {1} app tweaks · memory {2}% in use · cleanup {3}",
+  "Progresso do nível": "Level progress",
+  "A porcentagem é do nível de desempenho em que o PC está: 100% quando todos os ajustes desse nível estão aplicados. A linha de baixo conta todos os ajustes do app, inclusive os opcionais (privacidade, aparência) e os do nível Extremo, que têm risco Alto; por isso esse total não precisa chegar ao fim.": "The percentage is for the performance level the PC is at: 100% when every tweak of that level is applied. The line below counts every tweak in the app, including the optional ones (privacy, appearance) and the Extreme level ones, which are High risk; that is why this total does not need to reach the end.",
+  "Gamer": "Gamer",
+  "Preto azulado, bordas em degradê, botões com brilho na cor de destaque e títulos em fonte técnica.": "Bluish black, gradient borders, glowing buttons in the accent color and titles in a technical font."
+}

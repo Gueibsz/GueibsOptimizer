@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
 using GueibsOptimizer.Core;
@@ -142,7 +142,7 @@ public class XamlThemeRulesTests
                         !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
     }
 
-    private static readonly string[] ThemeFiles = ["Theme.xaml", "Palette.Dark.xaml", "Palette.Light.xaml"];
+    private static readonly string[] ThemeFiles = ["Theme.xaml", "Palette.Dark.xaml", "Palette.Light.xaml", "Palette.Gamer.xaml"];
 
     [Fact]
     public void NoHardcodedColorsOutsideThemeDictionaries()
@@ -175,5 +175,6 @@ public class XamlThemeRulesTests
             Regex.Matches(File.ReadAllText(XamlFiles().First(f => f.EndsWith(file))), "x:Key=\"(\\w+)\"")
                 .Select(m => m.Groups[1].Value).ToHashSet();
         Assert.Equal(Keys("Palette.Dark.xaml"), Keys("Palette.Light.xaml"));
+        Assert.Equal(Keys("Palette.Dark.xaml"), Keys("Palette.Gamer.xaml"));
     }
 }

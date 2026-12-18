@@ -93,7 +93,7 @@ public sealed partial class HomeViewModel : ObservableObject
         int applicable = result.States.Count(s => s.Applicable);
         int applied = result.States.Count(s => s.Applied);
         AppliedText = $"{applied} de {applicable} ajustes aplicados";
-        SetAppliedCounts(applied, applicable);
+        SetAppliedCounts(applied, applicable, PerformanceLevels.Progress(result.States));
         UpdateLevels(result.States);
     }
 

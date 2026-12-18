@@ -1,0 +1,9 @@
+{
+  "Nível {0} completo: {1}/{2} ({3}%)": "Nivel {0} completo: {1}/{2} ({3}%)",
+  "Nível Baixo: {0}/{1} ({2}%)": "Nivel Bajo: {0}/{1} ({2}%)",
+  "{0} de {1} ajustes do app · memória {2}% em uso · limpeza {3}": "{0} de {1} ajustes de la app · memoria {2}% en uso · limpieza {3}",
+  "Progresso do nível": "Progreso del nivel",
+  "A porcentagem é do nível de desempenho em que o PC está: 100% quando todos os ajustes desse nível estão aplicados. A linha de baixo conta todos os ajustes do app, inclusive os opcionais (privacidade, aparência) e os do nível Extremo, que têm risco Alto; por isso esse total não precisa chegar ao fim.": "El porcentaje es del nivel de rendimiento en el que está el PC: 100% cuando todos los ajustes de ese nivel están aplicados. La línea de abajo cuenta todos los ajustes de la app, incluidos los opcionales (privacidad, apariencia) y los del nivel Extremo, que tienen riesgo Alto; por eso ese total no necesita llegar al final.",
+  "Gamer": "Gamer",
+  "Preto azulado, bordas em degradê, botões com brilho na cor de destaque e títulos em fonte técnica.": "Negro azulado, bordes en degradado, botones con brillo en el color de acento y títulos en fuente técnica."
+}

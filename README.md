@@ -80,7 +80,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 
 | Área | O que tem |
 |---|---|
-| **Painel** | Pontuação de 0 a 100 lida do sistema, **Boost em 1 clique** com resumo "antes → depois" medido, níveis Baixo/Médio/Alto/Máximo e **Extremo** (opcional, só desempenho), cartões de RAM (com "Limpar lista de espera" manual, antes e depois medidos), CPU, limpeza e pontos de restauração, e **"O que seu PC precisa"**: diagnóstico rápido só de leitura (limite de desempenho da CPU, erros de hardware WHEA, saúde dos discos) |
+| **Painel** | Pontuação de 0 a 100 lida do sistema, **Boost em 1 clique** com resumo "antes → depois" medido, níveis Baixo/Médio/Alto/Máximo e **Extremo** (opcional, só desempenho) com o progresso do nível em porcentagem (100% quando o nível está completo), cartões de RAM (com "Limpar lista de espera" manual, antes e depois medidos), CPU, limpeza e pontos de restauração, e **"O que seu PC precisa"**: diagnóstico rápido só de leitura (limite de desempenho da CPU, erros de hardware WHEA, saúde dos discos) |
 | **Otimizações** | Plano de energia, Modo de Jogo, GPU (HAGS, Game DVR, otimizações para jogos em janela), mouse e teclado, privacidade e IA (telemetria, Copilot, Recall, Click to Do, IA do Paint, anúncios), preferências do Explorer, DNS, recursos opcionais e modos seguros do Windows Update |
 | **Windows** | Limpeza com prévia do tamanho, inicialização limpa (desativa sem apagar; inclui tarefas de logon e serviços de outros fabricantes, que passam para Manual), manutenção (CHKDSK /scan com reparo, DISM, SFC, análise e limpeza do repositório de componentes sem /ResetBase, verificação do MRT só de detecção), diagnóstico de disco que aponta o processo culpado, serviços pouco usados com lista fechada e "Restaurar serviços originais", correções de rede, Windows Update, Store e cache de ícones |
 | **Debloat** | Remoção dos apps da Store que você marcar, com lista de protegidos que nunca entram e predefinições Leve/Equilibrado/Agressivo |
@@ -90,7 +90,7 @@ Os ajustes já aplicados continuam aplicados e podem ser desfeitos normalmente p
 | **Meus Jogos** | Detecção de jogos da Steam, Epic e outros launchers, GPU de alto desempenho e prioridade por jogo, presets gráficos por nível do PC e o Modo Jogo automático, que também abaixa a prioridade de programas pesados em segundo plano durante o jogo |
 | **Instalar Apps** | Catálogo de 264 programas com IDs do winget validados, instalação em fila, atualização em 1 clique e assistente para Windows recém-formatado, que também pode copiar os ajustes de usuário para as contas criadas depois |
 | **Perfis e Restauração** | Perfis `.gopro` validados por schema, histórico de ajustes, desfazer um, desfazer tudo e atalho para o Restaurar Sistema |
-| **Interface** | Português do Brasil, inglês e espanhol, temas escuro e claro e cor de destaque personalizável |
+| **Interface** | Português do Brasil, inglês e espanhol, temas escuro, claro e **Gamer** (bordas em degradê, brilho na cor de destaque e títulos em fonte técnica) e cor de destaque personalizável |
 
 ## 🖼️ Capturas de tela
 

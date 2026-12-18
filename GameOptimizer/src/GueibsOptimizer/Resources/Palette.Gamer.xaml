@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tema Gamer: preto azulado, cartões com leve degradê e bordas em degradê ciano → violeta.
+         O brilho e o preenchimento em degradê dos botões principais seguem a cor de destaque (ThemeService). -->
+    <SolidColorBrush x:Key="BgBrush" Color="#FF05070C" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FF0C111C" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#FF141B2C" />
+    <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF111829" Offset="0" />
+        <GradientStop Color="#FF0A0E18" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7022D3EE" Offset="0" />
+        <GradientStop Color="#3A3B4A6B" Offset="0.5" />
+        <GradientStop Color="#70A855F7" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TextBrush" Color="#FFEAF2FF" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF93A0BD" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF2EE59D" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFFFC247" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFFF5A6E" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#33FFC247" />
+    <SolidColorBrush x:Key="GridLineBrush" Color="#2C22D3EE" />
+</ResourceDictionary>

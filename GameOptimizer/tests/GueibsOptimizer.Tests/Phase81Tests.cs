@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using GueibsOptimizer.Services;
 using GueibsOptimizer.Views.Controls;
 
@@ -25,8 +25,10 @@ public class Phase81Tests
     [Fact]
     public void SummaryLineShowsMeasuredValues()
     {
-        Assert.Equal("Otimizações 12/16 · memória 43% em uso · limpeza 1.5 GB",
-            DashboardText.SummaryLine(12, 16, 43, 1_610_612_736).Replace(',', '.'));
+        Assert.Equal("Nível Máximo completo: 26/26 (100%)", DashboardText.LevelLine(PerformanceLevel.Maximo, 26, 26));
+        Assert.Equal("Nível Baixo: 2/5 (40%)", DashboardText.LevelLine(null, 2, 5));
+        Assert.Equal("44 de 64 ajustes do app · memória 43% em uso · limpeza 1.5 GB",
+            DashboardText.SummaryLine(44, 64, 43, 1_610_612_736).Replace(',', '.'));
         Assert.EndsWith("limpeza calculando...", DashboardText.SummaryLine(0, 16, 0, null));
         Assert.Equal("300 MB", DashboardText.FormatGb(300L << 20));
     }

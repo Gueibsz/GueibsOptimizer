@@ -62,7 +62,6 @@
   "O Boost foi interrompido por um erro inesperado: {0}": "The Boost was interrupted by an unexpected error: {0}",
   "Olá!": "Hi!",
   "Olá, {0}!": "Hi, {0}!",
-  "Otimizações {0}/{1} · memória {2}% em uso · limpeza {3}": "Optimizations {0}/{1} · memory {2}% in use · cleanup {3}",
   "calculando...": "calculating...",
   "Placa com {0} GB de VRAM: use texturas no médio ou baixo para evitar travadas.": "Card with {0} GB of VRAM: use medium or low textures to avoid stutters.",
   "Placa de vídeo {0}: nível {1} (índice {2}).": "Graphics card {0}: {1} level (index {2}).",

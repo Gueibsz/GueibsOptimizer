@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
 
@@ -53,6 +53,29 @@ public static partial class ColorMath
         ContrastRatio(background, NearBlack) >= ContrastRatio(background, NearWhite) ? NearBlack : NearWhite;
 
     /// <summary>Mistura linear entre duas cores (t = 0 → a, t = 1 → b).</summary>
+    /// <summary>Gira o matiz (HSL) em graus, mantendo saturação e luminosidade.</summary>
+    public static Color RotateHue(Color c, double degrees)
+    {
+        double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
+        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+        double l = (max + min) / 2, d = max - min, h = 0, s = 0;
+        if (d > 0)
+        {
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            h = max == r ? (g - b) / d + (g < b ? 6 : 0) : max == g ? (b - r) / d + 2 : (r - g) / d + 4;
+            h *= 60;
+        }
+        h = ((h + degrees) % 360 + 360) % 360;
+        double C = (1 - Math.Abs(2 * l - 1)) * s, X = C * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - C / 2;
+        (double r1, double g1, double b1) = h switch
+        {
+            < 60 => (C, X, 0d), < 120 => (X, C, 0d), < 180 => (0d, C, X),
+            < 240 => (0d, X, C), < 300 => (X, 0d, C), _ => (C, 0d, X)
+        };
+        static byte B(double v) => (byte)Math.Round(Math.Clamp(v, 0, 1) * 255);
+        return Color.FromArgb(c.A, B(r1 + m), B(g1 + m), B(b1 + m));
+    }
+
     public static Color Mix(Color a, Color b, double t)
     {
         t = Math.Clamp(t, 0, 1);

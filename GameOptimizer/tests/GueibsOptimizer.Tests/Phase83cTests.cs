@@ -39,10 +39,13 @@ public class Phase83cTests
     [Fact]
     public void DashboardTextsFollowTheLanguage()
     {
-        var line = DashboardText.SummaryLine(12, 16, 76, 469L << 20);
-        Assert.Equal("Optimizations 12/16 · memory 76% in use · cleanup 469 MB", WithLanguage("en", () => LocalizationService.Tr(line)));
-        Assert.Equal("Optimizations 12/16 · memory 76% in use · cleanup calculating...",
-            WithLanguage("en", () => LocalizationService.Tr(DashboardText.SummaryLine(12, 16, 76, null))));
+        Assert.Equal("Maximum level complete: 26/26 (100%)",
+            WithLanguage("en", () => LocalizationService.Tr(DashboardText.LevelLine(PerformanceLevel.Maximo, 26, 26))));
+        Assert.Equal("Nivel Bajo: 1/5 (20%)", WithLanguage("es", () => LocalizationService.Tr(DashboardText.LevelLine(null, 1, 5))));
+        Assert.Equal("44 of 64 app tweaks · memory 76% in use · cleanup 469 MB",
+            WithLanguage("en", () => LocalizationService.Tr(DashboardText.SummaryLine(44, 64, 76, 469L << 20))));
+        Assert.Equal("1 de 64 ajustes de la app · memoria 76% en uso · limpieza calculando...",
+            WithLanguage("es", () => LocalizationService.Tr(DashboardText.SummaryLine(1, 64, 76, null))));
         Assert.Equal("Sistema optimizado", WithLanguage("es", () => LocalizationService.Tr(DashboardText.BadgeText(95))));
         Assert.Equal("1 point(s) · last on 18/11/2026 00:26",
             WithLanguage("en", () => LocalizationService.Tr(new RestorePointsInfo(1, new DateTime(2026, 11, 18, 0, 26, 0)).Text)));

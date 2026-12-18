@@ -4,7 +4,8 @@ public enum AppTheme
 {
     Dark,
     Light,
-    System
+    System,
+    Gamer
 }
 
 /// <summary>

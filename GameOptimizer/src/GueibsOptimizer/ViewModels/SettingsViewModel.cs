@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -87,7 +87,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [
         new(AppTheme.Dark, "Escuro", "Fundo grafite, ideal para jogar à noite."),
         new(AppTheme.Light, "Claro", "Fundo claro, melhor em ambientes iluminados."),
-        new(AppTheme.System, "Seguir o Windows", "Usa o modo de cor dos apps do Windows e muda junto com ele.")
+        new(AppTheme.System, "Seguir o Windows", "Usa o modo de cor dos apps do Windows e muda junto com ele."),
+        new(AppTheme.Gamer, "Gamer", "Preto azulado, bordas em degradê, botões com brilho na cor de destaque e títulos em fonte técnica.")
     ];
 
     public ObservableCollection<AccentSwatch> Swatches { get; } = [];

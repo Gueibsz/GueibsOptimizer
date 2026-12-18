@@ -1,8 +1,9 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Tema Claro. Sucesso/aviso/perigo mais escuros para manter contraste de texto sobre fundo claro (≥ 4.5:1). -->
     <SolidColorBrush x:Key="BgBrush" Color="#FFF3F5F8" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="SurfaceAltBrush" Color="#FFE9EDF2" />
     <SolidColorBrush x:Key="BorderBrush" Color="#FFD3D9E1" />
     <SolidColorBrush x:Key="TextBrush" Color="#FF161B22" />

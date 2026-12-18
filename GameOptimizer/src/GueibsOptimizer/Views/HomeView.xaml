@@ -71,8 +71,24 @@
                                      TextBrush="{DynamicResource TextBrush}" MutedBrush="{DynamicResource TextMutedBrush}"
                                      AutomationProperties.Name="Medidor de pontuação" />
                         <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ScoreCaption" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,0">
+                            <TextBlock FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LevelComplete}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                                <TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="LevelLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                            <c:InfoButton Title="{l:T 'Progresso do nível'}" VerticalAlignment="Center"
+                                          Text="{l:T 'A porcentagem é do nível de desempenho em que o PC está: 100% quando todos os ajustes desse nível estão aplicados. A linha de baixo conta todos os ajustes do app, inclusive os opcionais (privacidade, aparência) e os do nível Extremo, que têm risco Alto; por isso esse total não precisa chegar ao fim.'}" />
+                        </WrapPanel>
                         <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
-                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,2,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                         <Button Content="{l:T 'Recalcular'}" Command="{Binding RefreshCommand}" Margin="0,10,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>

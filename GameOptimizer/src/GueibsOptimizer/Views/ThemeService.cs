@@ -30,6 +30,7 @@ public sealed class ThemeService
 
     private static readonly Uri DarkUri = new("Resources/Palette.Dark.xaml", UriKind.Relative);
     private static readonly Uri LightUri = new("Resources/Palette.Light.xaml", UriKind.Relative);
+    private static readonly Uri GamerUri = new("Resources/Palette.Gamer.xaml", UriKind.Relative);
 
     private AppTheme _mode = AppTheme.Dark;
     private string _accent = SettingsService.DefaultAccent;
@@ -60,7 +61,8 @@ public sealed class ThemeService
         };
         IsDark = dark;
 
-        var palette = new ResourceDictionary { Source = dark ? DarkUri : LightUri };
+        bool gamer = mode == AppTheme.Gamer;
+        var palette = new ResourceDictionary { Source = gamer ? GamerUri : dark ? DarkUri : LightUri };
         var merged = app.Resources.MergedDictionaries;
         if (merged.Count > 0) merged[0] = palette; else merged.Insert(0, palette);
 
@@ -74,9 +76,42 @@ public sealed class ThemeService
         Set(app, "AccentSoftBrush", p.Soft);
         Set(app, "AccentTextBrush", p.AccentText);
         Set(app, "OnAccentBrush", p.OnAccent);
+        ApplyGamerExtras(app, p, gamer);
 
         foreach (Window w in app.Windows) NativeWindow.SetDarkTitleBar(w, dark);
         Applied?.Invoke();
+    }
+
+    /// <summary>
+    /// Tema Gamer: botões principais em degradê (destaque → o mesmo tom girado 40°), brilho na cor de destaque e títulos em
+    /// Bahnschrift. Nos outros temas tudo volta ao padrão (preenchimento liso, sem brilho, fonte do sistema).
+    /// </summary>
+    private static void ApplyGamerExtras(Application app, AccentPalette p, bool gamer)
+    {
+        if (!gamer)
+        {
+            Set(app, "PrimaryFillBrush", p.Accent);
+            app.Resources.Remove("GlowEffect");
+            app.Resources["TitleFont"] = new FontFamily("Segoe UI Variable Display, Segoe UI");
+            return;
+        }
+        var fill = new LinearGradientBrush(p.Accent, GamerSecondColor(p.Accent, p.OnAccent), new Point(0, 0), new Point(1, 1));
+        fill.Freeze();
+        app.Resources["PrimaryFillBrush"] = fill;
+        var glow = new System.Windows.Media.Effects.DropShadowEffect { Color = p.Accent, BlurRadius = 16, ShadowDepth = 0, Opacity = 0.55 };
+        glow.Freeze();
+        app.Resources["GlowEffect"] = glow;
+        app.Resources["TitleFont"] = new FontFamily("Bahnschrift SemiBold, Segoe UI Variable Display, Segoe UI");
+    }
+
+    /// <summary>Segunda cor do degradê: o destaque com o matiz girado 40°, aproximada do destaque até o texto do botão
+    /// (OnAccent) manter contraste de pelo menos 4.5:1 nela também.</summary>
+    public static Color GamerSecondColor(Color accent, Color onAccent)
+    {
+        var shifted = ColorMath.RotateHue(accent, 40);
+        for (int i = 0; i <= 10 && ColorMath.ContrastRatio(onAccent, shifted) < AccentPalette.MinTextContrast; i++)
+            shifted = ColorMath.Mix(ColorMath.RotateHue(accent, 40), accent, i / 10.0);
+        return shifted;
     }
 
     private static void Set(Application app, string key, Color color)
