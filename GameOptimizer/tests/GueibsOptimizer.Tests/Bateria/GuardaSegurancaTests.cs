@@ -12,6 +12,8 @@ namespace GueibsOptimizer.Tests.Bateria;
 /// <summary>
 /// Guarda de segurança: aplica TODOS os ajustes num Windows em memória e reprova se algum desligar o UAC, mexer no
 /// Defender/Firewall, remover o Edge, desligar o Windows Update de vez ou usar injeção/hooks.
+/// Exceção decidida pelo dono em 2026-12-18: a lista fechada OwnRisk.Ids (página "Por sua conta"), que nunca entra em
+/// Boost, nível, pontuação ou Otimização Completa. Defender, Firewall e UAC continuam proibidos até nela.
 /// </summary>
 public class GuardaSegurancaTests
 {
@@ -26,7 +28,7 @@ public class GuardaSegurancaTests
     {
         using var sim = OsInfo.Simulate(build);
         var sys = new FakeSystem();
-        foreach (var t in sys.Tweaks.All.Where(t => t.IsApplicable()))
+        foreach (var t in sys.Tweaks.All.Where(t => t.IsApplicable() && !OwnRisk.IsOwnRisk(t)))
             await t.ApplyAsync();
         return sys;
     }
@@ -87,6 +89,37 @@ public class GuardaSegurancaTests
         using var sys = await ApplyEverythingAsync(build);
         Assert.True(sys.Registry.Writes.Count > 50, "a guarda precisa ver as escritas de verdade");
         Assert.Empty(Violations(sys));
+    }
+
+    [Theory]
+    [InlineData(19045)]
+    [InlineData(22631)]
+    [InlineData(26100)]
+    public async Task PorSuaContaNuncaMexeEmDefenderFirewallOuUac(int build)
+    {
+        using var sim = OsInfo.Simulate(build);
+        using var sys = new FakeSystem();
+        foreach (var t in sys.Tweaks.All.Where(t => OwnRisk.IsOwnRisk(t) && t.IsApplicable()))
+            await t.ApplyAsync();
+        Assert.DoesNotContain(Violations(sys), v => v.StartsWith("UAC", StringComparison.Ordinal) || v.StartsWith("Defender", StringComparison.Ordinal)
+            || v.StartsWith("Firewall", StringComparison.Ordinal) || v.Contains("WinDefend", StringComparison.Ordinal) || v.Contains("MpsSvc", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PorSuaContaEUmaListaFechadaForaDoBoostDosNiveisEDaPontuacao()
+    {
+        using var sys = new FakeSystem();
+        var own = sys.Tweaks.All.Where(OwnRisk.IsOwnRisk).ToList();
+        Assert.Equal(OwnRisk.Ids.Order(), own.Select(t => t.Id).Order());
+        foreach (var t in own)
+        {
+            Assert.Equal(TweakRisk.High, t.Risk);
+            Assert.False(t.InBoost, t.Id);
+            Assert.Equal(0, sys.Tweaks.PointsOf(t));
+            Assert.False(string.IsNullOrWhiteSpace(t.Notice), t.Id);
+            Assert.All(PerformanceLevels.All, l => Assert.False(PerformanceLevels.Includes(l, t), $"{t.Id} no nível {l}"));
+            Assert.False(GueibsOptimizer.ViewModels.CategoryTweaksViewModel.IsWindows(t), t.Id);
+        }
     }
 
     [Fact]

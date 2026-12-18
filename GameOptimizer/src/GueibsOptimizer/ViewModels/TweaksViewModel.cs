@@ -142,7 +142,8 @@ public sealed partial class TweaksViewModel : ObservableObject
         _settings = settings;
         _logger = logger;
         _isBoosterEnabled = booster.IsRunning;
-        _items = registry.All.Select(t => new TweakItemViewModel(t, dialogs, logger, registry.PointsOf(t))).ToList();
+        // Os ajustes da página "Por sua conta" só aparecem nela.
+        _items = registry.All.Where(t => !Services.Tweaks.OwnRisk.IsOwnRisk(t)).Select(t => new TweakItemViewModel(t, dialogs, logger, registry.PointsOf(t))).ToList();
         Groups = _items
             .GroupBy(i => i.Tweak.Category)
             .OrderBy(g => g.Key)

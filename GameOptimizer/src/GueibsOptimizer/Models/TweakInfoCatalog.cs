@@ -161,6 +161,54 @@ public static class TweakInfoCatalog
             "Botão Desfazer, ou Gerenciador de Tarefas > Aplicativos de inicialização > OneDrive > Habilitar.",
             "Só aparece quando o OneDrive está configurado para iniciar com o Windows."),
 
+        ["risco.windows-update-off"] = new(
+            "Desliga as atualizações automáticas do Windows: nada é baixado nem instalado sozinho.",
+            "Grava as políticas NoAutoUpdate = 1 e AUOptions = 1 e põe os serviços wuauserv e UsoSvc como Desativados.",
+            "O PC não reinicia nem instala nada sem você pedir.",
+            "Alto: as correções de segurança param de chegar, e as definições do Defender podem atrasar. O WaaSMedicSvc pode religar o serviço.",
+            "Botão Desfazer: volta cada valor ao que era antes, apagando o que não existia.",
+            "Escolha do dono do app (página Por sua conta). Para atualizar de vez em quando, desfaça, atualize e aplique de novo."),
+
+        ["risco.svchost-split"] = new(
+            "Faz o Windows agrupar vários serviços no mesmo processo svchost, como antes do Windows 10 1703.",
+            "Grava SvcHostSplitThresholdInKB com o maior valor possível; o padrão do Windows é 3670016 (3,5 GB).",
+            "Menos processos no Gerenciador de Tarefas. Não há ganho de FPS medido.",
+            "Alto: se um serviço travar, derruba os outros do mesmo processo.",
+            "Botão Desfazer: volta ao valor anterior ou apaga o valor se ele não existia. Requer reinício.",
+            "Documentado pela Microsoft (Changes to Service Host grouping in Windows 10)."),
+
+        ["risco.teredo-off"] = new(
+            "Desliga o Teredo, o túnel que leva IPv6 por dentro do IPv4 quando a rede não tem IPv6.",
+            "Executa netsh interface teredo set state type=disabled.",
+            "Tira um adaptador virtual e um serviço de túnel que muita gente não usa.",
+            "Alto: o chat de grupo do Xbox e o NAT de alguns jogos dependem do Teredo.",
+            "Botão Desfazer: volta ao tipo anterior do Teredo (lido pelo netsh antes de mudar).",
+            "Não mexe no IPv6 do adaptador nem no valor DisabledComponents."),
+
+        ["risco.ssh-server"] = new(
+            "Liga o servidor OpenSSH do próprio Windows, para entrar neste PC pela rede com ssh.",
+            "Instala o recurso opcional OpenSSH.Server, põe o serviço sshd como Automático e o inicia. A instalação cria a regra de firewall da porta 22.",
+            "Acesso remoto por terminal sem programas de terceiros.",
+            "Alto: abre uma porta para a rede. Use chave em vez de senha (PasswordAuthentication no no sshd_config).",
+            "Botão Desfazer: se o recurso não estava instalado, para o serviço, remove o recurso e a regra de firewall; se estava, volta a inicialização e a situação de antes.",
+            "Pede administrador e internet para baixar o recurso."),
+
+        ["risco.edge-remove"] = new(
+            "Remove o navegador Microsoft Edge com o desinstalador oficial do Edge.",
+            "Grava AllowUninstall na chave EdgeUpdateDev e executa setup.exe --uninstall --system-level --force-uninstall. O WebView2 continua instalado.",
+            "Tira o Edge de quem não usa o navegador.",
+            "Alto: fora da Europa o Windows pode recusar. Links que exigem o Edge podem parar de abrir.",
+            "Botão Desfazer: reinstala o Edge pelo winget. Favoritos e senhas só voltam se estiverem sincronizados.",
+            "Escolha do dono do app (página Por sua conta)."),
+
+        ["risco.bitlocker-off"] = new(
+            "Descriptografa o disco do Windows e impede que ele seja criptografado sozinho de novo.",
+            "Executa Disable-BitLocker no disco do Windows e grava PreventDeviceEncryption = 1.",
+            "Remove a sobrecarga da criptografia, pequena em SSDs modernos.",
+            "Alto: sem criptografia, quem tirar o disco lê todos os arquivos. A descriptografia leva horas.",
+            "Botão Desfazer: volta o valor do registro e, se o disco estava criptografado, liga o BitLocker de novo com uma chave de recuperação nova.",
+            "Pede administrador. O desfazer não é exato: a chave de recuperação muda."),
+
         ["windows.boot-menu-f8"] = new(
             "Faz o F8, apertado logo que o PC liga, abrir de novo o menu de opções avançadas de inicialização, como no Windows 7.",
             "Executa bcdedit /set {default} bootmenupolicy legacy na entrada padrão de inicialização. O estado é lido da cópia do BCD que o Windows mantém no registro.",

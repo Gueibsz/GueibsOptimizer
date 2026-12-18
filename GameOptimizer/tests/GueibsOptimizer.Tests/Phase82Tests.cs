@@ -19,7 +19,7 @@ public partial class Phase82Tests
         // 2.6: Mouse, Teclado e GPU numa página só.
         Assert.Equal(["Formatação", "Debloat", "Windows", "Preferências", "Mouse, teclado e GPU", "Perfis", "Jogos"], groups[NavLayout.Otimizar]);
         // 2.6: os quatro testes viraram a página "Testes".
-        Assert.Equal(["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA"], groups[NavLayout.Ferramentas]);
+        Assert.Equal(["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA", "Por sua conta"], groups[NavLayout.Ferramentas]);
         // Restauração continua acessível (precisa estar sempre à mão).
         Assert.Contains("Restauração", groups[NavLayout.Sistema]);
         var all = NavLayout.Groups.SelectMany(g => g.Titles).ToList();
@@ -52,7 +52,8 @@ public partial class Phase82Tests
 
         // Cada ajuste aparece em no máximo uma página de categoria (nada duplicado entre elas).
         Func<ITweak, bool>[] filters = [CategoryTweaksViewModel.IsMouse, CategoryTweaksViewModel.IsKeyboard, CategoryTweaksViewModel.IsGpu,
-            CategoryTweaksViewModel.IsWindows, CategoryTweaksViewModel.IsPerformance, CategoryTweaksViewModel.IsPrivacy, PreferencesViewModel.IsPreference, DnsViewModel.IsNetwork];
+            CategoryTweaksViewModel.IsWindows, CategoryTweaksViewModel.IsPerformance, CategoryTweaksViewModel.IsPrivacy, PreferencesViewModel.IsPreference, DnsViewModel.IsNetwork,
+            GueibsOptimizer.Services.Tweaks.OwnRisk.IsOwnRisk];
         Assert.All(registry.All, t => Assert.Equal(1, filters.Count(f => f(t))));
     }
 

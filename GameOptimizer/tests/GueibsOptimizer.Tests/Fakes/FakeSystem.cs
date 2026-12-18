@@ -31,6 +31,9 @@ public sealed class FakeSystem : IDisposable
         SeedServices();
         // BCD como o Windows monta no registro: entrada padrão sem bootmenupolicy (o Windows usa standard).
         Registry.Seed(RegHive.LocalMachine, BootMenuTweak.BootManager, "Element", RegistryValueData.String(FakeBootEntry));
+        // Edge instalado como o instalador dele registra (a entrada de desinstalação fica na visão de 32 bits).
+        Registry.Seed(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey, "DisplayVersion", RegistryValueData.String("131.0.2903.112"));
+        Registry.Seed(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey, "InstallLocation", RegistryValueData.String(@"C:\Program Files (x86)\Microsoft\Edge\Application"));
         Registry.Seed(RegHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", "OneDrive",
             RegistryValueData.String(@"""C:\Users\teste\AppData\Local\Microsoft\OneDrive\OneDrive.exe"" /background"));
     }

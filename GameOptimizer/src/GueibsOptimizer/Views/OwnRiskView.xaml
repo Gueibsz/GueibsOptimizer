@@ -1,0 +1,90 @@
+﻿<UserControl x:Class="GueibsOptimizer.Views.OwnRiskView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GueibsOptimizer.Core"
+             xmlns:c="clr-namespace:GueibsOptimizer.Views.Controls"
+             Loaded="OnLoaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24">
+            <WrapPanel>
+                <TextBlock Style="{StaticResource TitleText}" Text="{l:T 'Por sua conta'}" />
+                <c:InfoButton Title="{l:T 'Por sua conta'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                              Text="{l:T 'Itens que o app não recomenda e que ficam aqui por decisão de quem usa: cada um tem um custo de segurança, de compatibilidade ou depende de programa de terceiros. Nenhum entra no Boost, nos níveis, na pontuação ou na Otimização Completa. Os ajustes pedem confirmação dupla e têm desfazer na aba Restauração; o desfazer do Edge e do BitLocker não é exato, como cada um explica. Defender, Firewall e UAC continuam fora do app.'}" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Ajustes de risco alto e ferramentas que o app não recomenda. Use só se souber o que está fazendo.'}" />
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" BorderThickness="1" BorderBrush="{DynamicResource WarningBrush}" Background="{DynamicResource WarningSoftBrush}">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"
+                           Text="{l:T 'Tudo nesta página é por sua conta e risco. Crie um ponto de restauração antes (aba Manutenção).'}" />
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Ajustes'}" Margin="0,22,0,0" />
+            <TextBlock Foreground="{DynamicResource AccentTextBrush}" FontSize="12" Margin="0,4,0,8"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Tweaks.Summary" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+            <ItemsControl ItemsSource="{Binding Tweaks.Items}" ItemTemplate="{StaticResource TweakCard}" />
+
+            <!-- Entrada automática -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'Entrar sem senha (entrada automática)'}" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'Entrar sem senha (entrada automática)'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'O Windows entra sozinho na conta escolhida ao ligar. A senha vai para o cofre do LSA do Windows (o mesmo do Autologon da Sysinternals), nunca em texto no registro, no log ou no backup do app. O app não confere a senha: se estiver errada, aparece a tela de entrada normal. No Windows 11, a opção que exige o Windows Hello é desligada. Desligar apaga a senha do cofre e volta os valores de antes.'}" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                               Text="{l:T 'Qualquer pessoa que ligar o PC entra na sua conta. Para conta Microsoft, use o e-mail da conta e a senha dela (não o PIN).'}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{l:T 'Conta'}" />
+                            <TextBox Text="{Binding AutoLogonUser, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,4,0,0" AutomationProperties.Name="Conta da entrada automática" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{l:T 'Senha'}" />
+                            <PasswordBox x:Name="AutoLogonPassword" Width="220" Margin="0,4,0,0" AutomationProperties.Name="Senha da entrada automática" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <Button Content="{l:T 'Ligar a entrada automática'}" Command="{Binding EnableAutoLogonCommand}" CommandParameter="{Binding ElementName=AutoLogonPassword}" Margin="0,0,8,8" />
+                        <Button Content="{l:T 'Desligar'}" Command="{Binding DisableAutoLogonCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="AutoLogonStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- O&O ShutUp10++ -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'O&amp;O ShutUp10++'}" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'O&amp;O ShutUp10++'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'Programa gratuito da O&amp;O Software com centenas de opções de privacidade. O app baixa só do endereço oficial da O&amp;O, uma vez, e só abre o arquivo se a assinatura digital for válida e da O&amp;O Software GmbH (conferida a cada abertura). O que você muda nele fica fora do desfazer do app; ele mesmo oferece criar um ponto de restauração.'}" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                               Text="{l:T 'Programa de terceiros. As mudanças feitas nele não aparecem na aba Restauração.'}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{l:T 'Baixar e abrir'}" Command="{Binding OpenShutUpCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ShutUpStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- ISO personalizado -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <WrapPanel>
+                        <TextBlock Style="{StaticResource SectionText}" Text="{l:T 'ISO do Windows 11 sem requisitos'}" VerticalAlignment="Center" />
+                        <c:InfoButton Title="{l:T 'ISO do Windows 11 sem requisitos'}" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Text="{l:T 'Faz uma cópia de um ISO oficial do Windows 11 com um arquivo de respostas (autounattend.xml) que pula as verificações de TPM, Inicialização Segura e memória e deixa criar conta local sem internet. O ISO original não muda e a imagem do Windows não é mexida: os apps se tiram depois pelo Debloat. Precisa do oscdimg, que vem no Windows ADK (marque só Ferramentas de Implantação). Em PC sem os requisitos, a Microsoft não garante as atualizações.'}" />
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                               Text="{l:T 'Baixe o ISO oficial no site da Microsoft, escolha o arquivo aqui e gere a cópia.'}" />
+                    <TextBlock FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding IsoSource, Mode=OneWay}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{l:T 'Escolher o ISO'}" Command="{Binding PickIsoCommand}" Margin="0,0,8,8" />
+                        <Button Content="{l:T 'Gerar o ISO novo'}" Command="{Binding BuildIsoCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="IsoStatus" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

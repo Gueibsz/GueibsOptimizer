@@ -34,6 +34,13 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
     /// <summary>Estado do recurso opcional Recall ("Enabled"/"Disabled"); null = não existe nesta versão.</summary>
     public string? RecallState { get; set; }
 
+    // Fase 17 (página Por sua conta): Teredo, OpenSSH, BitLocker e o Edge.
+    public string TeredoType { get; set; } = "default";
+    public string SshState { get; set; } = "NotPresent||";
+    public string BitLockerStatus { get; set; } = "FullyEncrypted";
+    public bool EdgeRefuses { get; set; }
+    private Dictionary<string, RegistryValueData>? _removedEdge;
+
     private int _next;
 
     public static FakeProcessRunner WithWindowsDefaults(InMemoryRegistry registry)
@@ -70,6 +77,9 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
             "sc.exe" or "sc" => Ok(),
             "bcdedit.exe" or "bcdedit" => BcdEdit(arguments),
             "powershell.exe" or "powershell" => PowerShell(arguments),
+            "netsh.exe" or "netsh" => Netsh(arguments),
+            "setup.exe" => EdgeSetup(fileName, arguments),
+            "winget.exe" or "winget" => Winget(arguments),
             _ => UnexpectedCall(fileName, arguments)
         });
     }
@@ -96,6 +106,43 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
             return Ok();
         }
         return UnexpectedCall("bcdedit.exe", a);
+    }
+
+    private ShellResult Netsh(IReadOnlyList<string> a)
+    {
+        if (a.SequenceEqual(TeredoOffTweak.ShowArgs))
+            return Ok($"Teredo Parameters\n---------------------------------------------\nType                    : {TeredoType}\nState                   : offline\n");
+        if (a.Count == 5 && a.Take(4).SequenceEqual(["interface", "teredo", "set", "state"]) && a[4].StartsWith("type=", StringComparison.Ordinal))
+        {
+            TeredoType = a[4]["type=".Length..];
+            return Ok();
+        }
+        return UnexpectedCall("netsh.exe", a);
+    }
+
+    /// <summary>Desinstalador do Edge: só funciona com a liberação AllowUninstall, como no Windows fora da Europa.</summary>
+    private ShellResult EdgeSetup(string file, IReadOnlyList<string> a)
+    {
+        if (!a.SequenceEqual(EdgeRemoveTweak.UninstallArgs)) return UnexpectedCall(file, a);
+        if (EdgeRefuses || registry.GetValue(RegHive.LocalMachine, EdgeRemoveTweak.EdgeUpdateDev, "AllowUninstall") is null) return new ShellResult(93, string.Empty, string.Empty, false);
+        _removedEdge = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in new[] { "DisplayVersion", "InstallLocation" })
+            if (registry.GetValue(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey, name) is { } v)
+            {
+                _removedEdge[name] = v;
+                registry.DeleteValue(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey, name);
+            }
+        registry.DeleteEmptyKey(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey);
+        return Ok();
+    }
+
+    private ShellResult Winget(IReadOnlyList<string> a)
+    {
+        if (!a.SequenceEqual(EdgeRemoveTweak.ReinstallArgs)) return UnexpectedCall("winget.exe", a);
+        foreach (var (name, v) in _removedEdge ?? [])
+            registry.Seed(RegHive.LocalMachine, EdgeRemoveTweak.UninstallKey, name, v);
+        _removedEdge = null;
+        return Ok();
     }
 
     private ShellResult UnexpectedCall(string fileName, IReadOnlyList<string> args)
@@ -197,6 +244,21 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
     {
         int i = a.ToList().FindIndex(x => x.Equals("-EncodedCommand", StringComparison.OrdinalIgnoreCase));
         string script = i >= 0 && i + 1 < a.Count ? Encoding.Unicode.GetString(Convert.FromBase64String(a[i + 1])) : string.Join(' ', a);
+        if (script.Contains("OpenSSH.Server", StringComparison.Ordinal))
+        {
+            if (script.Contains("Add-WindowsCapability", StringComparison.Ordinal)) { SshState = "Installed|Automatic|Running"; return Ok(); }
+            if (script.Contains("Remove-WindowsCapability", StringComparison.Ordinal)) { SshState = "NotPresent||"; return Ok(); }
+            return Ok(SshState);
+        }
+        if (script.Contains("Set-Service -Name sshd -StartupType '", StringComparison.Ordinal))
+        {
+            var start = System.Text.RegularExpressions.Regex.Match(script, "StartupType '([A-Za-z]+)'").Groups[1].Value;
+            SshState = $"Installed|{start}|{(script.Contains("Start-Service", StringComparison.Ordinal) ? "Running" : "Stopped")}";
+            return Ok();
+        }
+        if (script.Contains("Get-BitLockerVolume", StringComparison.Ordinal)) return Ok(BitLockerStatus);
+        if (script.Contains("Disable-BitLocker", StringComparison.Ordinal)) { BitLockerStatus = "FullyDecrypted"; return Ok(); }
+        if (script.Contains("Enable-BitLocker", StringComparison.Ordinal)) { BitLockerStatus = "FullyEncrypted"; return Ok(); }
         if (script.Contains("'Recall'", StringComparison.Ordinal))
         {
             if (script.Contains("Disable-WindowsOptionalFeature", StringComparison.Ordinal)) { RecallState = "Disabled"; return Ok(); }
@@ -218,6 +280,7 @@ public sealed class FakeProcessRunner(InMemoryRegistry registry) : IProcessRunne
                 sb.Append($"  {k} ac={v.Ac} dc={v.Dc}\n");
         }
         sb.Append($"recall={RecallState ?? "-"}\n");
+        sb.Append($"teredo={TeredoType} ssh={SshState} bitlocker={BitLockerStatus} edge-removido={_removedEdge is not null}\n");
         return sb.ToString();
     }
 }

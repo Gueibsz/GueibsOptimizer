@@ -56,7 +56,8 @@ public sealed partial class CategoryTweaksViewModel : ObservableObject
     public static bool IsMouse(ITweak t) => t.Category == TweakCategory.Input && t.Id.StartsWith("input.mouse", StringComparison.Ordinal);
     public static bool IsKeyboard(ITweak t) => t.Category == TweakCategory.Input && !IsMouse(t);
     public static bool IsGpu(ITweak t) => t.Category == TweakCategory.Gpu;
-    public static bool IsWindows(ITweak t) => t.Category == TweakCategory.Windows && !PreferencesViewModel.IsPreference(t) && !DnsViewModel.IsNetwork(t);
+    public static bool IsWindows(ITweak t) => t.Category == TweakCategory.Windows && !PreferencesViewModel.IsPreference(t) && !DnsViewModel.IsNetwork(t)
+        && !Services.Tweaks.OwnRisk.IsOwnRisk(t);
     public static bool IsPerformance(ITweak t) => t.Category is TweakCategory.Power or TweakCategory.Gaming;
     public static bool IsPrivacy(ITweak t) => t.Category == TweakCategory.Privacy;
 

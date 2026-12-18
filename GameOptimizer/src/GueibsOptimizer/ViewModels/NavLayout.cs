@@ -12,7 +12,7 @@ public static class NavLayout
     [
         (Principal, ["Painel", "Manutenção", "Desempenho", "Hardware", "Otimização Completa"]),
         (Otimizar, ["Formatação", "Debloat", "Windows", "Preferências", "Mouse, teclado e GPU", "Perfis", "Jogos"]),
-        (Ferramentas, ["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA"]),
+        (Ferramentas, ["Overlay", "Testes", "DNS", "Recursos do Windows", "Correções", "Windows Update", "Atalhos", "Defender e IA", "Por sua conta"]),
         (Sistema, ["Restauração", "Instalar Apps", "Configurações"])
     ];
 

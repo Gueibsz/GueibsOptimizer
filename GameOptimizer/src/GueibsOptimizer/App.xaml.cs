@@ -158,8 +158,9 @@ public partial class App : Application
         var extraActions = new ExtraActionsService(ctx);
         var featureService = new WindowsFeatureService(ctx);
         var reservedStorage = new ReservedStorageService(ctx);
+        var autoLogon = new AutoLogonService(ctx, new LsaSecrets());
         var fixesVm = new FixesViewModel(new FixesService(ctx), restorePoints, dialogs, logger);
-        var restoration = new RestorationService(registry, backup, ctx.Registry, logger, [startup, defender, debloat, gameProfiles, dnsService, featureService, extraActions, reservedStorage]);
+        var restoration = new RestorationService(registry, backup, ctx.Registry, logger, [startup, defender, debloat, gameProfiles, dnsService, featureService, extraActions, reservedStorage, autoLogon]);
         var cleanup = new CleanupService(ctx.Shell, logger, options.DryRun);
 
         _hardware = new HardwareMonitorService(logger);
@@ -259,6 +260,9 @@ public partial class App : Application
             ["Atalhos"] = new("Atalhos", "\uE71D", new ShortcutsViewModel(logger)),
             ["Defender e IA"] = new("Defender e IA", "", new DefenderAiViewModel(defender, Category("Defender e IA", "Privacidade e IA: telemetria, Copilot, Recall e sugestões.",
                 "Lista os ajustes de privacidade e IA (os mesmos do Boost). O Microsoft Defender nunca é desligado pelo app.", CategoryTweaksViewModel.IsPrivacy), dialogs, logger) { Telemetry = telemetry }),
+            ["Por sua conta"] = new("Por sua conta", "\uE7BA", new OwnRiskViewModel(Category("Por sua conta", "Ajustes de risco alto.",
+                "Ajustes de risco alto, fora do Boost e dos níveis.", Services.Tweaks.OwnRisk.IsOwnRisk), autoLogon,
+                new ShutUp10Service(logger, options.DryRun), new IsoBuilder(ctx), dialogs, logger)),
             ["Restauração"] = new("Restauração", "", restore),
             ["Instalar Apps"] = new("Instalar Apps", "", installApps, Tab: 0, OnOpen: () => _ = installApps.CheckInstalledOnOpenAsync()),
             ["Configurações"] = new("Configurações", "", settingsVm)

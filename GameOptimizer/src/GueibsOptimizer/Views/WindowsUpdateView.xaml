@@ -12,9 +12,9 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource TitleText}" Text="{l:T 'Windows Update'}" />
                         <c:InfoButton Title="{l:T 'Windows Update'}" Margin="4,0,0,0" VerticalAlignment="Center"
-                                      Text="{l:T 'Ficar sem atualizações deixa o PC exposto a falhas de segurança já corrigidas pela Microsoft. Por isso o app não oferece desativar o Windows Update de vez. Somente segurança adia só as atualizações de recursos (versões novas do Windows) por 365 dias usando a política oficial DeferFeatureUpdatesPeriodInDays. Pausar usa os mesmos valores do app Configurações, com limite de 35 dias. Tudo pode ser desfeito.'}" />
+                                      Text="{l:T 'Ficar sem atualizações deixa o PC exposto a falhas de segurança já corrigidas pela Microsoft. Por isso esta página não desativa o Windows Update de vez; quem quiser, por conta e risco, tem esse ajuste na página Por sua conta. Somente segurança adia só as atualizações de recursos (versões novas do Windows) por 365 dias usando a política oficial DeferFeatureUpdatesPeriodInDays. Pausar usa os mesmos valores do app Configurações, com limite de 35 dias. Tudo pode ser desfeito.'}" />
                     </StackPanel>
-                    <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Escolha um modo seguro. As atualizações de segurança nunca são desligadas de vez.'}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" Text="{l:T 'Escolha um modo seguro. Nesta página, as atualizações de segurança nunca são desligadas de vez.'}" />
                 </StackPanel>
             </DockPanel>
 

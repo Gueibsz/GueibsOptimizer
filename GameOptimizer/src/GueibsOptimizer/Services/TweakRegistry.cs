@@ -78,6 +78,13 @@ public sealed class TweakRegistry
         new BingSearchOffTweak(ctx),
         new OneDriveStartupTweak(ctx),
         new ClassicContextMenuTweak(ctx),
-        new BootMenuTweak(ctx)
+        new BootMenuTweak(ctx),
+        // Fase 17: página "Por sua conta" (risco Alto, fora do Boost, dos níveis e da pontuação).
+        new WindowsUpdateOffTweak(ctx),
+        new SvcHostSplitTweak(ctx),
+        new TeredoOffTweak(ctx),
+        new SshServerTweak(ctx),
+        new EdgeRemoveTweak(ctx),
+        new BitLockerOffTweak(ctx)
     ];
 }
