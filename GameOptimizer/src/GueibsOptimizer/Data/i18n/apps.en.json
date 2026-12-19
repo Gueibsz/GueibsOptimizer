@@ -89,7 +89,6 @@
   "Simulação: nada foi atualizado.": "Simulation: nothing was updated.",
   "Não foi possível consultar as atualizações.": "Could not check for updates.",
   "O instalador de pacotes do Windows (winget) não foi encontrado.": "The Windows package manager (winget) was not found.",
-  "Ele vem no \"Instalador de Aplicativo\" da Microsoft Store. Abrir a página na Store agora?": "It comes with \"App Installer\" from the Microsoft Store. Open the Store page now?",
   "A instalação demorou demais (30 min).": "The installation took too long (30 min).",
   "O instalador terminou com o código 0x{0}.": "The installer ended with code 0x{0}.",
   "Pacote não encontrado no winget.": "Package not found in winget.",

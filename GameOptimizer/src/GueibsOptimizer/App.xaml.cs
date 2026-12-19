@@ -200,7 +200,8 @@ public partial class App : Application
         {
             GameMode = new GameModeViewModel(gameMode, gameModeSystem, settings, () => gameMode.Games, dialogs, options.DryRun)
         };
-        var installApps = new InstallAppsViewModel(new WingetService(ctx.Shell, logger), dialogs, logger, wizard);
+        var installApps = new InstallAppsViewModel(new WingetService(ctx.Shell, logger),
+            new AppInstallerInstaller(logger, ctx.Shell, options.DryRun), dialogs, logger, wizard);
 
         logger.EntryLogged += entry => Dispatcher.BeginInvoke(() => home.AddActivity(entry));
 

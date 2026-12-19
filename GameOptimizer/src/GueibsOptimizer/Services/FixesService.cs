@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using GueibsOptimizer.Core;
@@ -373,20 +374,40 @@ public sealed class FixesService(TweakContext ctx)
         return results;
     }
 
+    /// <summary>
+    /// Arquivos da fila de impressão; vazio se a pasta não existe (trocado nos testes, que nunca leem a pasta real: BUG-060).
+    /// Lança se o Windows negar a leitura (sem administrador).
+    /// </summary>
+    public Func<IReadOnlyList<string>> ListSpoolFiles { get; init; } = () =>
+        Directory.Exists(SpoolDir) ? Directory.EnumerateFiles(SpoolDir).ToList() : [];
+
+    public const string SpoolUnreadable = "Não foi possível ler a fila de impressão: {0}";
+    public const string SpoolUnreadableSimulated = "Simulação: a fila de impressão seria limpa, mas não foi possível lê-la agora: {0}";
+
     /// <summary>Apaga só os arquivos da fila de impressão (spool\PRINTERS), com o Spooler parado.</summary>
     private FixStepResult ClearPrintQueue(IProgress<string>? progress)
     {
         string display = $@"del {SpoolDir}\*";
         progress?.Report($"> {display}");
-        int deleted = 0, skipped = 0;
-        if (Directory.Exists(SpoolDir))
+
+        // Pasta que não dá para ler (sem administrador) vira um passo com falha explicada, nunca uma exceção que
+        // derruba a correção inteira; o Spooler é ligado de novo do mesmo jeito (BUG-060).
+        IReadOnlyList<string> files;
+        try { files = ListSpoolFiles(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            foreach (var file in Directory.EnumerateFiles(SpoolDir))
-            {
-                if (ctx.DryRun) { ctx.Logger.Simulated($"Apagar {file}"); deleted++; continue; }
-                try { File.Delete(file); deleted++; }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped++; }
-            }
+            string failure = string.Format(CultureInfo.InvariantCulture, ctx.DryRun ? SpoolUnreadableSimulated : SpoolUnreadable, ex.Message);
+            progress?.Report(failure);
+            ctx.Logger.Warn(failure);
+            return new FixStepResult(display, false, failure);
+        }
+
+        int deleted = 0, skipped = 0;
+        foreach (var file in files)
+        {
+            if (ctx.DryRun) { ctx.Logger.Simulated($"Apagar {file}"); deleted++; continue; }
+            try { File.Delete(file); deleted++; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped++; }
         }
         string summary = ctx.DryRun
             ? $"Simulação: {deleted} arquivo(s) da fila de impressão seriam apagados."

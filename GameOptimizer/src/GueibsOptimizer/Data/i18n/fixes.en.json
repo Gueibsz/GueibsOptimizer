@@ -44,6 +44,8 @@
   "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.": "Sends Windows' own Win+Ctrl+Shift+B shortcut: the screen flashes black for a second and the video driver restarts. Open programs keep running. Use it when the image freezes, goes black or glitches.",
   "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulation: {0} print queue file(s) would be deleted.",
   "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} print queue file(s) deleted, {1} in use skipped.",
+  "Não foi possível ler a fila de impressão: {0}": "Could not read the print queue: {0}",
+  "Simulação: a fila de impressão seria limpa, mas não foi possível lê-la agora: {0}": "Simulation: the print queue would be cleared, but it could not be read right now: {0}",
   "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Shortcut sent: the screen flashes and the video driver restarts.",
   "O Windows não aceitou o atalho de teclado.": "Windows did not accept the keyboard shortcut.",
   "Explorer reaberto pelo Windows.": "Explorer reopened by Windows.",

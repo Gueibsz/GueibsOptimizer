@@ -32,13 +32,15 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
     private readonly WingetService _winget;
     private readonly IDialogService _dialogs;
     private readonly Logger _logger;
+    private readonly WingetBootstrap _wingetBootstrap;
     private CancellationTokenSource? _cts;
 
-    public InstallAppsViewModel(WingetService winget, IDialogService dialogs, Logger logger, WizardViewModel wizard)
+    public InstallAppsViewModel(WingetService winget, IWingetBootstrapper wingetInstaller, IDialogService dialogs, Logger logger, WizardViewModel wizard)
     {
         _winget = winget;
         _dialogs = dialogs;
         _logger = logger;
+        _wingetBootstrap = new WingetBootstrap(winget, wingetInstaller, dialogs, logger);
         Wizard = wizard;
         foreach (var a in CatalogService.Apps) Apps.Add(new AppItemViewModel(a));
         foreach (var a in Apps) a.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AppItemViewModel.IsSelected)) OnPropertyChanged(nameof(SelectedCount)); };
@@ -92,17 +94,8 @@ public sealed partial class InstallAppsViewModel : ObservableObject, ITabbedPage
         foreach (var a in Apps) a.IsSelected = false;
     }
 
-    public async Task<bool> EnsureWingetAsync()
-    {
-        if (await _winget.IsAvailableAsync()) return true;
-        if (_dialogs.Confirm("winget não encontrado",
-                "O instalador de pacotes do Windows (winget) não foi encontrado.\n\nEle vem no \"Instalador de Aplicativo\" da Microsoft Store. Abrir a página na Store agora?"))
-        {
-            try { Process.Start(new ProcessStartInfo(WingetService.AppInstallerStoreLink) { UseShellExecute = true })?.Dispose(); }
-            catch (Exception ex) { _logger.Error("Não foi possível abrir a Microsoft Store", ex); }
-        }
-        return false;
-    }
+    /// <summary>Sem winget, oferece instalar o Instalador de Aplicativo em um clique (BUG-058); a Store fica como segunda opção.</summary>
+    public Task<bool> EnsureWingetAsync() => _wingetBootstrap.EnsureAsync();
 
     [RelayCommand]
     private async Task InstallSelectedAsync()

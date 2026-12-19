@@ -18,10 +18,13 @@ public class CorrecoesRapidasTests
         using var reg = new TestRegistryKey();
         var logged = new List<string>();
         reg.Logger.EntryLogged += e => logged.Add(e.Message);
-        var svc = new FixesService(reg.CreateContext(dryRun: true));
+        // Fila de impressão falsa: o teste nunca lê a pasta real do spool, que só abre como administrador (BUG-060).
+        var svc = new FixesService(reg.CreateContext(dryRun: true)) { ListSpoolFiles = () => FakeSpool };
         var steps = await svc.RunAsync(Action(key), null, ct);
         return (steps, logged);
     }
+
+    private static readonly string[] FakeSpool = [@"C:\fila-falsa\00001.SPL", @"C:\fila-falsa\00001.SHD"];
 
     [Theory]
     [InlineData("dns-flush", new[] { "ipconfig /flushdns" })]
@@ -45,7 +48,8 @@ public class CorrecoesRapidasTests
         Assert.Equal("net stop Spooler", steps[0].Display);
         Assert.StartsWith("del ", steps[1].Display);
         Assert.EndsWith(@"System32\spool\PRINTERS\*", steps[1].Display);
-        Assert.StartsWith("Simulação:", steps[1].Output);
+        Assert.Equal("Simulação: 2 arquivo(s) da fila de impressão seriam apagados.", steps[1].Output);
+        Assert.Contains(logged, m => m.Contains(@"Apagar C:\fila-falsa\00001.SPL"));
         Assert.Equal("net start Spooler", steps[2].Display);
         Assert.Contains(logged, m => m.Contains("net start Spooler"));
     }
@@ -62,7 +66,7 @@ public class CorrecoesRapidasTests
         using var reg = new TestRegistryKey();
         var logged = new List<string>();
         reg.Logger.EntryLogged += e => logged.Add(e.Message);
-        var svc = new FixesService(reg.CreateContext(dryRun: true));
+        var svc = new FixesService(reg.CreateContext(dryRun: true)) { ListSpoolFiles = () => FakeSpool };
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => svc.RunAsync(Action(key), null, cts.Token));
         Assert.Contains(logged, m => m.Contains(started));
     }

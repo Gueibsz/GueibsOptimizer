@@ -328,8 +328,8 @@ public class Fase15_MeuPcTests
         string text = MyPcReport.Render(sections, format, includeIdentifiers: false, DateTime.Now);
         foreach (var secret in new[] { "SERIAL-PLACA-123", "SERIAL-BIOS-456", "SERIAL-DISCO-789", "SERIAL-PENTE-1" })
             Assert.DoesNotContain(secret, text);
-        Assert.DoesNotContain(Environment.UserName, text, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(Environment.MachineName, text, StringComparison.OrdinalIgnoreCase);
+        // Nome da pessoa e do PC: conferido no código compilado em Regressao/Bug059 (comparar com o Environment do PC
+        // falhava quando o usuário se chamava como o app, "Gueibs").
         Assert.Matches("Secure Boot", text);
         string withIds = MyPcReport.Render(sections, format, includeIdentifiers: true, DateTime.Now);
         Assert.Contains("SERIAL-PLACA-123", withIds);

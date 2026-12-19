@@ -44,6 +44,8 @@
   "Envia o atalho do próprio Windows Win+Ctrl+Shift+B: a tela pisca preta por um segundo e o driver de vídeo é reiniciado. Os programas abertos continuam. Use quando a imagem trava, fica preta ou com defeito.": "Envía el atajo propio de Windows Win+Ctrl+Shift+B: la pantalla parpadea en negro un segundo y el controlador de video se reinicia. Los programas abiertos siguen funcionando. Úsalo cuando la imagen se congela, se pone negra o con fallas.",
   "Simulação: {0} arquivo(s) da fila de impressão seriam apagados.": "Simulación: se borrarían {0} archivo(s) de la cola de impresión.",
   "{0} arquivo(s) da fila de impressão apagados, {1} em uso ignorados.": "{0} archivo(s) de la cola de impresión borrados, {1} en uso omitidos.",
+  "Não foi possível ler a fila de impressão: {0}": "No se pudo leer la cola de impresión: {0}",
+  "Simulação: a fila de impressão seria limpa, mas não foi possível lê-la agora: {0}": "Simulación: la cola de impresión se limpiaría, pero no se pudo leer ahora: {0}",
   "Atalho enviado: a tela pisca e o driver de vídeo é reiniciado.": "Atajo enviado: la pantalla parpadea y el controlador de video se reinicia.",
   "O Windows não aceitou o atalho de teclado.": "Windows no aceptó el atajo de teclado.",
   "Explorer reaberto pelo Windows.": "Explorador reabierto por Windows.",
