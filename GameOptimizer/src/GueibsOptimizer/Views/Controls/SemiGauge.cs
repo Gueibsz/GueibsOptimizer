@@ -65,8 +65,10 @@ public sealed class SemiGauge : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
+        // Textos e espaços crescem com o medidor (base: 280 de largura); menor que isso, ficam no tamanho original.
+        double k = Math.Max(1, w / 280);
         double stroke = Math.Max(8, w * 0.07);
-        double r = Math.Min(w / 2, h - 44) - stroke / 2 - 2; // espaço abaixo do eixo para o número
+        double r = Math.Min(w / 2, h - 44 * k) - stroke / 2 - 2; // espaço abaixo do eixo para o número
         if (r <= 10) return;
         var c = new Point(w / 2, r + stroke / 2 + 2);
         Point At(double value, double radius)
@@ -93,20 +95,20 @@ public sealed class SemiGauge : FrameworkElement
         {
             dc.DrawLine(tickPen, At(v, r - stroke / 2 - 2), At(v, r - stroke / 2 - 9));
             var label = new FormattedText(v.ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 10, MutedBrush, dpi);
-            var p = At(v, r - stroke / 2 - 18);
+                new Typeface("Segoe UI"), 10 * k, MutedBrush, dpi);
+            var p = At(v, r - stroke / 2 - 18 * k);
             dc.DrawText(label, new Point(p.X - label.Width / 2, p.Y - label.Height / 2));
         }
 
         // Ponteiro.
-        var needlePen = new Pen(TextBrush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-        dc.DrawLine(needlePen, c, At(DisplayValue, r - stroke / 2 - 24));
-        dc.DrawEllipse(TextBrush, null, c, 6, 6);
+        var needlePen = new Pen(TextBrush, 3 * k) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        dc.DrawLine(needlePen, c, At(DisplayValue, r - stroke / 2 - 24 * k));
+        dc.DrawEllipse(TextBrush, null, c, 6 * k, 6 * k);
 
         // Valor.
         var text = new FormattedText(Math.Round(DisplayValue).ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 30, TextBrush, dpi);
-        dc.DrawText(text, new Point(c.X - text.Width / 2, c.Y + 6));
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 30 * k, TextBrush, dpi);
+        dc.DrawText(text, new Point(c.X - text.Width / 2, c.Y + 6 * k));
     }
 
     private static void DrawArc(DrawingContext dc, Point c, double r, double from, double to, Pen pen)

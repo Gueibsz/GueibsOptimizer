@@ -51,98 +51,90 @@
                 </DockPanel>
             </Border>
 
-            <!-- Medidor + Boost -->
+            <!-- À esquerda o medidor com o Boost logo abaixo; à direita a escolha do nível, um nível em cima do outro -->
             <Grid Margin="0,20,0,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="340" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
                 </Grid.ColumnDefinitions>
-
-                <Border Style="{StaticResource Card}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <TextBlock Style="{StaticResource CardTitle}" Text="{l:T 'Pontuação de otimização'}" />
-                            <c:InfoButton Title="{l:T 'Pontuação'}" Margin="0,-6,0,0"
-                                          Text="{l:T 'Soma dos pesos dos ajustes que estão realmente aplicados no Windows (lidos agora, não de uma lista salva). 90 ou mais: Sistema otimizado. 60 a 89: Quase lá. Abaixo de 60: Precisa de atenção. A pontuação mede a configuração, não o FPS: o resultado nos jogos depende do hardware.'}" />
-                        </StackPanel>
-                        <c:SemiGauge Width="280" Height="190" Value="{Binding Score}"
-                                     LowBrush="{DynamicResource DangerBrush}" MediumBrush="{DynamicResource WarningBrush}"
-                                     HighBrush="{DynamicResource SuccessBrush}" TrackBrush="{DynamicResource SurfaceAltBrush}"
-                                     TextBrush="{DynamicResource TextBrush}" MutedBrush="{DynamicResource TextMutedBrush}"
-                                     AutomationProperties.Name="Medidor de pontuação" />
-                        <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ScoreCaption" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                        <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,0">
-                            <TextBlock FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding LevelComplete}" Value="True">
-                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                                <TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="LevelLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                            <c:InfoButton Title="{l:T 'Progresso do nível'}" VerticalAlignment="Center"
-                                          Text="{l:T 'A porcentagem é do nível de desempenho em que o PC está: 100% quando todos os ajustes desse nível estão aplicados. A linha de baixo conta todos os ajustes do app, inclusive os opcionais (privacidade, aparência) e os do nível Extremo, que têm risco Alto; por isso esse total não precisa chegar ao fim.'}" />
-                        </WrapPanel>
-                        <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
-                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,2,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                        <Button Content="{l:T 'Recalcular'}" Command="{Binding RefreshCommand}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel HorizontalAlignment="Center" MaxWidth="560">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:T 'Pontuação de otimização'}" />
+                        <c:InfoButton Title="{l:T 'Pontuação'}" Margin="0,-6,0,0"
+                                      Text="{l:T 'Soma dos pesos dos ajustes que estão realmente aplicados no Windows (lidos agora, não de uma lista salva). 90 ou mais: Sistema otimizado. 60 a 89: Quase lá. Abaixo de 60: Precisa de atenção. A pontuação mede a configuração, não o FPS: o resultado nos jogos depende do hardware.'}" />
                     </StackPanel>
-                </Border>
+                    <c:SemiGauge Width="290" Height="196" Value="{Binding Score}" Margin="0,2,0,0"
+                                 LowBrush="{DynamicResource DangerBrush}" MediumBrush="{DynamicResource WarningBrush}"
+                                 HighBrush="{DynamicResource SuccessBrush}" TrackBrush="{DynamicResource SurfaceAltBrush}"
+                                 TextBrush="{DynamicResource TextBrush}" MutedBrush="{DynamicResource TextMutedBrush}"
+                                 AutomationProperties.Name="Medidor de pontuação" />
+                    <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="15" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ScoreCaption" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
 
-                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="16,0,0,0">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource CardTitle}" Text="{l:T 'Boost em 1 Clique'}" />
-                        <TextBlock Style="{StaticResource SubtitleText}"
-                                   Text="{l:T 'Aplica os ajustes recomendados (risco Baixo e Médio). Tudo pode ser desfeito na aba Restauração. O resultado depende do hardware.'}" />
-                        <CheckBox Content="{l:T 'Criar ponto de restauração antes'}" IsChecked="{Binding CreateRestorePoint}" Margin="0,8,0,0" Foreground="{DynamicResource TextBrush}"
-                                  AutomationProperties.Name="Criar ponto de restauração antes do Boost" />
-                        <WrapPanel Margin="0,16,0,0">
-                            <Button Style="{StaticResource BoostButton}" Command="{Binding BoostCommand}" Margin="0,0,10,8"
-                                    AutomationProperties.Name="Boost agora">
-                                <TextBlock Text="{l:T '⚡ Boost agora'}" />
-                            </Button>
-                            <Button Content="{l:T 'Check-up'}" Command="{Binding OpenCheckupCommand}" Margin="0,0,10,8" VerticalAlignment="Center"
-                                    AutomationProperties.Name="Abrir o Check-up" />
-                            <c:InfoButton Title="{l:T 'Check-up'}" Margin="0,0,0,8"
-                                          Text="{l:T 'Abre Hardware > Check-up: verifica Dual Channel (estimativa), XMP/EXPO (estimativa), link PCIe da placa de vídeo, plano de energia, Modo de Jogo, HAGS e taxa de atualização do monitor. Só lê; não altera nada.'}" />
-                        </WrapPanel>
-                        <StackPanel Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
-                            <ProgressBar Value="{Binding ProgressValue}" Maximum="100" />
-                            <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ProgressText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                        </StackPanel>
-                        <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" FontSize="15"
-                                   Foreground="{DynamicResource AccentTextBrush}"
-                                   Visibility="{Binding SummaryTitle, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryTitle" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <!-- Boost em 1 Clique, logo abaixo do medidor -->
+                    <TextBlock Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="0,10,0,0" Text="{l:T 'Boost em 1 Clique'}" />
+                    <TextBlock Style="{StaticResource SubtitleText}" TextAlignment="Center" TextWrapping="Wrap"
+                               Text="{l:T 'Aplica os ajustes recomendados (risco Baixo e Médio). Tudo pode ser desfeito na aba Restauração. O resultado depende do hardware.'}" />
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <Button Style="{StaticResource BoostButton}" Command="{Binding BoostCommand}" Margin="0,0,10,8"
+                                AutomationProperties.Name="Boost agora">
+                            <TextBlock Text="{l:T '⚡ Boost agora'}" />
+                        </Button>
+                        <Button Content="{l:T 'Check-up'}" Command="{Binding OpenCheckupCommand}" Margin="0,0,10,8" VerticalAlignment="Center"
+                                AutomationProperties.Name="Abrir o Check-up" />
+                        <c:InfoButton Title="{l:T 'Check-up'}" Margin="0,0,0,8"
+                                      Text="{l:T 'Abre Hardware > Check-up: verifica Dual Channel (estimativa), XMP/EXPO (estimativa), link PCIe da placa de vídeo, plano de energia, Modo de Jogo, HAGS e taxa de atualização do monitor. Só lê; não altera nada.'}" />
+                    </WrapPanel>
+                    <CheckBox Content="{l:T 'Criar ponto de restauração antes'}" IsChecked="{Binding CreateRestorePoint}" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"
+                              AutomationProperties.Name="Criar ponto de restauração antes do Boost" />
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                        <ProgressBar Value="{Binding ProgressValue}" Maximum="100" />
+                        <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="ProgressText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     </StackPanel>
-                </Border>
-            </Grid>
+                    <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
+                               Foreground="{DynamicResource AccentTextBrush}"
+                               Visibility="{Binding SummaryTitle, Converter={StaticResource NotEmptyToVisibility}}" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryTitle" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
 
-            <!-- Nível de desempenho (8.4) -->
-            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,10,0,0">
+                        <TextBlock FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LevelComplete}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                            <TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="LevelLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <c:InfoButton Title="{l:T 'Progresso do nível'}" VerticalAlignment="Center"
+                                      Text="{l:T 'A porcentagem é do nível de desempenho em que o PC está: 100% quando todos os ajustes desse nível estão aplicados. A linha de baixo conta todos os ajustes do app, inclusive os opcionais (privacidade, aparência) e os do nível Extremo, que têm risco Alto; por isso esse total não precisa chegar ao fim.'}" />
+                    </WrapPanel>
+                    <TextBlock HorizontalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
+                               TextWrapping="Wrap" TextAlignment="Center" Margin="0,2,0,0" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SummaryLine" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    <Button Content="{l:T 'Recalcular'}" Command="{Binding RefreshCommand}" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Nível de desempenho (8.4), em coluna ao lado do medidor -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="16,0,0,0">
                 <StackPanel>
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{l:T 'Aplicar nível'}"
-                                Command="{Binding ApplyLevelCommand}" VerticalAlignment="Center" AutomationProperties.Name="Aplicar nível" />
-                        <StackPanel Orientation="Horizontal">
+                    <WrapPanel>
                             <TextBlock Style="{StaticResource CardTitle}" Text="{l:T 'Nível de desempenho'}" />
                             <c:InfoButton Title="{l:T 'Nível de desempenho'}" Margin="0,-6,0,0"
                                           Text="{l:T 'Cada nível é um conjunto fixo de ajustes do app, e cada nível inclui o anterior. Baixo: risco Baixo de Energia e Jogos. Médio: + risco Baixo de GPU e Periféricos. Alto: todos os ajustes de risco Baixo. Máximo: + risco Médio (o mesmo conjunto do Boost) e pede confirmação. Extremo: + ajustes agressivos de risco Alto escolhidos só por desempenho (nunca desligam proteções do Windows), fora do Boost e com confirmação dupla. Os demais ajustes de risco Alto nunca entram em um nível. O nível atual é calculado lendo o estado real do Windows. Aplicar um nível cria um ponto de restauração antes e não desfaz ajustes já aplicados. O resultado depende do hardware.'}" />
-                            <Border Style="{StaticResource Badge}" BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}" Margin="10,0,0,4" VerticalAlignment="Center">
-                                <TextBlock Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" FontSize="12" AutomationProperties.Name="Nível atual" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CurrentLevelText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                            </Border>
-                        </StackPanel>
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Levels}" Margin="0,10,0,0">
+                    </WrapPanel>
+                    <Border Style="{StaticResource Badge}" BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}" Margin="0,2,0,0" HorizontalAlignment="Left">
+                        <TextBlock Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" FontSize="12" AutomationProperties.Name="Nível atual" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CurrentLevelText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Levels}" Margin="0,12,0,0">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Margin="0,0,8,0" Padding="12,8" HorizontalContentAlignment="Left"
+                                <Button Margin="0,0,0,6" Padding="12,6" HorizontalContentAlignment="Stretch"
                                         Command="{Binding DataContext.SelectLevelCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat='Nível {0}'}">
                                     <Button.Style>
@@ -155,31 +147,37 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <StackPanel>
-                                        <TextBlock FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
-                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}">
-                                            <Run><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CountText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
-                                        </TextBlock>
-                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource SuccessBrush}" Text="{l:T 'atual'}"
-                                                   Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}" />
-                                        <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" Text="{l:T 'risco Alto'}"
-                                                   Visibility="{Binding IsExtreme, Converter={StaticResource BoolToVisibility}}" />
-                                    </StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource SuccessBrush}" Text="{l:T 'atual'}" HorizontalAlignment="Right"
+                                                       Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" Text="{l:T 'risco Alto'}" HorizontalAlignment="Right"
+                                                       Visibility="{Binding IsExtreme, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock FontWeight="SemiBold" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="Title" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}">
+                                                <Run><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="CountText" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T 'Aplicar nível'}" HorizontalAlignment="Stretch" Margin="0,4,0,0"
+                            Command="{Binding ApplyLevelCommand}" AutomationProperties.Name="Aplicar nível" />
                     <TextBlock Style="{StaticResource SubtitleText}" FontSize="12.5" Margin="0,10,0,0" TextWrapping="Wrap" ><TextBlock.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Path="SelectedLevel.Description" Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></TextBlock.Text></TextBlock>
                     <CheckBox x:Name="ShowLevelTweaks" Content="{l:T 'Ver os ajustes deste nível'}" Margin="0,6,0,0" FontSize="12"
                               Foreground="{DynamicResource AccentTextBrush}" Cursor="Hand" />
                     <ItemsControl ItemsSource="{Binding SelectedLevel.TweakNames}" Margin="0,4,0,0"
                                   Visibility="{Binding IsChecked, ElementName=ShowLevelTweaks, Converter={StaticResource BoolToVisibility}}">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock FontSize="12" Margin="0,1" TextTrimming="CharacterEllipsis">
+                                <TextBlock FontSize="12" Margin="0,1" TextWrapping="Wrap">
                                     <Run Text="• " /><Run><Run.Text><MultiBinding Converter="{StaticResource Tr}" Mode="OneWay"><Binding Mode="OneWay" /><Binding Source="{x:Static l:LocalizationService.Instance}" Path="Version" /></MultiBinding></Run.Text></Run>
                                 </TextBlock>
                             </DataTemplate>
@@ -187,6 +185,7 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
+            </Grid>
 
             <!-- Cartões vivos -->
             <UniformGrid Columns="4" Margin="-8,16,-8,0">

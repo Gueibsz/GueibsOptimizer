@@ -18,7 +18,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Margin="6" Padding="14,12" HorizontalContentAlignment="Left"
+                        <Button Margin="6" Padding="14,12"
                                 Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
                                 AutomationProperties.Name="{Binding Title, StringFormat='Abrir {0}'}">
                             <DockPanel>
