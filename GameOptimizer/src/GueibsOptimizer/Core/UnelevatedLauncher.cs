@@ -44,6 +44,74 @@ public static class UnelevatedLauncher
     /// <summary>Igual, com argumentos (ex.: explorer.exe com um link, que abre o navegador padrão sem elevação).</summary>
     public static int? Start(string path, string? arguments, Action<string>? log)
     {
+        var started = StartWithDonor(path, arguments is null ? null : $"\"{path}\" {arguments}", System.IO.Path.GetDirectoryName(path),
+            CreateUnicodeEnvironment, keepProcessHandle: false, log);
+        return started?.Pid;
+    }
+
+    /// <summary>
+    /// Roda um programa de console SEM elevação, sem janela, e espera o fim (BUG-061: instaladores que recusam
+    /// administrador, como o do Spotify pelo winget). Os argumentos são citados um a um pelas regras do Windows
+    /// (<see cref="CommandLine"/>), nunca concatenados crus. Devolve o código de saída, ou null se não deu para iniciar
+    /// sem elevação ou se passou do tempo (o processo é encerrado). Cancelar encerra o processo e lança.
+    /// </summary>
+    public static Task<int?> RunAndWaitAsync(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout,
+        CancellationToken ct, Action<string>? log = null) =>
+        Task.Run(() => RunAndWait(fileName, arguments, timeout, ct, log), ct);
+
+    private static int? RunAndWait(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken ct, Action<string>? log)
+    {
+        var started = StartWithDonor(null, CommandLine(fileName, arguments), null, CreateUnicodeEnvironment | CreateNoWindow, keepProcessHandle: true, log);
+        if (started is not { } s) return null;
+        try
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (true)
+            {
+                uint wait = WaitForSingleObject(s.Process, 500);
+                if (wait == WaitObject0) break;
+                if (wait != WaitTimeout) { log?.Invoke($"WaitForSingleObject: erro {Marshal.GetLastWin32Error()}"); return null; }
+                if (ct.IsCancellationRequested)
+                {
+                    TerminateProcess(s.Process, 1);
+                    ct.ThrowIfCancellationRequested();
+                }
+                if (DateTime.UtcNow > deadline)
+                {
+                    TerminateProcess(s.Process, 1);
+                    log?.Invoke($"{fileName} sem administrador passou do tempo e foi encerrado.");
+                    return null;
+                }
+            }
+            return GetExitCodeProcess(s.Process, out uint code) ? unchecked((int)code) : null;
+        }
+        finally { CloseHandle(s.Process); }
+    }
+
+    /// <summary>Linha de comando com cada argumento citado pelas regras do Windows (CommandLineToArgvW devolve os mesmos).</summary>
+    public static string CommandLine(string fileName, IEnumerable<string> arguments) =>
+        string.Join(' ', new[] { QuoteArgument(fileName) }.Concat(arguments.Select(QuoteArgument)));
+
+    /// <summary>Cita um argumento: aspas só quando precisa; barras antes de aspas são dobradas e a aspa vira \".</summary>
+    public static string QuoteArgument(string argument)
+    {
+        if (argument.Length > 0 && argument.IndexOfAny([' ', '\t', '\n', '\v', '"']) < 0) return argument;
+        var sb = new System.Text.StringBuilder(argument.Length + 2).Append('"');
+        int backslashes = 0;
+        foreach (char c in argument)
+        {
+            if (c == '\\') { backslashes++; continue; }
+            if (c == '"') sb.Append('\\', backslashes * 2 + 1);
+            else sb.Append('\\', backslashes);
+            sb.Append(c);
+            backslashes = 0;
+        }
+        return sb.Append('\\', backslashes * 2).Append('"').ToString();
+    }
+
+    private static (int Pid, IntPtr Process)? StartWithDonor(string? application, string? commandLine, string? currentDirectory, uint flags,
+        bool keepProcessHandle, Action<string>? log)
+    {
         var me = WindowsIdentity.GetCurrent().User;
         int session = Process.GetCurrentProcess().SessionId;
         foreach (var name in Donors)
@@ -54,7 +122,7 @@ public static class UnelevatedLauncher
                 foreach (var p in list)
                 {
                     if (p.SessionId != session || IsElevated(p.Id) != false) continue;
-                    if (TryStartWithTokenOf(p.Id, me, path, arguments, log) is { } pid) return pid;
+                    if (TryStartWithTokenOf(p.Id, me, application, commandLine, currentDirectory, flags, keepProcessHandle, log) is { } started) return started;
                 }
             }
             finally { foreach (var p in list) p.Dispose(); }
@@ -63,7 +131,8 @@ public static class UnelevatedLauncher
         return null;
     }
 
-    private static int? TryStartWithTokenOf(int donorPid, SecurityIdentifier? me, string path, string? arguments, Action<string>? log)
+    private static (int Pid, IntPtr Process)? TryStartWithTokenOf(int donorPid, SecurityIdentifier? me, string? application, string? commandLine,
+        string? currentDirectory, uint flags, bool keepProcessHandle, Action<string>? log)
     {
         IntPtr process = OpenProcess(ProcessQueryLimitedInformation, false, donorPid);
         if (process == IntPtr.Zero) { log?.Invoke($"OpenProcess({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
@@ -76,11 +145,12 @@ public static class UnelevatedLauncher
                 if (me is null || id.User != me) { log?.Invoke($"Processo {donorPid} é de outra conta."); return null; }
             if (!DuplicateTokenEx(token, MaximumAllowed, IntPtr.Zero, SecurityImpersonation, TokenPrimary, out primary)) { log?.Invoke($"DuplicateTokenEx({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
             var si = new StartupInfo { cb = Marshal.SizeOf<StartupInfo>() };
-            if (!CreateProcessWithTokenW(primary, 0, path, arguments is null ? null : $"\"{path}\" {arguments}", CreateUnicodeEnvironment, IntPtr.Zero,
-                    System.IO.Path.GetDirectoryName(path), ref si, out var pi)) { log?.Invoke($"CreateProcessWithTokenW({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
+            if (!CreateProcessWithTokenW(primary, 0, application, commandLine, flags, IntPtr.Zero,
+                    string.IsNullOrEmpty(currentDirectory) ? null : currentDirectory, ref si, out var pi)) { log?.Invoke($"CreateProcessWithTokenW({donorPid}): erro {Marshal.GetLastWin32Error()}"); return null; }
             CloseHandle(pi.hThread);
+            if (keepProcessHandle) return (pi.dwProcessId, pi.hProcess);
             CloseHandle(pi.hProcess);
-            return pi.dwProcessId;
+            return (pi.dwProcessId, IntPtr.Zero);
         }
         finally
         {
@@ -91,7 +161,17 @@ public static class UnelevatedLauncher
     }
 
     private const uint ProcessQueryLimitedInformation = 0x1000, TokenAssignPrimary = 0x0001, TokenDuplicate = 0x0002, TokenQuery = 0x0008;
-    private const uint MaximumAllowed = 0x02000000, CreateUnicodeEnvironment = 0x00000400;
+    private const uint MaximumAllowed = 0x02000000, CreateUnicodeEnvironment = 0x00000400, CreateNoWindow = 0x08000000;
+    private const uint WaitObject0 = 0, WaitTimeout = 0x102;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateProcess(IntPtr process, uint exitCode);
     private const int TokenElevationTypeClass = 18, TokenElevationTypeFull = 2, TokenElevation = 20, SecurityImpersonation = 2, TokenPrimary = 1;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

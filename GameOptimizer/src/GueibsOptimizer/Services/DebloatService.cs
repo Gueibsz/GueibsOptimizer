@@ -115,7 +115,7 @@ public sealed record DebloatResult(DebloatItem Item, bool Success, string Messag
 /// Lista e remove apps Appx de forma controlada. Remoção de Appx NÃO é 100% reversível por registro:
 /// o desfazer reinstala pela Store (winget msstore quando há ID confirmado; senão abre a busca da Store).
 /// </summary>
-public sealed class DebloatService(TweakContext ctx) : IUndoProvider
+public sealed partial class DebloatService(TweakContext ctx) : IUndoProvider
 {
     public const string UndoPrefix = "debloat:";
     private static readonly Lazy<IReadOnlyList<DebloatCatalogEntry>> CatalogCache = new(LoadCatalog);
@@ -167,15 +167,24 @@ public sealed class DebloatService(TweakContext ctx) : IUndoProvider
             if (!item.IsRemovable) continue; // proteção extra: nunca remove protegido/não classificado
             progress?.Report($"Removendo {item.DisplayName}...");
             var r = await ctx.Shell.RunPowerShellMutatingAsync($"Remover app {item.DisplayName}",
-                $"Remove-AppxPackage -Package {Shell.PsQuote(item.Package.FullName)} -AllUsers -ErrorAction Stop",
-                TimeSpan.FromMinutes(5)).ConfigureAwait(false);
+                RemoveScript(item.Package.FullName, allUsers: true), TimeSpan.FromMinutes(5)).ConfigureAwait(false);
+            string? onlyThisAccount = null;
+
+            // BUG-062: num Windows recém-instalado o pacote fica registrado para contas que já não existem (a conta
+            // temporária da instalação) e o -AllUsers falha com 0x80070002. Remove então desta conta, que é a da pessoa.
+            if (!r.Success && !r.Simulated)
+            {
+                onlyThisAccount = ErrorText(r);
+                ctx.Logger.Warn($"{item.DisplayName}: o Windows não removeu de todas as contas ({onlyThisAccount}); tentando só nesta conta.");
+                r = await ctx.Shell.RunPowerShellMutatingAsync($"Remover app {item.DisplayName} desta conta",
+                    RemoveScript(item.Package.FullName, allUsers: false), TimeSpan.FromMinutes(5)).ConfigureAwait(false);
+            }
 
             if (r.Success && plan.IncludeProvisioned && item.ProvisionedPackageName is { } prov)
             {
                 var rp = await ctx.Shell.RunPowerShellMutatingAsync($"Remover {item.DisplayName} para novos usuários",
-                    $"Remove-AppxProvisionedPackage -Online -PackageName {Shell.PsQuote(prov)} -ErrorAction Stop | Out-Null",
-                    TimeSpan.FromMinutes(5)).ConfigureAwait(false);
-                if (!rp.Success) ctx.Logger.Warn($"{item.DisplayName}: removido do usuário, mas não do provisionamento: {rp.StdErr.Trim()}");
+                    ProvisionedScript(prov), TimeSpan.FromMinutes(5)).ConfigureAwait(false);
+                if (!rp.Success) ctx.Logger.Warn($"{item.DisplayName}: removido do usuário, mas não do provisionamento: {ErrorText(rp)}");
             }
 
             if (r.Success)
@@ -184,18 +193,58 @@ public sealed class DebloatService(TweakContext ctx) : IUndoProvider
                     ctx.SaveCustomBackup(UndoPrefix + item.Package.Name, "store-id",
                         string.IsNullOrEmpty(item.Entry?.StoreId) ? $"search:{item.DisplayName}" : item.Entry!.StoreId,
                         $"App removido: {item.DisplayName} ({item.Package.FullName})");
-                ctx.Logger.Info(r.Simulated ? $"Remoção simulada: {item.DisplayName}" : $"App removido: {item.DisplayName}");
-                results.Add(new DebloatResult(item, true, r.Simulated ? "Simulado." : "Removido."));
+                ctx.Logger.Info(r.Simulated ? $"Remoção simulada: {item.DisplayName}"
+                    : onlyThisAccount is null ? $"App removido: {item.DisplayName}"
+                    : $"App removido desta conta: {item.DisplayName}");
+                results.Add(new DebloatResult(item, true, r.Simulated ? "Simulado." : onlyThisAccount is null ? "Removido." : RemovedThisAccount));
             }
             else
             {
-                var msg = string.IsNullOrWhiteSpace(r.StdErr) ? "O Windows recusou a remoção." : r.StdErr.Trim();
+                var msg = ErrorText(r);
                 ctx.Logger.Error($"Falha ao remover {item.DisplayName}: {msg}");
                 results.Add(new DebloatResult(item, false, msg));
             }
         }
         return results;
     }
+
+    public const string RemovedThisAccount = "Removido desta conta (o Windows não deixou remover das outras contas do PC).";
+    public const string Refused = "O Windows recusou a remoção.";
+    public const string ErrorPrefix = "DEBLOAT-ERROR=";
+
+    /// <summary>
+    /// Remoção de um pacote. BUG-050/BUG-062: sem o $ProgressPreference o PowerShell manda o progresso como XML
+    /// (#&lt; CLIXML) e a tela mostrava o XML; o erro sai numa linha própria, só com a mensagem do Windows.
+    /// </summary>
+    public static string RemoveScript(string fullName, bool allUsers) =>
+        "$ProgressPreference = 'SilentlyContinue'\n" +
+        $"try {{ Remove-AppxPackage -Package {Shell.PsQuote(fullName)}{(allUsers ? " -AllUsers" : string.Empty)} -ErrorAction Stop }}\n" +
+        $"catch {{ Write-Output ('{ErrorPrefix}' + $_.Exception.Message); exit 1 }}";
+
+    public static string ProvisionedScript(string packageName) =>
+        "$ProgressPreference = 'SilentlyContinue'\n" +
+        $"try {{ Remove-AppxProvisionedPackage -Online -PackageName {Shell.PsQuote(packageName)} -ErrorAction Stop | Out-Null }}\n" +
+        $"catch {{ Write-Output ('{ErrorPrefix}' + $_.Exception.Message); exit 1 }}";
+
+    /// <summary>Texto do erro para a tela: a mensagem do Windows, nunca o XML do PowerShell.</summary>
+    public static string ErrorText(ShellResult r)
+    {
+        var lines = r.StdOut.Split('\n').Select(l => l.Trim())
+            .Where(l => l.StartsWith(ErrorPrefix, StringComparison.Ordinal))
+            .Select(l => l[ErrorPrefix.Length..].Trim()).Where(l => l.Length > 0).ToList();
+        if (lines.Count > 0) return string.Join(" ", lines);
+        string err = r.StdErr.Trim();
+        if (err.StartsWith("#< CLIXML", StringComparison.Ordinal))
+            err = string.Join(" ", ClixmlErrors().Matches(err).Select(m => DecodeClixml(m.Groups[1].Value).Trim()).Where(s => s.Length > 0));
+        if (r.TimedOut && err.Length == 0) return "O Windows não respondeu a tempo.";
+        return err.Length == 0 ? Refused : err;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<S S=\"Error\">(.*?)</S>", System.Text.RegularExpressions.RegexOptions.Singleline)]
+    private static partial System.Text.RegularExpressions.Regex ClixmlErrors();
+
+    private static string DecodeClixml(string s) =>
+        System.Net.WebUtility.HtmlDecode(s.Replace("_x000D_", string.Empty).Replace("_x000A_", " ").Replace("_x005F_", "_"));
 
     // --- IUndoProvider: reinstalação pela aba Restauração ---
     public bool CanUndo(string id) => id.StartsWith(UndoPrefix, StringComparison.Ordinal);

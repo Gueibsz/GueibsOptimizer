@@ -63,6 +63,49 @@ public sealed class WingetService(Shell shell, Logger logger)
     private const int InstallDowngrade = unchecked((int)0x8A15010E);
     private const int InstallBlockedByPolicy = unchecked((int)0x8A15010F);
     private const int MsiRebootRequired = 3010;
+    /// <summary>APPINSTALLER_CLI_ERROR_INSTALLER_PROHIBITS_ELEVATION: o instalador não roda como administrador (BUG-061).</summary>
+    public const int InstallerProhibitsElevation = unchecked((int)0x8A150056);
+
+    public const string MsgNeedsNoAdmin = "Este programa só instala sem administrador, e não foi possível rodar o instalador assim.";
+
+    /// <summary>
+    /// Roda o winget SEM administrador e devolve o código de saída, ou null se não deu (trocado nos testes). Usado só
+    /// quando o instalador recusa a elevação do app (BUG-061).
+    /// </summary>
+    public Func<IReadOnlyList<string>, TimeSpan, CancellationToken, Task<int?>> RunUnelevated { get; init; } =
+        (args, timeout, ct) => UnelevatedLauncher.RunAndWaitAsync(WingetAliasPath(), args, timeout, ct, m => logger.Warn(m));
+
+    /// <summary>Com o UAC desligado não existe versão sem administrador da conta (trocado nos testes).</summary>
+    public Func<bool> HasUnelevatedToken { get; init; } = UnelevatedLauncher.HasUnelevatedToken;
+
+    /// <summary>Atalho do winget que o Instalador de Aplicativo põe na pasta WindowsApps da conta.</summary>
+    public static string WingetAliasPath()
+    {
+        string alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+        return File.Exists(alias) ? alias : "winget.exe";
+    }
+
+    /// <summary>
+    /// O instalador recusou o administrador do app: roda o mesmo comando sem elevação (mesma conta) e devolve o novo
+    /// código. Sem o token sem elevação, ou se não der para iniciar, fica o código original (Classify explica).
+    /// </summary>
+    private async Task<(int ExitCode, string Output)> RetryWithoutAdminAsync(string id, IReadOnlyList<string> args, int exitCode, string output, CancellationToken ct)
+    {
+        if (exitCode != InstallerProhibitsElevation) return (exitCode, output);
+        if (!HasUnelevatedToken())
+        {
+            logger.Warn($"winget {id}: o instalador não aceita administrador, e com o UAC desligado não há como rodá-lo sem.");
+            return (exitCode, output);
+        }
+        logger.Info($"winget {id}: o instalador não aceita rodar como administrador; tentando de novo sem administrador.");
+        int? again = await RunUnelevated(args, TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
+        if (again is null)
+        {
+            logger.Warn($"winget {id}: não foi possível rodar o instalador sem administrador.");
+            return (exitCode, output);
+        }
+        return (again.Value, string.Empty);
+    }
 
     public static InstallResult Classify(string id, int exitCode, string output)
     {
@@ -86,6 +129,7 @@ public sealed class WingetService(Shell shell, Logger logger)
             InstallCancelledByUser => (InstallOutcome.Failed, "Instalação cancelada."),
             InstallDowngrade => (InstallOutcome.AlreadyInstalled, "Uma versão mais nova já está instalada."),
             InstallBlockedByPolicy => (InstallOutcome.Failed, "Bloqueado por política da organização."),
+            InstallerProhibitsElevation => (InstallOutcome.Failed, MsgNeedsNoAdmin),
             _ => (InstallOutcome.Failed, $"O instalador terminou com o código 0x{exitCode:X8}.")
         };
         return new InstallResult(id, outcome, exitCode, message);
@@ -102,16 +146,18 @@ public sealed class WingetService(Shell shell, Logger logger)
         if (!CatalogParser.IsValidWingetId(id))
             return new InstallResult(id, InstallOutcome.Failed, -1, "Id de pacote inválido.");
 
-        var r = await shell.RunMutatingAsync($"Instalar {id}", "winget.exe",
+        string[] args =
         [
             "install", "--id", id, "-e", "--silent",
             "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"
-        ], TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
+        ];
+        var r = await shell.RunMutatingAsync($"Instalar {id}", "winget.exe", args, TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
 
         if (r.Simulated) return new InstallResult(id, InstallOutcome.Simulated, 0, "Simulado (nada foi instalado).");
         if (r.TimedOut) return new InstallResult(id, InstallOutcome.Failed, -1, "A instalação demorou demais (30 min).");
 
-        var result = Classify(id, r.ExitCode, r.StdOut + r.StdErr);
+        var (code, output) = await RetryWithoutAdminAsync(id, args, r.ExitCode, r.StdOut + r.StdErr, ct).ConfigureAwait(false);
+        var result = Classify(id, code, output);
         logger.Write(result.Outcome == InstallOutcome.Failed ? LogLevel.Warning : LogLevel.Info, $"winget {id}: {result.OutcomeText}. {result.Message}");
         return result;
     }
@@ -122,16 +168,18 @@ public sealed class WingetService(Shell shell, Logger logger)
         if (!CatalogParser.IsValidWingetId(id))
             return new InstallResult(id, InstallOutcome.Failed, -1, "Id de pacote inválido.");
 
-        var r = await shell.RunMutatingAsync($"Atualizar {id}", "winget.exe",
+        string[] args =
         [
             "upgrade", "--id", id, "-e", "--silent",
             "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"
-        ], TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
+        ];
+        var r = await shell.RunMutatingAsync($"Atualizar {id}", "winget.exe", args, TimeSpan.FromMinutes(30), ct).ConfigureAwait(false);
 
         if (r.Simulated) return new InstallResult(id, InstallOutcome.Simulated, 0, "Simulado (nada foi atualizado).");
         if (r.TimedOut) return new InstallResult(id, InstallOutcome.Failed, -1, "A atualização demorou demais (30 min).");
 
-        var result = ClassifyUpgrade(id, r.ExitCode, r.StdOut + r.StdErr);
+        var (code, output) = await RetryWithoutAdminAsync(id, args, r.ExitCode, r.StdOut + r.StdErr, ct).ConfigureAwait(false);
+        var result = ClassifyUpgrade(id, code, output);
         logger.Write(result.Outcome == InstallOutcome.Failed ? LogLevel.Warning : LogLevel.Info, $"winget upgrade {id}: {result.OutcomeText}. {result.Message}");
         return result;
     }

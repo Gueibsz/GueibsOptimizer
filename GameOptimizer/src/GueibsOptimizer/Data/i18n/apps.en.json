@@ -164,6 +164,8 @@
   "Não foi possível listar os apps instalados. {0}": "Could not list the installed apps. {0}",
   "Não foi possível listar os apps: {0}": "Could not list the apps: {0}",
   "O Windows recusou a remoção.": "Windows refused the removal.",
+  "Removido desta conta (o Windows não deixou remover das outras contas do PC).": "Removed from this account (Windows did not allow removing it from the PC's other accounts).",
+  "O Windows não respondeu a tempo.": "Windows did not respond in time.",
   "App removido: {0}": "App removed: {0}",
   "App removido: {0} ({1})": "App removed: {0} ({1})",
   "Reinstalar {0}": "Reinstall {0}",

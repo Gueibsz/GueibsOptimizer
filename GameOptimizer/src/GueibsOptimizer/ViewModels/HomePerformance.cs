@@ -51,15 +51,38 @@ public sealed partial class HomeViewModel
         var current = PerformanceLevels.Current(states);
         CurrentLevelText = $"Nível atual: {PerformanceLevels.Text(current)}";
         foreach (var l in Levels) l.IsCurrent = l.Level == current;
-        SelectedLevel ??= Levels.FirstOrDefault(l => l.Level == (current ?? PerformanceLevel.Medio))
+        // Ao abrir: o último nível que a pessoa escolheu; sem escolha salva, o nível atual do PC ou o Médio.
+        SelectedLevel ??= Levels.FirstOrDefault(l => l.Level == (SavedLevel ?? current ?? PerformanceLevel.Medio))
                           ?? Levels.FirstOrDefault();
+    }
+
+    /// <summary>Último nível escolhido, lido do settings.json; texto vazio, número ou nome desconhecido é ignorado.</summary>
+    private PerformanceLevel? SavedLevel
+    {
+        get
+        {
+            string? saved = _dash?.Settings.LastBoostLevel;
+            foreach (var level in PerformanceLevels.All)
+                if (level.ToString() == saved) return level;
+            return null;
+        }
     }
 
     [RelayCommand]
     private void SelectLevel(LevelOptionViewModel? option)
     {
-        if (option is not null) SelectedLevel = option;
+        if (option is null) return;
+        SelectedLevel = option;
+        // Só a escolha da pessoa é lembrada; a seleção automática ao abrir não sobrescreve nada.
+        if (_dash is { } dash && dash.Settings.LastBoostLevel != option.Level.ToString())
+        {
+            dash.Settings.LastBoostLevel = option.Level.ToString();
+            SaveSettings(dash.Settings);
+        }
     }
+
+    /// <summary>Grava o settings.json (trocado nos testes, que nunca escrevem no arquivo real).</summary>
+    public Action<AppSettings> SaveSettings { get; init; } = s => s.Save();
 
     [RelayCommand(CanExecute = nameof(CanBoost))]
     private async Task ApplyLevelAsync()

@@ -12,5 +12,6 @@
   "O arquivo baixado não tem uma assinatura válida da Microsoft. Ele foi apagado e nada foi instalado.": "El archivo descargado no tiene una firma válida de Microsoft. Se eliminó y no se instaló nada.",
   "O Windows recusou a instalação do pacote.": "Windows rechazó la instalación del paquete.",
   "Não foi possível baixar o pacote. Confira a conexão com a internet.": "No se pudo descargar el paquete. Revisa la conexión a internet.",
-  "Detalhe: {0}": "Detalle: {0}"
+  "Detalhe: {0}": "Detalle: {0}",
+  "Este programa só instala sem administrador, e não foi possível rodar o instalador assim.": "Este programa solo se instala sin administrador, y no se pudo ejecutar el instalador así."
 }

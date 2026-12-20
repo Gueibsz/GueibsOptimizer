@@ -34,6 +34,12 @@ public sealed class AppSettings
     /// <summary>Menu lateral recolhido (só ícones).</summary>
     public bool NavCollapsed { get; set; }
 
+    /// <summary>
+    /// Último nível de desempenho escolhido no Painel ("Baixo", "Medio", "Alto", "Maximo" ou "Extremo"). Ao abrir o app ele
+    /// volta selecionado; só seleciona, aplicar pede as mesmas confirmações. Vazio ou desconhecido = escolha automática.
+    /// </summary>
+    public string? LastBoostLevel { get; set; }
+
     // --- Aparência ---
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
     public AppTheme Theme { get; set; } = AppTheme.Dark;
